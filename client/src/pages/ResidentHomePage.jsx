@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { Building2, Eye, Receipt, Users, Zap } from 'lucide-react';
+import { Building2, Eye, HeartHandshake, Receipt, Users, Zap } from 'lucide-react';
 import { residentApi } from '../api/residentApi';
 import { getApiErrorMessage } from '../api/axiosClient';
 import { formatDateTime, formatNumber, formatVnd } from '../utils/formatters';
@@ -15,6 +15,7 @@ export default function ResidentHomePage() {
   const [data, setData] = useState({ assigned: false, household: null, residents: [] });
   const [utilities, setUtilities] = useState([]);
   const [invoices, setInvoices] = useState([]);
+  const [voluntaryContributions, setVoluntaryContributions] = useState([]);
   const [detailModal, setDetailModal] = useState({ open: false, invoice: null });
   const [errorMsg, setErrorMsg] = useState('');
 
@@ -49,6 +50,11 @@ export default function ResidentHomePage() {
         .getMyInvoices()
         .then((res) => setInvoices(res.data))
         .catch((err) => setErrorMsg(getApiErrorMessage(err, 'Không thể tải danh sách hóa đơn')));
+    } else if (activeTab === 'voluntary') {
+      residentApi
+        .getMyVoluntaryContributions()
+        .then((res) => setVoluntaryContributions(res.data))
+        .catch((err) => setErrorMsg(getApiErrorMessage(err, 'Không thể tải lịch sử đóng góp quỹ tự nguyện')));
     }
   }, [activeTab, data.assigned]);
 
@@ -97,6 +103,13 @@ export default function ResidentHomePage() {
                 }`}
             >
               <Receipt className="w-4 h-4" /> Hóa đơn & Thanh toán
+            </button>
+            <button
+              onClick={() => setActiveTab('voluntary')}
+              className={`flex items-center gap-1.5 px-4 py-2 rounded font-medium ${activeTab === 'voluntary' ? 'bg-blue-600 text-white' : 'bg-slate-100 text-slate-700 hover:bg-slate-200'
+                }`}
+            >
+              <HeartHandshake className="w-4 h-4" /> Quỹ tự nguyện
             </button>
           </div>
 
@@ -252,6 +265,53 @@ export default function ResidentHomePage() {
                     <tr>
                       <td colSpan={8} className="py-8 text-center text-slate-500">
                         Chưa có hóa đơn nào cho hộ của bạn
+                      </td>
+                    </tr>
+                  )}
+                </tbody>
+              </table>
+            </div>
+          )}
+
+          {activeTab === 'voluntary' && (
+            <div className="border border-slate-200 rounded-lg overflow-x-auto">
+              <table className="w-full border-collapse">
+                <thead className="bg-slate-100 border-b border-slate-200">
+                  <tr>
+                    <th className="py-2.5 px-3 text-cell">Tên quỹ tự nguyện</th>
+                    <th className="py-2.5 px-3 num-cell">Số tiền đóng (VNĐ)</th>
+                    <th className="py-2.5 px-3 text-cell">Trạng thái</th>
+                    <th className="py-2.5 px-3 text-cell">Ngày ghi nhận</th>
+                    <th className="py-2.5 px-3 text-cell">Hình thức</th>
+                    <th className="py-2.5 px-3 text-cell">Ghi chú</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-slate-200">
+                  {voluntaryContributions.map((vc) => {
+                    const isZero = Number(vc.amount) === 0;
+                    return (
+                      <tr key={vc.id}>
+                        <td className="py-2.5 px-3 text-cell font-medium">{vc.feeName}</td>
+                        <td className="py-2.5 px-3 num-cell font-bold">{formatVnd(vc.amount)}</td>
+                        <td className="py-2.5 px-3 text-cell">
+                          <span
+                            className={`px-2 py-0.5 rounded text-xs font-medium ${
+                              isZero ? 'bg-slate-200 text-slate-700' : 'bg-green-100 text-green-800'
+                            }`}
+                          >
+                            {isZero ? 'Không đóng (0đ)' : 'Đã đóng góp'}
+                          </span>
+                        </td>
+                        <td className="py-2.5 px-3 text-cell">{vc.contributionDate}</td>
+                        <td className="py-2.5 px-3 text-cell">{vc.paymentMethod}</td>
+                        <td className="py-2.5 px-3 text-cell text-slate-600">{vc.note || '—'}</td>
+                      </tr>
+                    );
+                  })}
+                  {voluntaryContributions.length === 0 && (
+                    <tr>
+                      <td colSpan={6} className="py-8 text-center text-slate-500">
+                        Chưa có lịch sử đóng góp quỹ tự nguyện cho hộ của bạn
                       </td>
                     </tr>
                   )}

@@ -14,4 +14,7 @@ export const feeApi = {
   create: (payload) => axiosClient.post('/fees', payload),
   update: (id, payload) => axiosClient.put(`/fees/${id}`, payload),
   remove: (id) => axiosClient.delete(`/fees/${id}`),
+  getContributions: (feeId) => axiosClient.get(`/fees/${feeId}/contributions`),
+  recordContribution: (feeId, payload) => axiosClient.post(`/fees/${feeId}/contributions`, payload),
+  removeContribution: (contributionId) => axiosClient.delete(`/fees/contributions/${contributionId}`),
 };

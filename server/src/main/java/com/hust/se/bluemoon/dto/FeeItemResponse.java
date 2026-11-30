@@ -20,5 +20,8 @@ public class FeeItemResponse {
     private String unit;
     private String description;
     private Boolean isActive;
+    private Boolean locked;
+    private Long contributionCount;
+    private BigDecimal totalCollectedAmount;
     private LocalDateTime createdAt;
 }

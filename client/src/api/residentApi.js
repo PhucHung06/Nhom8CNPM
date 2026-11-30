@@ -26,4 +26,5 @@ export const residentApi = {
     return axiosClient.get('/resident/invoices', { params: cleanParams });
   },
   getMyInvoiceDetail: (id) => axiosClient.get(`/resident/invoices/${id}`),
+  getMyVoluntaryContributions: () => axiosClient.get('/resident/voluntary-contributions'),
 };
