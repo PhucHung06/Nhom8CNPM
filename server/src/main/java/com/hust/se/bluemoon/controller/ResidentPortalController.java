@@ -4,13 +4,11 @@ import com.hust.se.bluemoon.dto.HouseholdResponse;
 import com.hust.se.bluemoon.dto.InvoiceResponse;
 import com.hust.se.bluemoon.dto.ResidentResponse;
 import com.hust.se.bluemoon.dto.UtilityReadingResponse;
-import com.hust.se.bluemoon.dto.VoluntaryContributionResponse;
 import com.hust.se.bluemoon.entity.InvoiceStatus;
 import com.hust.se.bluemoon.entity.User;
 import com.hust.se.bluemoon.entity.UtilityServiceType;
 import com.hust.se.bluemoon.repository.UserRepository;
 import com.hust.se.bluemoon.service.AuthService;
-import com.hust.se.bluemoon.service.FeeService;
 import com.hust.se.bluemoon.service.HouseholdService;
 import com.hust.se.bluemoon.service.InvoiceService;
 import com.hust.se.bluemoon.service.ResidentService;
@@ -39,7 +37,6 @@ public class ResidentPortalController {
     private final ResidentService residentService;
     private final UtilityService utilityService;
     private final InvoiceService invoiceService;
-    private final FeeService feeService;
 
     @GetMapping("/my-household")
     @Transactional(readOnly = true)
@@ -88,13 +85,6 @@ public class ResidentPortalController {
     public ResponseEntity<InvoiceResponse> getMyInvoiceDetail(@PathVariable Integer id) {
         Integer householdId = resolveCurrentHouseholdId();
         return ResponseEntity.ok(invoiceService.getResidentInvoiceDetail(householdId, id));
-    }
-
-    @GetMapping("/voluntary-contributions")
-    @Transactional(readOnly = true)
-    public ResponseEntity<List<VoluntaryContributionResponse>> getMyVoluntaryContributions() {
-        Integer householdId = resolveCurrentHouseholdId();
-        return ResponseEntity.ok(feeService.getResidentContributions(householdId));
     }
 
     private Integer resolveCurrentHouseholdId() {

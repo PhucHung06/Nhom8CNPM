@@ -45,7 +45,6 @@ class Sprint2IntegrationTest {
     @Autowired private InvoiceRepository invoiceRepository;
     @Autowired private BillingCycleRepository billingCycleRepository;
     @Autowired private UtilityReadingRepository utilityReadingRepository;
-    @Autowired private VoluntaryContributionRepository voluntaryContributionRepository;
     @Autowired private FeeItemRepository feeItemRepository;
 
     @Autowired private AuditLogRepository auditLogRepository;
@@ -147,7 +146,6 @@ class Sprint2IntegrationTest {
         invoiceRepository.deleteAll();
         billingCycleRepository.deleteAll();
         utilityReadingRepository.deleteAll();
-        voluntaryContributionRepository.deleteAll();
         feeItemRepository.deleteAll();
         auditLogRepository.deleteAll();
         passwordHistoryRepository.deleteAll();
@@ -237,98 +235,6 @@ class Sprint2IntegrationTest {
                 .andExpect(status().isCreated());
 
         assertThat(auditLogRepository.count()).isGreaterThan(0);
-    }
-
-    @Test
-    void us006VoluntaryFundAllowZeroAndBlockEditAfterCollection() throws Exception {
-        // 1. Tạo quỹ lễ tết tự nguyện với mức gợi ý 0đ
-        MvcResult fundRes = mockMvc.perform(post("/api/fees")
-                        .header("Authorization", "Bearer " + adminToken)
-                        .contentType(MediaType.APPLICATION_JSON)
-                        .content("""
-                                {"feeName":"Quỹ Tết Trung Thu","feeType":"VOLUNTARY","unitPrice":0,"unit":"HOUSEHOLD","description":"Quỹ tự nguyện lễ tết cho thiếu nhi"}
-                                """))
-                .andExpect(status().isCreated())
-                .andExpect(jsonPath("$.feeType").value("VOLUNTARY"))
-                .andExpect(jsonPath("$.locked").value(false))
-                .andReturn();
-        int fundId = objectMapper.readTree(fundRes.getResponse().getContentAsString()).get("id").asInt();
-
-        // 2. Trước khi thu: vẫn cho phép sửa quỹ
-        mockMvc.perform(put("/api/fees/" + fundId)
-                        .header("Authorization", "Bearer " + adminToken)
-                        .contentType(MediaType.APPLICATION_JSON)
-                        .content("""
-                                {"feeName":"Quỹ Đêm Hội Trăng Rằm","feeType":"VOLUNTARY","unitPrice":50000,"unit":"HOUSEHOLD","description":"Mức gợi ý 50k, cho phép đóng 0đ"}
-                                """))
-                .andExpect(status().isOk())
-                .andExpect(jsonPath("$.feeName").value("Quỹ Đêm Hội Trăng Rằm"));
-
-        // 3. Ghi nhận đóng góp 0đ cho hộ 1 (cho phép đóng 0đ)
-        mockMvc.perform(post("/api/fees/" + fundId + "/contributions")
-                        .header("Authorization", "Bearer " + adminToken)
-                        .contentType(MediaType.APPLICATION_JSON)
-                        .content(String.format(
-                                "{\"householdId\":%d,\"amount\":0,\"contributionDate\":\"2026-11-05\",\"paymentMethod\":\"CASH\",\"note\":\"Hộ không tham gia\"}",
-                                activeHousehold1.getId())))
-                .andExpect(status().isCreated())
-                .andExpect(jsonPath("$.amount").value(0))
-                .andExpect(jsonPath("$.apartmentCode").value("A1-101"));
-
-        // 4. Ghi nhận đóng góp 200.000đ cho hộ 2
-        mockMvc.perform(post("/api/fees/" + fundId + "/contributions")
-                        .header("Authorization", "Bearer " + adminToken)
-                        .contentType(MediaType.APPLICATION_JSON)
-                        .content(String.format(
-                                "{\"householdId\":%d,\"amount\":200000,\"contributionDate\":\"2026-11-05\",\"paymentMethod\":\"CASH\",\"note\":\"Ủng hộ thiếu nhi\"}",
-                                activeHousehold2.getId())))
-                .andExpect(status().isCreated())
-                .andExpect(jsonPath("$.amount").value(200000))
-                .andExpect(jsonPath("$.collectedByName").value("Quản Trị Viên S2"));
-
-        // 5. Chặn đóng góp âm -> 400 VALIDATION_ERROR
-        mockMvc.perform(post("/api/fees/" + fundId + "/contributions")
-                        .header("Authorization", "Bearer " + adminToken)
-                        .contentType(MediaType.APPLICATION_JSON)
-                        .content(String.format("{\"householdId\":%d,\"amount\":-10000}", activeHousehold1.getId())))
-                .andExpect(status().isBadRequest())
-                .andExpect(jsonPath("$.errorType").value("VALIDATION_ERROR"));
-
-        // 6. Chặn đóng góp trùng hộ trên cùng quỹ -> 409 Conflict
-        mockMvc.perform(post("/api/fees/" + fundId + "/contributions")
-                        .header("Authorization", "Bearer " + adminToken)
-                        .contentType(MediaType.APPLICATION_JSON)
-                        .content(String.format("{\"householdId\":%d,\"amount\":100000}", activeHousehold1.getId())))
-                .andExpect(status().isConflict());
-
-        // 7. Kiểm tra trạng thái quỹ đã locked = true, contributionCount = 2, totalCollectedAmount = 200000
-        mockMvc.perform(get("/api/fees/" + fundId)
-                        .header("Authorization", "Bearer " + adminToken))
-                .andExpect(status().isOk())
-                .andExpect(jsonPath("$.locked").value(true))
-                .andExpect(jsonPath("$.contributionCount").value(2))
-                .andExpect(jsonPath("$.totalCollectedAmount").value(200000));
-
-        // 8. Chặn sửa và chặn xóa quỹ khi đã phát sinh thu -> 409 Conflict
-        mockMvc.perform(put("/api/fees/" + fundId)
-                        .header("Authorization", "Bearer " + adminToken)
-                        .contentType(MediaType.APPLICATION_JSON)
-                        .content("""
-                                {"feeName":"Sửa sau khi đã thu","feeType":"VOLUNTARY","unitPrice":100000,"unit":"HOUSEHOLD"}
-                                """))
-                .andExpect(status().isConflict());
-
-        mockMvc.perform(delete("/api/fees/" + fundId)
-                        .header("Authorization", "Bearer " + adminToken))
-                .andExpect(status().isConflict());
-
-        // 9. Cổng cư dân xem đúng đóng góp 0đ của hộ mình (không thấy hộ 2)
-        mockMvc.perform(get("/api/resident/voluntary-contributions")
-                        .header("Authorization", "Bearer " + resident1Token))
-                .andExpect(status().isOk())
-                .andExpect(jsonPath("$.length()").value(1))
-                .andExpect(jsonPath("$[0].feeName").value("Quỹ Đêm Hội Trăng Rằm"))
-                .andExpect(jsonPath("$[0].amount").value(0));
     }
 
     @Test
