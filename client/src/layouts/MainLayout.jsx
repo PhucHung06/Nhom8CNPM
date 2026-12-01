@@ -10,6 +10,7 @@ import {
   KeyRound,
   LogOut,
   Menu,
+  MessageSquareWarning,
   Receipt,
   ShieldCheck,
   UserCheck,
@@ -31,6 +32,7 @@ const MENU_ICONS = {
   invoices: Banknote,
   admin_users: ShieldCheck,
   resident_home: Building2,
+  complaints: MessageSquareWarning,
 };
 
 function getDefaultMenus(role) {
@@ -43,10 +45,14 @@ function getDefaultMenus(role) {
       { key: 'utilities', label: 'Điện / Nước / Internet', path: '/utilities' },
       { key: 'billing_cycles', label: 'Đợt thu & Hóa đơn', path: '/billing-cycles' },
       { key: 'invoices', label: 'Thu tiền mặt', path: '/invoices' },
+      { key: 'complaints', label: 'Quản lý Khiếu nại', path: '/complaints' },
       { key: 'admin_users', label: 'Tài khoản & Duyệt cư dân', path: '/admin/users' },
     ];
   }
-  return [{ key: 'resident_home', label: 'Thông tin Căn hộ & Hộ', path: '/resident/home' }];
+  return [
+    { key: 'resident_home', label: 'Thông tin Căn hộ & Hộ', path: '/resident/home' },
+    { key: 'complaints', label: 'Khiếu nại & Phản ánh', path: '/complaints' },
+  ];
 }
 
 export default function MainLayout() {
