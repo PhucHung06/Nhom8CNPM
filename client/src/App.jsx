@@ -12,6 +12,7 @@ import FeesPage from './pages/FeesPage';
 import UtilitiesPage from './pages/UtilitiesPage';
 import BillingCyclesPage from './pages/BillingCyclesPage';
 import InvoicesPage from './pages/InvoicesPage';
+import ComplaintsPage from './pages/ComplaintsPage';
 
 function PrivateRoute({ children }) {
   const token = localStorage.getItem('accessToken');
@@ -107,6 +108,12 @@ export default function App() {
                 <BillingCyclesPage />
               </RoleRoute>
             }
+          />
+          <Route 
+            path="/complaints" 
+            element={
+              <ComplaintsPage />
+            } 
           />
           <Route
             path="invoices"
