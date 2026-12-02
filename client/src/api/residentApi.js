@@ -26,4 +26,12 @@ export const residentApi = {
     return axiosClient.get('/resident/invoices', { params: cleanParams });
   },
   getMyInvoiceDetail: (id) => axiosClient.get(`/resident/invoices/${id}`),
+  getMyVehicles: () => axiosClient.get('/resident/vehicles'),
+  createMyVehicle: (payload) => axiosClient.post('/resident/vehicles', payload),
+  updateMyVehicle: (id, payload) => axiosClient.put(`/resident/vehicles/${id}`, payload),
+  deleteMyVehicle: (id) => axiosClient.delete(`/resident/vehicles/${id}`),
+  getMyParkingContracts: () => axiosClient.get('/resident/parking-contracts'),
+  getMyNotifications: () => axiosClient.get('/resident/notifications'),
+  updateMyNotificationReadStatus: (id, isRead) =>
+    axiosClient.put(`/resident/notifications/${id}/read-status`, { isRead }),
 };
