@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { Building2, Eye, Receipt, Users, Zap } from 'lucide-react';
+import { Building2, Car, Eye, Pencil, Plus, Receipt, Trash2, Users, Zap } from 'lucide-react';
 import { residentApi } from '../api/residentApi';
 import { getApiErrorMessage } from '../api/axiosClient';
 import { formatDateTime, formatNumber, formatVnd } from '../utils/formatters';
@@ -10,13 +10,30 @@ const SERVICE_NAMES = {
   INTERNET: 'Internet',
 };
 
+const VEHICLE_TYPE_LABELS = {
+  MOTORBIKE: 'Xe máy',
+  CAR: 'Ô tô',
+  BICYCLE: 'Xe đạp',
+};
+
 export default function ResidentHomePage() {
   const [activeTab, setActiveTab] = useState('household');
   const [data, setData] = useState({ assigned: false, household: null, residents: [] });
   const [utilities, setUtilities] = useState([]);
   const [invoices, setInvoices] = useState([]);
+  const [vehicles, setVehicles] = useState([]);
+  const [parkingContracts, setParkingContracts] = useState([]);
+  const [vehicleModal, setVehicleModal] = useState({ open: false, editing: null });
+  const [vehicleForm, setVehicleForm] = useState({
+    licensePlate: '',
+    vehicleType: 'MOTORBIKE',
+    brandModel: '',
+    color: '',
+  });
+  const [vehicleModalError, setVehicleModalError] = useState('');
   const [detailModal, setDetailModal] = useState({ open: false, invoice: null });
   const [errorMsg, setErrorMsg] = useState('');
+  const [successMsg, setSuccessMsg] = useState('');
 
   useEffect(() => {
     let mounted = true;
@@ -49,8 +66,83 @@ export default function ResidentHomePage() {
         .getMyInvoices()
         .then((res) => setInvoices(res.data))
         .catch((err) => setErrorMsg(getApiErrorMessage(err, 'Không thể tải danh sách hóa đơn')));
+    } else if (activeTab === 'parking') {
+      Promise.all([residentApi.getMyVehicles(), residentApi.getMyParkingContracts()])
+        .then(([vRes, cRes]) => {
+          setVehicles(vRes.data || []);
+          setParkingContracts(cRes.data || []);
+        })
+        .catch((err) => setErrorMsg(getApiErrorMessage(err, 'Không thể tải thông tin phương tiện & lốt đỗ xe')));
     }
   }, [activeTab, data.assigned]);
+
+  const reloadParkingData = async () => {
+    try {
+      const [vRes, cRes] = await Promise.all([
+        residentApi.getMyVehicles(),
+        residentApi.getMyParkingContracts(),
+      ]);
+      setVehicles(vRes.data || []);
+      setParkingContracts(cRes.data || []);
+    } catch (err) {
+      setErrorMsg(getApiErrorMessage(err, 'Không thể tải lại thông tin phương tiện'));
+    }
+  };
+
+  const openCreateVehicle = () => {
+    setVehicleForm({ licensePlate: '', vehicleType: 'MOTORBIKE', brandModel: '', color: '' });
+    setVehicleModalError('');
+    setVehicleModal({ open: true, editing: null });
+  };
+
+  const openEditVehicle = (v) => {
+    setVehicleForm({
+      licensePlate: v.licensePlate,
+      vehicleType: v.vehicleType,
+      brandModel: v.brandModel || '',
+      color: v.color || '',
+    });
+    setVehicleModalError('');
+    setVehicleModal({ open: true, editing: v });
+  };
+
+  const handleSaveVehicle = async (e) => {
+    e.preventDefault();
+    setVehicleModalError('');
+    setSuccessMsg('');
+    try {
+      const payload = {
+        licensePlate: vehicleForm.licensePlate.trim(),
+        vehicleType: vehicleForm.vehicleType,
+        brandModel: vehicleForm.brandModel.trim(),
+        color: vehicleForm.color.trim(),
+      };
+      if (vehicleModal.editing) {
+        await residentApi.updateMyVehicle(vehicleModal.editing.id, payload);
+        setSuccessMsg(`Đã cập nhật phương tiện ${payload.licensePlate}`);
+      } else {
+        await residentApi.createMyVehicle(payload);
+        setSuccessMsg(`Đã đăng ký phương tiện ${payload.licensePlate}`);
+      }
+      setVehicleModal({ open: false, editing: null });
+      await reloadParkingData();
+    } catch (err) {
+      setVehicleModalError(getApiErrorMessage(err, 'Không thể lưu thông tin phương tiện'));
+    }
+  };
+
+  const handleDeleteVehicle = async (v) => {
+    if (!window.confirm(`Xác nhận hủy đăng ký phương tiện biển số "${v.licensePlate}"?`)) return;
+    setErrorMsg('');
+    setSuccessMsg('');
+    try {
+      await residentApi.deleteMyVehicle(v.id);
+      setSuccessMsg(`Đã hủy phương tiện ${v.licensePlate}`);
+      await reloadParkingData();
+    } catch (err) {
+      setErrorMsg(getApiErrorMessage(err, 'Không thể hủy phương tiện'));
+    }
+  };
 
   const handleViewInvoiceDetail = async (id) => {
     try {
@@ -69,6 +161,7 @@ export default function ResidentHomePage() {
       </div>
 
       {errorMsg && <div className="p-3 bg-red-50 border border-red-300 text-red-800 rounded">{errorMsg}</div>}
+      {successMsg && <div className="p-3 bg-green-50 border border-green-300 text-green-800 rounded">{successMsg}</div>}
 
       {!data.assigned ? (
         <div className="p-6 border border-slate-200 rounded-lg bg-slate-50 text-slate-700">
@@ -97,6 +190,13 @@ export default function ResidentHomePage() {
                 }`}
             >
               <Receipt className="w-4 h-4" /> Hóa đơn & Thanh toán
+            </button>
+            <button
+              onClick={() => setActiveTab('parking')}
+              className={`flex items-center gap-1.5 px-4 py-2 rounded font-medium ${activeTab === 'parking' ? 'bg-blue-600 text-white' : 'bg-slate-100 text-slate-700 hover:bg-slate-200'
+                }`}
+            >
+              <Car className="w-4 h-4" /> Phương tiện & Lốt đỗ xe
             </button>
           </div>
 
@@ -259,6 +359,137 @@ export default function ResidentHomePage() {
               </table>
             </div>
           )}
+
+          {activeTab === 'parking' && (
+            <div className="space-y-5">
+              {/* Danh sách phương tiện của hộ */}
+              <div className="border border-slate-200 rounded-lg overflow-hidden">
+                <div className="px-4 py-3 bg-slate-100 border-b border-slate-200 flex flex-wrap items-center justify-between gap-2">
+                  <div className="font-bold flex items-center gap-2">
+                    <Car className="w-4 h-4 text-blue-600" /> Phương tiện đã đăng ký của hộ ({vehicles.length})
+                  </div>
+                  <button
+                    onClick={openCreateVehicle}
+                    className="flex items-center gap-1.5 px-3 py-1.5 bg-blue-600 hover:bg-blue-700 text-white rounded text-xs font-medium"
+                  >
+                    <Plus className="w-3.5 h-3.5" /> Đăng ký phương tiện
+                  </button>
+                </div>
+                <div className="overflow-x-auto">
+                  <table className="w-full border-collapse">
+                    <thead className="bg-slate-50 border-b border-slate-200">
+                      <tr>
+                        <th className="py-2.5 px-3 text-cell">Biển số xe</th>
+                        <th className="py-2.5 px-3 text-cell">Loại xe</th>
+                        <th className="py-2.5 px-3 text-cell">Hãng / Dòng xe</th>
+                        <th className="py-2.5 px-3 text-cell">Màu sắc</th>
+                        <th className="py-2.5 px-3 text-cell">Trạng thái</th>
+                        <th className="py-2.5 px-3 text-center">Thao tác</th>
+                      </tr>
+                    </thead>
+                    <tbody className="divide-y divide-slate-200">
+                      {vehicles.map((v) => (
+                        <tr key={v.id} className="hover:bg-slate-50">
+                          <td className="py-2.5 px-3 text-cell font-mono font-bold text-blue-700">{v.licensePlate}</td>
+                          <td className="py-2.5 px-3 text-cell">{VEHICLE_TYPE_LABELS[v.vehicleType] || v.vehicleType}</td>
+                          <td className="py-2.5 px-3 text-cell">{v.brandModel || '—'}</td>
+                          <td className="py-2.5 px-3 text-cell">{v.color || '—'}</td>
+                          <td className="py-2.5 px-3 text-cell">
+                            <span
+                              className={`px-2 py-0.5 rounded text-xs font-medium ${
+                                v.status === 'ACTIVE' ? 'bg-green-100 text-green-800' : 'bg-slate-200 text-slate-700'
+                              }`}
+                            >
+                              {v.status === 'ACTIVE' ? 'Đang sử dụng' : 'Đã hủy'}
+                            </span>
+                          </td>
+                          <td className="py-2.5 px-3">
+                            <div className="flex items-center justify-center gap-2">
+                              <button
+                                onClick={() => openEditVehicle(v)}
+                                className="p-1.5 border border-slate-300 rounded hover:bg-slate-100"
+                                title="Sửa phương tiện"
+                              >
+                                <Pencil className="w-3.5 h-3.5" />
+                              </button>
+                              <button
+                                onClick={() => handleDeleteVehicle(v)}
+                                className="p-1.5 border border-red-200 text-red-600 rounded hover:bg-red-50"
+                                title="Hủy phương tiện"
+                              >
+                                <Trash2 className="w-3.5 h-3.5" />
+                              </button>
+                            </div>
+                          </td>
+                        </tr>
+                      ))}
+                      {vehicles.length === 0 && (
+                        <tr>
+                          <td colSpan={6} className="py-6 text-center text-slate-500">
+                            Hộ của bạn chưa đăng ký phương tiện nào
+                          </td>
+                        </tr>
+                      )}
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+
+              {/* Danh sách hợp đồng thuê lốt đỗ xe */}
+              <div className="border border-slate-200 rounded-lg overflow-hidden">
+                <div className="px-4 py-3 bg-slate-100 border-b border-slate-200 font-bold">
+                  Hợp đồng thuê Lốt đỗ xe ({parkingContracts.length})
+                </div>
+                <div className="overflow-x-auto">
+                  <table className="w-full border-collapse">
+                    <thead className="bg-slate-50 border-b border-slate-200">
+                      <tr>
+                        <th className="py-2.5 px-3 text-cell">Mã lốt đỗ</th>
+                        <th className="py-2.5 px-3 text-cell">Khu vực</th>
+                        <th className="py-2.5 px-3 text-cell">Biển số xe</th>
+                        <th className="py-2.5 px-3 text-cell">Loại xe</th>
+                        <th className="py-2.5 px-3 num-cell">Phí tháng (VNĐ)</th>
+                        <th className="py-2.5 px-3 text-cell">Ngày bắt đầu</th>
+                        <th className="py-2.5 px-3 text-cell">Ngày kết thúc</th>
+                        <th className="py-2.5 px-3 text-cell">Trạng thái</th>
+                      </tr>
+                    </thead>
+                    <tbody className="divide-y divide-slate-200">
+                      {parkingContracts.map((pc) => (
+                        <tr key={pc.id} className="hover:bg-slate-50">
+                          <td className="py-2.5 px-3 text-cell font-mono font-bold text-blue-700">{pc.slotCode}</td>
+                          <td className="py-2.5 px-3 text-cell">{pc.zone}</td>
+                          <td className="py-2.5 px-3 text-cell font-mono">{pc.licensePlate}</td>
+                          <td className="py-2.5 px-3 text-cell">
+                            {VEHICLE_TYPE_LABELS[pc.vehicleType] || pc.vehicleType}
+                          </td>
+                          <td className="py-2.5 px-3 num-cell font-bold">{formatVnd(pc.monthlyFee)}</td>
+                          <td className="py-2.5 px-3 text-cell">{pc.startDate}</td>
+                          <td className="py-2.5 px-3 text-cell">{pc.endDate || '—'}</td>
+                          <td className="py-2.5 px-3 text-cell">
+                            <span
+                              className={`px-2 py-0.5 rounded text-xs font-medium ${
+                                pc.status === 'ACTIVE' ? 'bg-green-100 text-green-800' : 'bg-slate-200 text-slate-700'
+                              }`}
+                            >
+                              {pc.status === 'ACTIVE' ? 'Đang thuê' : 'Đã thanh lý'}
+                            </span>
+                          </td>
+                        </tr>
+                      ))}
+                      {parkingContracts.length === 0 && (
+                        <tr>
+                          <td colSpan={8} className="py-6 text-center text-slate-500">
+                            Hộ của bạn chưa có hợp đồng thuê lốt đỗ xe nào
+                          </td>
+                        </tr>
+                      )}
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+            </div>
+          )}
         </div>
       )}
 
@@ -314,6 +545,81 @@ export default function ResidentHomePage() {
                 Đã thanh toán ({detailModal.invoice.paymentMethod}) lúc {formatDateTime(detailModal.invoice.paidAt)}
               </div>
             )}
+          </div>
+        </div>
+      )}
+
+      {vehicleModal.open && (
+        <div className="fixed inset-0 bg-black/40 flex items-center justify-center p-4 z-50">
+          <div className="bg-white rounded-lg border border-slate-300 w-full max-w-md p-6">
+            <h2 className="text-base font-bold mb-4">
+              {vehicleModal.editing ? 'Cập nhật thông tin phương tiện' : 'Đăng ký phương tiện mới'}
+            </h2>
+            {vehicleModalError && (
+              <div className="mb-3 p-2.5 bg-red-50 border border-red-300 text-red-800 rounded">
+                {vehicleModalError}
+              </div>
+            )}
+            <form onSubmit={handleSaveVehicle} className="space-y-3">
+              <div>
+                <label className="block font-medium mb-1">Biển số xe (duy nhất)</label>
+                <input
+                  type="text"
+                  required
+                  maxLength={20}
+                  value={vehicleForm.licensePlate}
+                  onChange={(e) => setVehicleForm({ ...vehicleForm, licensePlate: e.target.value })}
+                  placeholder="VD: 30A-12345"
+                  className="w-full px-3 py-2 border border-slate-300 rounded uppercase"
+                />
+              </div>
+              <div>
+                <label className="block font-medium mb-1">Loại phương tiện</label>
+                <select
+                  value={vehicleForm.vehicleType}
+                  onChange={(e) => setVehicleForm({ ...vehicleForm, vehicleType: e.target.value })}
+                  className="w-full px-3 py-2 border border-slate-300 rounded bg-white"
+                >
+                  <option value="MOTORBIKE">Xe máy (MOTORBIKE)</option>
+                  <option value="CAR">Ô tô (CAR)</option>
+                  <option value="BICYCLE">Xe đạp (BICYCLE)</option>
+                </select>
+              </div>
+              <div>
+                <label className="block font-medium mb-1">Hãng / Dòng xe</label>
+                <input
+                  type="text"
+                  maxLength={100}
+                  value={vehicleForm.brandModel}
+                  onChange={(e) => setVehicleForm({ ...vehicleForm, brandModel: e.target.value })}
+                  placeholder="VD: Honda Vision / Toyota Vios"
+                  className="w-full px-3 py-2 border border-slate-300 rounded"
+                />
+              </div>
+              <div>
+                <label className="block font-medium mb-1">Màu sắc</label>
+                <input
+                  type="text"
+                  maxLength={40}
+                  value={vehicleForm.color}
+                  onChange={(e) => setVehicleForm({ ...vehicleForm, color: e.target.value })}
+                  placeholder="VD: Đen / Trắng"
+                  className="w-full px-3 py-2 border border-slate-300 rounded"
+                />
+              </div>
+              <div className="flex justify-end gap-2 pt-2">
+                <button
+                  type="button"
+                  onClick={() => setVehicleModal({ open: false, editing: null })}
+                  className="px-4 py-2 border border-slate-300 rounded"
+                >
+                  Hủy
+                </button>
+                <button type="submit" className="px-4 py-2 bg-blue-600 text-white rounded font-medium">
+                  Lưu phương tiện
+                </button>
+              </div>
+            </form>
           </div>
         </div>
       )}
