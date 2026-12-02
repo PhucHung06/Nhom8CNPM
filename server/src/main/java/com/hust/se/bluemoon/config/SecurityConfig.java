@@ -60,6 +60,7 @@ public class SecurityConfig {
                 )
                 .authorizeHttpRequests(auth -> auth
                         .requestMatchers(
+                                "/error",
                                 "/api/health",
                                 "/api/auth/login",
                                 "/api/auth/register",
@@ -76,7 +77,8 @@ public class SecurityConfig {
                                 "/api/fees/**",
                                 "/api/utilities/**",
                                 "/api/billing-cycles/**",
-                                "/api/invoices/**"
+                                "/api/invoices/**",
+                                "/api/notifications/**"
                         ).hasRole("ADMIN")
                         .anyRequest().authenticated()
                 )

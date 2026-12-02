@@ -26,6 +26,27 @@ public interface UserRepository extends JpaRepository<User, Integer> {
 
     List<User> findByHouseholdIdAndIsDeletedFalse(Integer householdId);
 
+    @Query("SELECT u FROM User u " +
+            "WHERE u.isDeleted = false AND u.isActive = true " +
+            "AND u.role = com.hust.se.bluemoon.entity.Role.RESIDENT " +
+            "AND u.approvalStatus = com.hust.se.bluemoon.entity.ApprovalStatus.APPROVED")
+    List<User> findActiveResidentsAll();
+
+    @Query("SELECT u FROM User u JOIN u.household h JOIN h.apartment a " +
+            "WHERE u.isDeleted = false AND u.isActive = true " +
+            "AND u.role = com.hust.se.bluemoon.entity.Role.RESIDENT " +
+            "AND u.approvalStatus = com.hust.se.bluemoon.entity.ApprovalStatus.APPROVED " +
+            "AND h.isDeleted = false AND h.status = com.hust.se.bluemoon.entity.HouseholdStatus.ACTIVE " +
+            "AND a.floor = :floor")
+    List<User> findActiveResidentsByFloor(@Param("floor") Integer floor);
+
+    @Query("SELECT u FROM User u JOIN u.household h " +
+            "WHERE u.isDeleted = false AND u.isActive = true " +
+            "AND u.role = com.hust.se.bluemoon.entity.Role.RESIDENT " +
+            "AND u.approvalStatus = com.hust.se.bluemoon.entity.ApprovalStatus.APPROVED " +
+            "AND h.isDeleted = false AND h.id = :householdId")
+    List<User> findActiveResidentsByHouseholdId(@Param("householdId") Integer householdId);
+
     @Query("SELECT u FROM User u LEFT JOIN FETCH u.household h LEFT JOIN FETCH h.apartment " +
             "WHERE u.isDeleted = false " +
             "AND (:keyword IS NULL OR :keyword = '' OR " +

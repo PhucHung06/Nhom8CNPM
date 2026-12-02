@@ -214,6 +214,7 @@ public class AuthService {
                     new MenuItemDto("utilities", "Điện / Nước / Internet", "/utilities"),
                     new MenuItemDto("billing_cycles", "Đợt thu & Hóa đơn", "/billing-cycles"),
                     new MenuItemDto("invoices", "Thu tiền mặt", "/invoices"),
+                    new MenuItemDto("notifications", "Thông báo cư dân", "/notifications"),
                     new MenuItemDto("admin_users", "Tài khoản & Duyệt cư dân", "/admin/users")
             );
         }
