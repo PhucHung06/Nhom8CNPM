@@ -13,6 +13,7 @@ import UtilitiesPage from './pages/UtilitiesPage';
 import BillingCyclesPage from './pages/BillingCyclesPage';
 import InvoicesPage from './pages/InvoicesPage';
 import ComplaintsPage from './pages/ComplaintsPage';
+import NotificationsPage from './pages/NotificationsPage';
 
 function PrivateRoute({ children }) {
   const token = localStorage.getItem('accessToken');
@@ -120,6 +121,14 @@ export default function App() {
             element={
               <RoleRoute allowedRoles={['ADMIN']}>
                 <InvoicesPage />
+              </RoleRoute>
+            }
+          />
+          <Route
+            path="notifications"
+            element={
+              <RoleRoute allowedRoles={['ADMIN']}>
+                <NotificationsPage />
               </RoleRoute>
             }
           />

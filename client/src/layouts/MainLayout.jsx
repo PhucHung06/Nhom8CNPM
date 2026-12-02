@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { Link, Outlet, useLocation, useNavigate } from 'react-router-dom';
 import {
   Banknote,
+  Bell,
   Building2,
   CalendarRange,
   ChevronLeft,
@@ -30,6 +31,7 @@ const MENU_ICONS = {
   utilities: Zap,
   billing_cycles: CalendarRange,
   invoices: Banknote,
+  notifications: Bell,
   admin_users: ShieldCheck,
   resident_home: Building2,
   complaints: MessageSquareWarning,
@@ -45,6 +47,7 @@ function getDefaultMenus(role) {
       { key: 'utilities', label: 'Điện / Nước / Internet', path: '/utilities' },
       { key: 'billing_cycles', label: 'Đợt thu & Hóa đơn', path: '/billing-cycles' },
       { key: 'invoices', label: 'Thu tiền mặt', path: '/invoices' },
+      { key: 'notifications', label: 'Thông báo cư dân', path: '/notifications' },
       { key: 'complaints', label: 'Quản lý Khiếu nại', path: '/complaints' },
       { key: 'admin_users', label: 'Tài khoản & Duyệt cư dân', path: '/admin/users' },
     ];
