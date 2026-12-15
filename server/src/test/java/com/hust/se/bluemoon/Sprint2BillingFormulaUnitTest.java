@@ -6,6 +6,7 @@ import com.hust.se.bluemoon.exception.BusinessException;
 import com.hust.se.bluemoon.service.BillingCycleService;
 import com.hust.se.bluemoon.service.UtilityService;
 import org.junit.jupiter.api.Test;
+import org.mockito.Mockito;
 
 import java.math.BigDecimal;
 
@@ -16,7 +17,8 @@ class Sprint2BillingFormulaUnitTest {
 
     private final BillingCycleService billingCycleService =
             new BillingCycleService(null, null, null, null, null, null, null, null);
-    private final UtilityService utilityService = new UtilityService(null, null, null);
+    private final UtilityService utilityService = Mockito.mock(
+            UtilityService.class, Mockito.CALLS_REAL_METHODS);
 
     @Test
     void calculateFeeAmountForM2PersonHousehold() {

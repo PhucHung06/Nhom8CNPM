@@ -13,20 +13,24 @@ import java.util.Optional;
 @Repository
 public interface ApartmentRepository extends JpaRepository<Apartment, Integer> {
 
-    Optional<Apartment> findByIdAndIsDeletedFalse(Integer id);
+        Optional<Apartment> findByIdAndIsDeletedFalse(Integer id);
 
-    boolean existsByApartmentCodeAndIsDeletedFalse(String apartmentCode);
+        boolean existsByApartmentCodeAndIsDeletedFalse(String apartmentCode);
 
-    boolean existsByApartmentCodeAndIdNotAndIsDeletedFalse(String apartmentCode, Integer id);
+        boolean existsByApartmentCodeAndIdNotAndIsDeletedFalse(String apartmentCode, Integer id);
 
-    @Query("SELECT a FROM Apartment a WHERE a.isDeleted = false " +
-            "AND (:keyword IS NULL OR :keyword = '' OR " +
-            "LOWER(a.apartmentCode) LIKE LOWER(CONCAT('%', :keyword, '%'))) " +
-            "AND (:status IS NULL OR a.status = :status) " +
-            "AND (:floor IS NULL OR a.floor = :floor) " +
-            "ORDER BY a.floor ASC, a.apartmentCode ASC")
-    List<Apartment> searchApartments(
-            @Param("keyword") String keyword,
-            @Param("status") ApartmentStatus status,
-            @Param("floor") Integer floor);
+        long countByIsDeletedFalse();
+
+        long countByStatusAndIsDeletedFalse(ApartmentStatus status);
+
+        @Query("SELECT a FROM Apartment a WHERE a.isDeleted = false " +
+                        "AND (:keyword IS NULL OR :keyword = '' OR " +
+                        "LOWER(a.apartmentCode) LIKE LOWER(CONCAT('%', :keyword, '%'))) " +
+                        "AND (:status IS NULL OR a.status = :status) " +
+                        "AND (:floor IS NULL OR a.floor = :floor) " +
+                        "ORDER BY a.floor ASC, a.apartmentCode ASC")
+        List<Apartment> searchApartments(
+                        @Param("keyword") String keyword,
+                        @Param("status") ApartmentStatus status,
+                        @Param("floor") Integer floor);
 }

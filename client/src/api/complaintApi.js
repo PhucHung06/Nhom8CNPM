@@ -1,6 +1,14 @@
 // FILE: client/src/api/complaintApi.js
 // Khi Backend sẵn sàng, import axiosClient của nhóm:
-// import axiosClient from './axiosClient';
+import axiosClient from './axiosClient';
+
+// true  = dùng dữ liệu mock bên dưới (Backend chưa sẵn sàng / demo offline)
+// false = gọi API thật qua axiosClient
+const USE_MOCK = false;
+
+/* ===================================================================
+ * PHẦN MOCK (giữ nguyên code cũ)
+ * =================================================================== */
 
 let mockComplaints = [
   {
@@ -55,7 +63,7 @@ let mockComplaints = [
 
 const delay = (ms = 250) => new Promise((resolve) => setTimeout(resolve, ms));
 
-export const complaintApi = {
+const mockComplaintApi = {
   getAll: async (filters = {}, currentUser = {}) => {
     // API thật khi Backend sẵn sàng:
     // return axiosClient.get('/api/v1/complaints', { params: filters });
@@ -156,3 +164,37 @@ export const complaintApi = {
     return { data: updated };
   },
 };
+
+/* ===================================================================
+ * PHẦN API THẬT (gọi Backend qua axiosClient)
+ * =================================================================== */
+
+const realComplaintApi = {
+  getAll: async (filters = {}, currentUser = {}) => {
+    // API thật khi Backend sẵn sàng:
+    // return axiosClient.get('/api/v1/complaints', { params: filters });
+    const params = {};
+    if (filters.keyword?.trim()) params.keyword = filters.keyword.trim();
+    if (filters.status && filters.status !== 'ALL') params.status = filters.status;
+    if (filters.category && filters.category !== 'ALL') params.category = filters.category;
+
+    const isAdmin = currentUser?.role === 'ADMIN' || currentUser?.role === 'ROLE_ADMIN';
+    // Cư dân chỉ xem khiếu nại thuộc căn hộ của mình (AC-040)
+    const endpoint = isAdmin ? '/complaints' : '/resident/complaints';
+    return axiosClient.get(endpoint, { params });
+  },
+
+  create: async (formData) => {
+    // API thật khi Backend sẵn sàng (không set Content-Type thủ công để axios tự gắn boundary):
+    // return axiosClient.post('/api/v1/complaints', formData);
+    return axiosClient.post('/resident/complaints', formData);
+  },
+
+  resolve: async (id, payload) => {
+    // API thật khi Backend sẵn sàng:
+    // return axiosClient.patch(`/api/v1/complaints/${id}/resolve`, payload);
+    return axiosClient.patch(`/complaints/${id}/resolve`, payload);
+  },
+};
+
+export const complaintApi = USE_MOCK ? mockComplaintApi : realComplaintApi;

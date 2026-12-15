@@ -32,7 +32,7 @@ export default function Login() {
           menus: data.menus || [],
         })
       );
-      navigate(data.role === 'ADMIN' ? '/apartments' : '/resident/home');
+      navigate(data.role === 'ADMIN' ? '/dashboard' : '/resident/home');
     } catch (err) {
       setError(getApiErrorMessage(err, 'Đăng nhập thất bại. Vui lòng kiểm tra lại.'));
     } finally {

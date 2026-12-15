@@ -1,12 +1,11 @@
 // FILE: client/src/components/ComplaintDetailModal.jsx
-import React, { useState, useEffect } from 'react';
+import { useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import {
   X,
   Building2,
   User,
   Clock,
-  CheckCircle2,
   Send,
   RefreshCw,
   ShieldCheck,
@@ -29,11 +28,6 @@ export default function ComplaintDetailModal({
   const [adminResponse, setAdminResponse] = useState('');
   const [error, setError] = useState('');
   const [isSubmitting, setIsSubmitting] = useState(false);
-
-  useEffect(() => {
-    setAdminResponse('');
-    setError('');
-  }, [ticket]);
 
   if (!ticket) return null;
 
