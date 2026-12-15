@@ -2,17 +2,22 @@ import { useState } from 'react';
 import { Link, Outlet, useLocation, useNavigate } from 'react-router-dom';
 import {
   Banknote,
+  BarChart3,
   Bell,
   Building2,
   CalendarRange,
+  Car,
   ChevronLeft,
   ChevronRight,
+  CreditCard,
+  History,
   Home,
   KeyRound,
   LogOut,
   Menu,
   MessageSquareWarning,
   Receipt,
+  Settings,
   ShieldCheck,
   UserCheck,
   Users,
@@ -24,6 +29,7 @@ import { authApi } from '../api/authApi';
 import { getApiErrorMessage } from '../api/axiosClient';
 
 const MENU_ICONS = {
+  dashboard: BarChart3,
   apartments: Home,
   households: UsersRound,
   residents: Users,
@@ -31,8 +37,12 @@ const MENU_ICONS = {
   utilities: Zap,
   billing_cycles: CalendarRange,
   invoices: Banknote,
+  transactions: CreditCard,
+  parking: Car,
   notifications: Bell,
   admin_users: ShieldCheck,
+  audit_logs: History,
+  settings: Settings,
   resident_home: Building2,
   complaints: MessageSquareWarning,
 };
@@ -40,6 +50,7 @@ const MENU_ICONS = {
 function getDefaultMenus(role) {
   if (role === 'ADMIN') {
     return [
+      { key: 'dashboard', label: 'Tổng quan & Báo cáo', path: '/dashboard' },
       { key: 'apartments', label: 'Quản lý Căn hộ', path: '/apartments' },
       { key: 'households', label: 'Quản lý Hộ gia đình', path: '/households' },
       { key: 'residents', label: 'Quản lý Nhân khẩu', path: '/residents' },
@@ -47,9 +58,13 @@ function getDefaultMenus(role) {
       { key: 'utilities', label: 'Điện / Nước / Internet', path: '/utilities' },
       { key: 'billing_cycles', label: 'Đợt thu & Hóa đơn', path: '/billing-cycles' },
       { key: 'invoices', label: 'Thu tiền mặt', path: '/invoices' },
+      { key: 'transactions', label: 'Giao dịch VNPAY', path: '/transactions' },
+      { key: 'parking', label: 'Bãi đỗ xe & Phương tiện', path: '/parking' },
       { key: 'notifications', label: 'Thông báo cư dân', path: '/notifications' },
       { key: 'complaints', label: 'Quản lý Khiếu nại', path: '/complaints' },
       { key: 'admin_users', label: 'Tài khoản & Duyệt cư dân', path: '/admin/users' },
+      { key: 'audit_logs', label: 'Nhật ký hệ thống', path: '/admin/audit-logs' },
+      { key: 'settings', label: 'Cấu hình hệ thống', path: '/admin/settings' },
     ];
   }
   return [
@@ -190,7 +205,7 @@ export default function MainLayout() {
           </button>
         </div>
 
-        <nav className="flex-1 p-2.5 space-y-1">{renderNavLinks(false)}</nav>
+        <nav className="flex-1 p-2.5 space-y-1 overflow-y-auto">{renderNavLinks(false)}</nav>
 
         <div className="p-2.5 border-t border-slate-800 space-y-2">
           <div className={`flex items-center ${collapsed ? 'justify-center py-1' : 'gap-2.5 px-2 py-1'}`}>

@@ -10,6 +10,7 @@ import com.hust.se.bluemoon.exception.BusinessException;
 import com.hust.se.bluemoon.exception.ExcelImportValidationException;
 import com.hust.se.bluemoon.repository.BillingCycleRepository;
 import com.hust.se.bluemoon.repository.HouseholdRepository;
+import com.hust.se.bluemoon.repository.SystemConfigRepository;
 import com.hust.se.bluemoon.repository.UtilityReadingRepository;
 import lombok.RequiredArgsConstructor;
 import org.apache.poi.ss.usermodel.*;
@@ -38,13 +39,13 @@ public class UtilityService {
     private final UtilityReadingRepository utilityReadingRepository;
     private final HouseholdRepository householdRepository;
     private final BillingCycleRepository billingCycleRepository;
+    private final SystemConfigRepository systemConfigRepository;
 
     public record CalculatedUtility(
             BigDecimal oldIndex,
             BigDecimal newIndex,
             BigDecimal usageAmount,
-            BigDecimal totalAmount
-    ) {
+            BigDecimal totalAmount) {
     }
 
     public CalculatedUtility calculateUtilityAmounts(
@@ -122,7 +123,8 @@ public class UtilityService {
         ensureCycleNotClosed(period);
 
         Household household = householdRepository.findByIdAndIsDeletedFalse(request.getHouseholdId())
-                .orElseThrow(() -> BusinessException.notFound("Không tìm thấy hộ gia đình có ID: " + request.getHouseholdId()));
+                .orElseThrow(() -> BusinessException
+                        .notFound("Không tìm thấy hộ gia đình có ID: " + request.getHouseholdId()));
         if (household.getStatus() != HouseholdStatus.ACTIVE) {
             throw BusinessException.badRequest("Chỉ được ghi chỉ số cho hộ gia đình đang cư trú (ACTIVE)");
         }
@@ -177,7 +179,8 @@ public class UtilityService {
         }
 
         Household household = householdRepository.findByIdAndIsDeletedFalse(request.getHouseholdId())
-                .orElseThrow(() -> BusinessException.notFound("Không tìm thấy hộ gia đình có ID: " + request.getHouseholdId()));
+                .orElseThrow(() -> BusinessException
+                        .notFound("Không tìm thấy hộ gia đình có ID: " + request.getHouseholdId()));
         if (household.getStatus() != HouseholdStatus.ACTIVE) {
             throw BusinessException.badRequest("Chỉ được cập nhật chỉ số cho hộ gia đình đang cư trú (ACTIVE)");
         }
@@ -216,10 +219,13 @@ public class UtilityService {
 
     @Transactional(readOnly = true)
     public byte[] exportTemplate(String billingPeriodParam) {
-        String billingPeriod = (billingPeriodParam != null && PERIOD_PATTERN.matcher(billingPeriodParam.trim()).matches())
-                ? billingPeriodParam.trim()
-                : YearMonth.now().toString();
+        String billingPeriod = (billingPeriodParam != null
+                && PERIOD_PATTERN.matcher(billingPeriodParam.trim()).matches())
+                        ? billingPeriodParam.trim()
+                        : YearMonth.now().toString();
 
+        BigDecimal defaultElecPrice = resolveConfigPrice("DEFAULT_ELECTRICITY_PRICE", DEFAULT_ELECTRICITY_PRICE);
+        BigDecimal defaultWaterPrice = resolveConfigPrice("DEFAULT_WATER_PRICE", DEFAULT_WATER_PRICE);
         List<Household> activeHouseholds = householdRepository.findActiveHouseholdsWithApartment();
 
         try (XSSFWorkbook workbook = new XSSFWorkbook(); ByteArrayOutputStream out = new ByteArrayOutputStream()) {
@@ -262,7 +268,7 @@ public class UtilityService {
                 elecRow.createCell(2).setCellValue(UtilityServiceType.ELECTRICITY.name());
                 elecRow.createCell(3).setCellValue(prevElec.doubleValue());
                 elecRow.createCell(4).setCellValue(prevElec.doubleValue());
-                elecRow.createCell(5).setCellValue(DEFAULT_ELECTRICITY_PRICE.doubleValue());
+                elecRow.createCell(5).setCellValue(defaultElecPrice.doubleValue());
 
                 BigDecimal prevWater = utilityReadingRepository
                         .findTopByHouseholdIdAndServiceTypeAndIsDeletedFalseOrderByBillingPeriodDesc(
@@ -276,7 +282,7 @@ public class UtilityService {
                 waterRow.createCell(2).setCellValue(UtilityServiceType.WATER.name());
                 waterRow.createCell(3).setCellValue(prevWater.doubleValue());
                 waterRow.createCell(4).setCellValue(prevWater.doubleValue());
-                waterRow.createCell(5).setCellValue(DEFAULT_WATER_PRICE.doubleValue());
+                waterRow.createCell(5).setCellValue(defaultWaterPrice.doubleValue());
             }
 
             for (int i = 0; i < headers.length; i++) {
@@ -284,11 +290,14 @@ public class UtilityService {
             }
 
             Sheet guideSheet = workbook.createSheet("HuongDan");
-            guideSheet.createRow(0).createCell(0).setCellValue("Quy chuẩn nhập liệu Import Chỉ số Điện / Nước / Internet");
-            guideSheet.createRow(1).createCell(0).setCellValue("1. Ma_Can_Ho: Mã căn hộ đang có hộ ACTIVE (VD: A1-101)");
+            guideSheet.createRow(0).createCell(0)
+                    .setCellValue("Quy chuẩn nhập liệu Import Chỉ số Điện / Nước / Internet");
+            guideSheet.createRow(1).createCell(0)
+                    .setCellValue("1. Ma_Can_Ho: Mã căn hộ đang có hộ ACTIVE (VD: A1-101)");
             guideSheet.createRow(2).createCell(0).setCellValue("2. Ky_Thu: Định dạng YYYY-MM (VD: 2026-11)");
             guideSheet.createRow(3).createCell(0).setCellValue("3. Loai_Dich_Vu: ELECTRICITY, WATER hoặc INTERNET");
-            guideSheet.createRow(4).createCell(0).setCellValue("4. Chi_So_Cuoi > Chi_So_Dau đối với ELECTRICITY và WATER; INTERNET có thể để 0 và 0");
+            guideSheet.createRow(4).createCell(0).setCellValue(
+                    "4. Chi_So_Cuoi > Chi_So_Dau đối với ELECTRICITY và WATER; INTERNET có thể để 0 và 0");
             guideSheet.autoSizeColumn(0);
 
             workbook.write(out);
@@ -328,7 +337,8 @@ public class UtilityService {
             Sheet sheet = workbook.getSheetAt(0);
             Row headerRow = sheet.getRow(0);
             if (headerRow == null || headerRow.getLastCellNum() < 6) {
-                throw BusinessException.badRequest("Tệp Excel sai cấu trúc cột chuẩn (cần đủ 6 cột: Ma_Can_Ho, Ky_Thu, Loai_Dich_Vu, Chi_So_Dau, Chi_So_Cuoi, Don_Gia)");
+                throw BusinessException.badRequest(
+                        "Tệp Excel sai cấu trúc cột chuẩn (cần đủ 6 cột: Ma_Can_Ho, Ky_Thu, Loai_Dich_Vu, Chi_So_Dau, Chi_So_Cuoi, Don_Gia)");
             }
 
             int lastRowNum = sheet.getLastRowNum();
@@ -389,7 +399,8 @@ public class UtilityService {
                             .rowNumber(displayRow)
                             .apartmentCode(aptCodeRaw)
                             .serviceType(serviceTypeRaw)
-                            .message("Loại dịch vụ '" + serviceTypeRaw + "' không hợp lệ (chỉ nhận ELECTRICITY, WATER, INTERNET)")
+                            .message("Loại dịch vụ '" + serviceTypeRaw
+                                    + "' không hợp lệ (chỉ nhận ELECTRICITY, WATER, INTERNET)")
                             .build());
                     continue;
                 }
@@ -468,7 +479,8 @@ public class UtilityService {
 
             if (!errors.isEmpty()) {
                 throw new ExcelImportValidationException(
-                        "Tệp Excel có " + errors.size() + " dòng không hợp lệ. Toàn bộ quá trình import đã được hủy (rollback).",
+                        "Tệp Excel có " + errors.size()
+                                + " dòng không hợp lệ. Toàn bộ quá trình import đã được hủy (rollback).",
                         errors);
             }
 
@@ -489,6 +501,18 @@ public class UtilityService {
         }
     }
 
+    private BigDecimal resolveConfigPrice(String key, BigDecimal fallback) {
+        return systemConfigRepository.findById(key)
+                .map(c -> {
+                    try {
+                        return new BigDecimal(c.getConfigValue().trim());
+                    } catch (Exception ex) {
+                        return fallback;
+                    }
+                })
+                .orElse(fallback);
+    }
+
     private void ensureCycleNotClosed(String billingPeriod) {
         if (billingCycleRepository.existsByBillingPeriodAndStatusAndIsDeletedFalse(
                 billingPeriod, BillingCycleStatus.CLOSED)) {
@@ -498,7 +522,8 @@ public class UtilityService {
     }
 
     private boolean isRowBlank(Row row, DataFormatter formatter) {
-        if (row == null) return true;
+        if (row == null)
+            return true;
         for (int i = 0; i < 6; i++) {
             if (!getCellText(row.getCell(i), formatter).trim().isEmpty()) {
                 return false;
@@ -508,7 +533,8 @@ public class UtilityService {
     }
 
     private String getCellText(Cell cell, DataFormatter formatter) {
-        if (cell == null) return "";
+        if (cell == null)
+            return "";
         return formatter.formatCellValue(cell);
     }
 
