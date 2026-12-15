@@ -1,39 +1,18 @@
 package com.hust.se.bluemoon.controller;
 
-import com.hust.se.bluemoon.dto.HouseholdResponse;
-import com.hust.se.bluemoon.dto.InvoiceResponse;
-import com.hust.se.bluemoon.dto.NotificationReadStatusRequest;
-import com.hust.se.bluemoon.dto.ParkingContractResponse;
-import com.hust.se.bluemoon.dto.ResidentNotificationResponse;
-import com.hust.se.bluemoon.dto.ResidentResponse;
-import com.hust.se.bluemoon.dto.UtilityReadingResponse;
-import com.hust.se.bluemoon.dto.VehicleRequest;
-import com.hust.se.bluemoon.dto.VehicleResponse;
-import com.hust.se.bluemoon.entity.InvoiceStatus;
-import com.hust.se.bluemoon.entity.User;
-import com.hust.se.bluemoon.entity.UtilityServiceType;
+import com.hust.se.bluemoon.dto.*;
+import com.hust.se.bluemoon.entity.*;
 import com.hust.se.bluemoon.repository.UserRepository;
-import com.hust.se.bluemoon.service.AuthService;
-import com.hust.se.bluemoon.service.HouseholdService;
-import com.hust.se.bluemoon.service.InvoiceService;
-import com.hust.se.bluemoon.service.NotificationService;
-import com.hust.se.bluemoon.service.ResidentParkingService;
-import com.hust.se.bluemoon.service.ResidentService;
-import com.hust.se.bluemoon.service.UtilityService;
+import com.hust.se.bluemoon.service.*;
+import jakarta.servlet.http.HttpServletRequest;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
+import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.transaction.annotation.Transactional;
-import org.springframework.web.bind.annotation.DeleteMapping;
-import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.PathVariable;
-import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.PutMapping;
-import org.springframework.web.bind.annotation.RequestBody;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RequestParam;
-import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.bind.annotation.*;
+import org.springframework.web.multipart.MultipartFile;
 
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -52,6 +31,8 @@ public class ResidentPortalController {
     private final InvoiceService invoiceService;
     private final ResidentParkingService residentParkingService;
     private final NotificationService notificationService;
+    private final VnPayService vnPayService;
+    private final ComplaintService complaintService;
 
     @GetMapping("/my-household")
     @Transactional(readOnly = true)
@@ -100,6 +81,28 @@ public class ResidentPortalController {
     public ResponseEntity<InvoiceResponse> getMyInvoiceDetail(@PathVariable Integer id) {
         Integer householdId = resolveCurrentHouseholdId();
         return ResponseEntity.ok(invoiceService.getResidentInvoiceDetail(householdId, id));
+    }
+
+    @PostMapping("/invoices/{id}/vnpay-url")
+    public ResponseEntity<VnPayUrlResponse> createVnPayUrl(
+            @PathVariable Integer id,
+            HttpServletRequest request) {
+        Integer householdId = resolveCurrentHouseholdId();
+        String clientIp = request.getHeader("X-Forwarded-For");
+        if (clientIp == null || clientIp.isBlank()) {
+            clientIp = request.getRemoteAddr();
+        }
+        return ResponseEntity.ok(vnPayService.createPaymentUrlForResident(householdId, id, clientIp));
+    }
+
+    @GetMapping("/transactions")
+    @Transactional(readOnly = true)
+    public ResponseEntity<List<PaymentTransactionResponse>> getMyTransactions() {
+        Integer householdId = resolveCurrentHouseholdId();
+        if (householdId == null) {
+            return ResponseEntity.ok(List.of());
+        }
+        return ResponseEntity.ok(vnPayService.searchTransactions(householdId, null, null));
     }
 
     @GetMapping("/vehicles")
@@ -152,6 +155,32 @@ public class ResidentPortalController {
         User current = authService.getCurrentAuthenticatedUser();
         return ResponseEntity.ok(notificationService.updateReadStatus(
                 current.getId(), id, Boolean.TRUE.equals(request.getIsRead())));
+    }
+
+    @GetMapping("/complaints")
+    @Transactional(readOnly = true)
+    public ResponseEntity<List<ComplaintResponse>> getMyComplaints(
+            @RequestParam(required = false) ComplaintStatus status,
+            @RequestParam(required = false) ComplaintCategory category,
+            @RequestParam(required = false) String keyword) {
+        Integer householdId = resolveCurrentHouseholdId();
+        if (householdId == null) {
+            return ResponseEntity.ok(List.of());
+        }
+        return ResponseEntity.ok(complaintService.searchComplaints(householdId, status, category, keyword));
+    }
+
+    @PostMapping(value = "/complaints", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
+    public ResponseEntity<ComplaintResponse> createMyComplaint(
+            @RequestParam(defaultValue = "OTHER") ComplaintCategory category,
+            @RequestParam String title,
+            @RequestParam String description,
+            @RequestParam(required = false) MultipartFile image) {
+        User current = authService.getCurrentAuthenticatedUser();
+        Integer householdId = resolveCurrentHouseholdId();
+        return ResponseEntity.status(HttpStatus.CREATED)
+                .body(complaintService.createResidentComplaint(
+                        current.getId(), householdId, category, title, description, image));
     }
 
     private Integer resolveCurrentHouseholdId() {

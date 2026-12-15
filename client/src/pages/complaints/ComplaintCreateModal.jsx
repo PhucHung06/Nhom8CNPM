@@ -1,5 +1,5 @@
 // FILE: client/src/components/ComplaintCreateModal.jsx
-import React, { useState, useEffect, useRef } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import {
   X,
@@ -22,35 +22,19 @@ export default function ComplaintCreateModal({
   onSubmit,
   currentUser,
 }) {
-  const [formData, setFormData] = useState({
-    apartmentCode: '',
-    residentName: '',
+  const [formData, setFormData] = useState(() => ({
+    apartmentCode: currentUser?.apartmentCode || '',
+    residentName: currentUser?.fullName || '',
     category: 'TECHNICAL',
     title: '',
     description: '',
-  });
+  }));
   const [imageFile, setImageFile] = useState(null);
   const [imagePreview, setImagePreview] = useState('');
   const [errors, setErrors] = useState({});
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [submitError, setSubmitError] = useState('');
   const fileInputRef = useRef(null);
-
-  useEffect(() => {
-    if (isOpen) {
-      setFormData({
-        apartmentCode: currentUser?.apartmentCode || 'A1-1205',
-        residentName: currentUser?.fullName || 'Nguyễn Văn An',
-        category: 'TECHNICAL',
-        title: '',
-        description: '',
-      });
-      setImageFile(null);
-      setImagePreview('');
-      setErrors({});
-      setSubmitError('');
-    }
-  }, [isOpen, currentUser]);
 
   // Thu hồi URL tạm để tránh rò rỉ bộ nhớ trình duyệt
   useEffect(() => {
@@ -66,6 +50,7 @@ export default function ComplaintCreateModal({
     if (!file) return;
 
     if (!ALLOWED_IMAGE_TYPES.includes(file.type)) {
+      e.target.value = '';
       setErrors((prev) => ({
         ...prev,
         image: 'Chỉ hỗ trợ ảnh định dạng JPG, PNG hoặc WEBP.',
@@ -74,6 +59,7 @@ export default function ComplaintCreateModal({
     }
 
     if (file.size > MAX_IMAGE_SIZE_BYTES) {
+      e.target.value = '';
       setErrors((prev) => ({
         ...prev,
         image: 'Dung lượng ảnh không được vượt quá 5MB.',

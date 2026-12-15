@@ -59,3 +59,11 @@ app:
   otp:
     expiration-minutes: 5
     dev-log-enabled: ${APP_OTP_LOG_DEV:true}
+  upload:
+    complaints-dir: ${COMPLAINTS_UPLOAD_DIR:uploads/complaints}
+
+vnpay:
+  tmn-code: ${VNPAY_TMN_CODE:DEMOTMN1}
+  hash-secret: ${VNPAY_HASH_SECRET:BLUEMOONDEMOHASHSECRET2026HMACSHA512KEY}
+  pay-url: ${VNPAY_PAY_URL:https://sandbox.vnpayment.vn/paymentv2/vpcpay.html}
+  return-url: ${VNPAY_RETURN_URL:http://localhost:5173/payment/vnpay-return}

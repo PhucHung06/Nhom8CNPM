@@ -26,6 +26,8 @@ export const residentApi = {
     return axiosClient.get('/resident/invoices', { params: cleanParams });
   },
   getMyInvoiceDetail: (id) => axiosClient.get(`/resident/invoices/${id}`),
+  createVnPayUrl: (invoiceId) => axiosClient.post(`/resident/invoices/${invoiceId}/vnpay-url`),
+  getMyTransactions: () => axiosClient.get('/resident/transactions'),
   getMyVehicles: () => axiosClient.get('/resident/vehicles'),
   createMyVehicle: (payload) => axiosClient.post('/resident/vehicles', payload),
   updateMyVehicle: (id, payload) => axiosClient.put(`/resident/vehicles/${id}`, payload),

@@ -110,8 +110,7 @@ public class AuthService {
                 user.getId(),
                 user.getUsername(),
                 user.getRole().name(),
-                user.getFullName()
-        );
+                user.getFullName());
 
         return buildLoginResponse(user, token);
     }
@@ -207,6 +206,7 @@ public class AuthService {
     public List<MenuItemDto> buildMenusForRole(Role role) {
         if (role == Role.ADMIN) {
             return List.of(
+                    new MenuItemDto("dashboard", "Tổng quan & Báo cáo", "/dashboard"),
                     new MenuItemDto("apartments", "Quản lý Căn hộ", "/apartments"),
                     new MenuItemDto("households", "Quản lý Hộ gia đình", "/households"),
                     new MenuItemDto("residents", "Quản lý Nhân khẩu", "/residents"),
@@ -214,13 +214,17 @@ public class AuthService {
                     new MenuItemDto("utilities", "Điện / Nước / Internet", "/utilities"),
                     new MenuItemDto("billing_cycles", "Đợt thu & Hóa đơn", "/billing-cycles"),
                     new MenuItemDto("invoices", "Thu tiền mặt", "/invoices"),
+                    new MenuItemDto("transactions", "Giao dịch VNPAY", "/transactions"),
+                    new MenuItemDto("parking", "Bãi đỗ xe & Phương tiện", "/parking"),
                     new MenuItemDto("notifications", "Thông báo cư dân", "/notifications"),
-                    new MenuItemDto("admin_users", "Tài khoản & Duyệt cư dân", "/admin/users")
-            );
+                    new MenuItemDto("complaints", "Quản lý Khiếu nại", "/complaints"),
+                    new MenuItemDto("admin_users", "Tài khoản & Duyệt cư dân", "/admin/users"),
+                    new MenuItemDto("audit_logs", "Nhật ký hệ thống", "/admin/audit-logs"),
+                    new MenuItemDto("settings", "Cấu hình hệ thống", "/admin/settings"));
         }
         return List.of(
-                new MenuItemDto("resident_home", "Thông tin Căn hộ & Hộ", "/resident/home")
-        );
+                new MenuItemDto("resident_home", "Thông tin Căn hộ & Hộ", "/resident/home"),
+                new MenuItemDto("complaints", "Khiếu nại & Phản ánh", "/complaints"));
     }
 
     public static UserSummaryResponse toSummary(User u) {
