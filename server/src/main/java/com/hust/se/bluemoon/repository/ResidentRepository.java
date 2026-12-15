@@ -13,27 +13,29 @@ import java.util.Optional;
 @Repository
 public interface ResidentRepository extends JpaRepository<Resident, Integer> {
 
-    Optional<Resident> findByIdAndIsDeletedFalse(Integer id);
+        Optional<Resident> findByIdAndIsDeletedFalse(Integer id);
 
-    List<Resident> findByHouseholdIdAndIsDeletedFalseAndIsActiveTrueOrderByCreatedAtAsc(Integer householdId);
+        List<Resident> findByHouseholdIdAndIsDeletedFalseAndIsActiveTrueOrderByCreatedAtAsc(Integer householdId);
 
-    long countByHouseholdIdAndIsDeletedFalseAndIsActiveTrue(Integer householdId);
+        long countByHouseholdIdAndIsDeletedFalseAndIsActiveTrue(Integer householdId);
 
-    boolean existsByCccdNumberAndIsDeletedFalseAndIsActiveTrue(String cccdNumber);
+        long countByIsDeletedFalseAndIsActiveTrue();
 
-    boolean existsByCccdNumberAndIdNotAndIsDeletedFalseAndIsActiveTrue(String cccdNumber, Integer id);
+        boolean existsByCccdNumberAndIsDeletedFalseAndIsActiveTrue(String cccdNumber);
 
-    @Query("SELECT r FROM Resident r JOIN FETCH r.household h JOIN FETCH h.apartment a " +
-            "WHERE r.isDeleted = false AND r.isActive = true " +
-            "AND (:householdId IS NULL OR h.id = :householdId) " +
-            "AND (:status IS NULL OR r.residenceStatus = :status) " +
-            "AND (:keyword IS NULL OR :keyword = '' OR " +
-            "LOWER(r.fullName) LIKE LOWER(CONCAT('%', :keyword, '%')) OR " +
-            "COALESCE(r.cccdNumber, '') LIKE CONCAT('%', :keyword, '%') OR " +
-            "LOWER(a.apartmentCode) LIKE LOWER(CONCAT('%', :keyword, '%'))) " +
-            "ORDER BY a.apartmentCode ASC, r.createdAt ASC")
-    List<Resident> searchResidents(
-            @Param("householdId") Integer householdId,
-            @Param("status") ResidenceStatus status,
-            @Param("keyword") String keyword);
+        boolean existsByCccdNumberAndIdNotAndIsDeletedFalseAndIsActiveTrue(String cccdNumber, Integer id);
+
+        @Query("SELECT r FROM Resident r JOIN FETCH r.household h JOIN FETCH h.apartment a " +
+                        "WHERE r.isDeleted = false AND r.isActive = true " +
+                        "AND (:householdId IS NULL OR h.id = :householdId) " +
+                        "AND (:status IS NULL OR r.residenceStatus = :status) " +
+                        "AND (:keyword IS NULL OR :keyword = '' OR " +
+                        "LOWER(r.fullName) LIKE LOWER(CONCAT('%', :keyword, '%')) OR " +
+                        "COALESCE(r.cccdNumber, '') LIKE CONCAT('%', :keyword, '%') OR " +
+                        "LOWER(a.apartmentCode) LIKE LOWER(CONCAT('%', :keyword, '%'))) " +
+                        "ORDER BY a.apartmentCode ASC, r.createdAt ASC")
+        List<Resident> searchResidents(
+                        @Param("householdId") Integer householdId,
+                        @Param("status") ResidenceStatus status,
+                        @Param("keyword") String keyword);
 }

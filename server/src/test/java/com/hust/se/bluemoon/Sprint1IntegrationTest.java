@@ -19,6 +19,7 @@ import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.MvcResult;
 
+import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
@@ -130,6 +131,85 @@ class Sprint1IntegrationTest {
                 .andExpect(status().isBadRequest())
                 .andExpect(jsonPath("$.errorType").value("VALIDATION_ERROR"))
                 .andExpect(jsonPath("$.fieldErrors.apartmentCode").exists());
+    }
+
+    @Test
+    void documentedDemoAccountsAuthenticateAndEnforceRoles() throws Exception {
+        String demoPasswordHash =
+                "$2a$10$BT.Ega74/t0itOyy65MjPOKD0bjXaIrwM631n.nfiGxV6lqAYY20K";
+        User admin = userRepository.save(User.builder()
+                .username("admin_01")
+                .passwordHash(demoPasswordHash)
+                .fullName("Hoàng Phúc Hưng")
+                .email("demo-admin@bluemoon.vn")
+                .role(Role.ADMIN)
+                .isActive(true)
+                .isDeleted(false)
+                .approvalStatus(ApprovalStatus.APPROVED)
+                .emailVerified(true)
+                .passwordChangedAt(LocalDateTime.now())
+                .build());
+
+        Apartment apartment = apartmentRepository.save(Apartment.builder()
+                .apartmentCode("DEMO-RESIDENT-01")
+                .floor(1)
+                .area(65.0)
+                .status(ApartmentStatus.OCCUPIED)
+                .isDeleted(false)
+                .build());
+        Household household = householdRepository.save(Household.builder()
+                .apartment(apartment)
+                .headName("Nguyễn Văn Cư Dân")
+                .headCccd("001090009999")
+                .phone("0912345678")
+                .moveInDate(LocalDate.now())
+                .status(HouseholdStatus.ACTIVE)
+                .isDeleted(false)
+                .build());
+        User resident = userRepository.save(User.builder()
+                .username("resident_01")
+                .passwordHash(demoPasswordHash)
+                .fullName("Nguyễn Văn Cư Dân")
+                .email("demo-resident@bluemoon.vn")
+                .role(Role.RESIDENT)
+                .isActive(true)
+                .isDeleted(false)
+                .approvalStatus(ApprovalStatus.APPROVED)
+                .emailVerified(true)
+                .household(household)
+                .passwordChangedAt(LocalDateTime.now())
+                .build());
+
+        mockMvc.perform(post("/api/auth/login")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"username\":\"admin_01\",\"password\":\"BlueMoon@2026\"}"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.role").value("ADMIN"))
+                .andExpect(jsonPath("$.accessToken").isNotEmpty());
+        mockMvc.perform(post("/api/auth/login")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"username\":\"resident_01\",\"password\":\"BlueMoon@2026\"}"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.role").value("RESIDENT"))
+                .andExpect(jsonPath("$.householdId").value(household.getId()));
+
+        String adminToken = loginAndGetToken("admin_01", "BlueMoon@2026");
+        mockMvc.perform(get("/api/apartments")
+                        .header("Authorization", "Bearer " + adminToken))
+                .andExpect(status().isOk());
+
+        String residentToken = loginAndGetToken("resident_01", "BlueMoon@2026");
+        mockMvc.perform(get("/api/apartments")
+                        .header("Authorization", "Bearer " + residentToken))
+                .andExpect(status().isForbidden());
+        mockMvc.perform(get("/api/resident/my-household")
+                        .header("Authorization", "Bearer " + residentToken))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.assigned").value(true))
+                .andExpect(jsonPath("$.household.apartmentCode").value(apartment.getApartmentCode()));
+
+        assertThat(admin.getId()).isNotNull();
+        assertThat(resident.getId()).isNotNull();
     }
 
     @Test
