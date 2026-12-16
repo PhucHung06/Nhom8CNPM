@@ -6,6 +6,7 @@ import com.hust.se.bluemoon.dto.GrantAccessRequest;
 import com.hust.se.bluemoon.dto.UserSummaryResponse;
 import com.hust.se.bluemoon.entity.*;
 import com.hust.se.bluemoon.exception.BusinessException;
+import com.hust.se.bluemoon.repository.ApartmentRepository;
 import com.hust.se.bluemoon.repository.HouseholdRepository;
 import com.hust.se.bluemoon.repository.UserRepository;
 import lombok.RequiredArgsConstructor;
@@ -74,22 +75,69 @@ public class AdminUserService {
         return AuthService.toSummary(userRepository.save(user));
     }
 
+    // Thêm vào danh sách field đầu class AdminUserService:
+    private final ApartmentRepository apartmentRepository;
+    // private final ResidentRepository residentRepository; // Bật nếu muốn tự tạo luôn nhân khẩu chủ hộ
+
     @Transactional
     @LogAudit(action = "GRANT_ACCESS", targetTable = "users")
     public UserSummaryResponse grantAccess(Integer userId, GrantAccessRequest request) {
         User user = userRepository.findByIdAndIsDeletedFalse(userId)
                 .orElseThrow(() -> BusinessException.notFound("Không tìm thấy tài khoản"));
 
-        if (request.getApprovalStatus() == ApprovalStatus.APPROVED && user.getRole() == Role.RESIDENT) {
-            if (request.getHouseholdId() == null) {
-                throw BusinessException.badRequest("Vui lòng chọn hộ gia đình để gán cho tài khoản cư dân");
+        if (request.getApprovalStatus() == ApprovalStatus.APPROVED) {
+            // 1. Chặn duyệt nếu tài khoản chưa xác thực OTP email
+            if (!Boolean.TRUE.equals(user.getEmailVerified())) {
+                throw BusinessException.badRequest("Tài khoản chưa xác thực OTP email, không thể phê duyệt");
             }
-            Household household = householdRepository.findByIdAndIsDeletedFalse(request.getHouseholdId())
-                    .orElseThrow(() -> BusinessException.notFound("Hộ gia đình không tồn tại"));
-            if (household.getStatus() != HouseholdStatus.ACTIVE) {
-                throw BusinessException.badRequest("Không thể gán quyền vào hộ gia đình đã chuyển đi");
+
+            if (user.getRole() == Role.RESIDENT) {
+                Household targetHousehold;
+
+                if (Boolean.TRUE.equals(request.getCreateNewHousehold())) {
+                    // 2A. Tạo hộ gia đình mới và gán ngay cho cư dân
+                    if (request.getApartmentId() == null) {
+                        throw BusinessException.badRequest("Vui lòng chọn căn hộ cho hộ gia đình mới");
+                    }
+                    Apartment apartment = apartmentRepository.findByIdAndIsDeletedFalse(request.getApartmentId())
+                            .orElseThrow(() -> BusinessException.notFound("Căn hộ không tồn tại"));
+
+                    String headName = StringUtils.hasText(request.getHeadName())
+                            ? request.getHeadName().trim()
+                            : user.getFullName();
+                    String phone = StringUtils.hasText(request.getPhone())
+                            ? request.getPhone().trim()
+                            : user.getPhone();
+
+                    Household newHousehold = Household.builder()
+                            .apartment(apartment)
+                            // .householdCode(StringUtils.hasText(request.getHouseholdCode()) ? request.getHouseholdCode().trim() : "HH-" + apartment.getApartmentCode())
+                            .headName(headName)
+                            .phone(phone)
+                            .status(HouseholdStatus.ACTIVE)
+                            .isDeleted(false)
+                            .build();
+
+                    targetHousehold = householdRepository.save(newHousehold);
+
+                    // Cập nhật trạng thái căn hộ nếu hệ thống có quản lý trạng thái trống/đã ở
+                    // apartment.setStatus(ApartmentStatus.OCCUPIED);
+                    // apartmentRepository.save(apartment);
+                } else {
+                    // 2B. Gán vào hộ gia đình có sẵn do Admin chủ động chọn
+                    if (request.getHouseholdId() == null) {
+                        throw BusinessException.badRequest("Vui lòng chọn hộ gia đình hoặc tạo hộ mới");
+                    }
+                    targetHousehold = householdRepository.findByIdAndIsDeletedFalse(request.getHouseholdId())
+                            .orElseThrow(() -> BusinessException.notFound("Hộ gia đình không tồn tại"));
+
+                    if (targetHousehold.getStatus() != HouseholdStatus.ACTIVE) {
+                        throw BusinessException.badRequest("Không thể gán quyền vào hộ gia đình đã chuyển đi");
+                    }
+                }
+
+                user.setHousehold(targetHousehold);
             }
-            user.setHousehold(household);
         } else if (request.getApprovalStatus() == ApprovalStatus.REJECTED) {
             user.setHousehold(null);
         }
