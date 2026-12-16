@@ -10,6 +10,7 @@ export const apartmentApi = {
   },
   getById: (id) => axiosClient.get(`/apartments/${id}`),
   create: (payload) => axiosClient.post('/apartments', payload),
+  batchCreate: (items) => axiosClient.post('/api/apartments/batch', items),
   update: (id, payload) => axiosClient.put(`/apartments/${id}`, payload),
   remove: (id) => axiosClient.delete(`/apartments/${id}`),
 };

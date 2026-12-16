@@ -185,4 +185,40 @@ public class ApartmentService {
                 .createdAt(apartment.getCreatedAt())
                 .build();
     }
+
+    @Transactional
+    @LogAudit(action = "BATCH_CREATE_APARTMENTS", targetTable = "apartments")
+    public List<ApartmentResponse> batchCreateApartments(List<ApartmentRequest> requests) {
+        if (requests == null || requests.isEmpty()) {
+            throw BusinessException.badRequest("Danh sách căn hộ cần khởi tạo đang trống");
+        }
+
+        List<Apartment> createdList = new java.util.ArrayList<>();
+        java.util.Set<String> seenCodes = new java.util.HashSet<>();
+
+        for (ApartmentRequest req : requests) {
+            String code = normalizeAndValidateCode(req.getApartmentCode());
+            validateApartmentRule(code, req.getFloor(), req.getArea());
+
+            // Bỏ qua nếu trùng trong chính danh sách gửi lên hoặc đã tồn tại trong DB
+            if (!seenCodes.add(code) || apartmentRepository.existsByApartmentCodeAndIsDeletedFalse(code)) {
+                continue;
+            }
+
+            Apartment apartment = Apartment.builder()
+                    .apartmentCode(code)
+                    .floor(req.getFloor())
+                    .area(req.getArea())
+                    .status(req.getStatus() != null ? req.getStatus() : ApartmentStatus.AVAILABLE)
+                    .isDeleted(false)
+                    .build();
+
+            createdList.add(apartment);
+        }
+
+        return apartmentRepository.saveAll(createdList)
+                .stream()
+                .map(this::toResponse)
+                .toList();
+    }
 }
