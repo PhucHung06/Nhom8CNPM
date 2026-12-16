@@ -52,4 +52,12 @@ public class ApartmentController {
         apartmentService.softDeleteApartment(id);
         return ResponseEntity.ok(Map.of("message", "Đã xóa mềm căn hộ thành công"));
     }
+
+    @PostMapping("/batch")
+    @PreAuthorize("hasRole('ADMIN')")
+    public ResponseEntity<List<ApartmentResponse>> batchCreate(
+            @Valid @RequestBody List<ApartmentRequest> requests) {
+        return ResponseEntity.status(HttpStatus.CREATED)
+                .body(apartmentService.batchCreateApartments(requests));
+    }
 }
