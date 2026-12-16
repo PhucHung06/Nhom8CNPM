@@ -32,11 +32,17 @@ public class AuthService {
         String username = request.getUsername().trim();
         String email = request.getEmail().trim().toLowerCase();
 
-        if (userRepository.existsByUsernameAndIsDeletedFalse(username)) {
+        if (userRepository.existsByUsernameAndIsDeletedFalseAndEmailVerifiedTrue(username)) {
             throw BusinessException.conflict("Tên đăng nhập '" + username + "' đã được sử dụng");
         }
-        if (userRepository.existsByEmailAndIsDeletedFalse(email)) {
+        if (userRepository.existsByEmailAndIsDeletedFalseAndEmailVerifiedTrue(email)) {
             throw BusinessException.conflict("Email '" + email + "' đã được đăng ký");
+        }
+
+        List<User> unverifiedUsers = userRepository.findUnverifiedUsersByUsernameOrEmail(username, email);
+        if (!unverifiedUsers.isEmpty()) {
+            userRepository.deleteAll(unverifiedUsers);
+            userRepository.flush();
         }
 
         User user = User.builder()

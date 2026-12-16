@@ -24,6 +24,18 @@ public interface UserRepository extends JpaRepository<User, Integer> {
 
     boolean existsByEmailAndIsDeletedFalse(String email);
 
+    // --- BỔ SUNG CHO LOGIC TÁI SỬ DỤNG USERNAME / EMAIL CHƯA XÁC THỰC ---
+    boolean existsByUsernameAndIsDeletedFalseAndEmailVerifiedTrue(String username);
+
+    boolean existsByEmailAndIsDeletedFalseAndEmailVerifiedTrue(String email);
+
+    @Query("SELECT u FROM User u WHERE u.isDeleted = false AND u.emailVerified = false " +
+            "AND (u.username = :username OR u.email = :email)")
+    List<User> findUnverifiedUsersByUsernameOrEmail(
+            @Param("username") String username,
+            @Param("email") String email);
+    // -------------------------------------------------------------------
+
     List<User> findByHouseholdIdAndIsDeletedFalse(Integer householdId);
 
     @Query("SELECT u FROM User u " +
