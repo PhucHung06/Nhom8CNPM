@@ -2,6 +2,7 @@ import { useCallback, useEffect, useState } from 'react';
 import { CheckCircle2, Plus, Search, Trash2, UserCog } from 'lucide-react';
 import { adminUserApi } from '../api/adminUserApi';
 import { householdApi } from '../api/householdApi';
+import { apartmentApi } from '../api/apartmentApi';
 import { getApiErrorMessage } from '../api/axiosClient';
 
 const APPROVAL_BADGE = {
@@ -13,6 +14,7 @@ const APPROVAL_BADGE = {
 export default function AdminUsersPage() {
   const [users, setUsers] = useState([]);
   const [households, setHouseholds] = useState([]);
+  const [apartments, setApartments] = useState([]);
   const [filters, setFilters] = useState({ keyword: '', role: 'ALL', approvalStatus: 'ALL' });
   const [errorMsg, setErrorMsg] = useState('');
   const [modalError, setModalError] = useState('');
@@ -29,16 +31,25 @@ export default function AdminUsersPage() {
   });
 
   const [grantModal, setGrantModal] = useState({ open: false, user: null });
-  const [grantForm, setGrantForm] = useState({ approvalStatus: 'APPROVED', householdId: '' });
+  const [grantForm, setGrantForm] = useState({
+    approvalStatus: 'APPROVED',
+    assignMode: 'NEW',
+    householdId: '',
+    apartmentId: '',
+    headName: '',
+    phone: '',
+  });
 
   const loadData = useCallback(async () => {
     try {
-      const [userRes, hhRes] = await Promise.all([
+      const [userRes, hhRes, aptRes] = await Promise.all([
         adminUserApi.getAll(filters),
         householdApi.getAll({ status: 'ACTIVE' }),
+        apartmentApi.getAll().catch(() => ({ data: [] })),
       ]);
       setUsers(userRes.data);
       setHouseholds(hhRes.data);
+      setApartments(aptRes.data || []);
       setErrorMsg('');
     } catch (err) {
       setErrorMsg(getApiErrorMessage(err, 'Không thể tải danh sách tài khoản'));
@@ -80,7 +91,11 @@ export default function AdminUsersPage() {
   const openGrant = (u) => {
     setGrantForm({
       approvalStatus: u.approvalStatus === 'REJECTED' ? 'REJECTED' : 'APPROVED',
-      householdId: u.householdId ? String(u.householdId) : households[0]?.id ? String(households[0].id) : '',
+      assignMode: u.householdId ? 'EXISTING' : 'NEW',
+      householdId: u.householdId ? String(u.householdId) : '',
+      apartmentId: '',
+      headName: u.fullName || '',
+      phone: u.phone || '',
     });
     setGrantModal({ open: true, user: u });
     setModalError('');
@@ -90,9 +105,20 @@ export default function AdminUsersPage() {
     e.preventDefault();
     setModalError('');
     try {
+      const isApprovedResident =
+        grantForm.approvalStatus === 'APPROVED' && grantModal.user?.role === 'RESIDENT';
+      const isCreateNew = isApprovedResident && grantForm.assignMode === 'NEW';
+
       await adminUserApi.grantAccess(grantModal.user.id, {
         approvalStatus: grantForm.approvalStatus,
-        householdId: grantForm.householdId ? Number(grantForm.householdId) : null,
+        createNewHousehold: isCreateNew,
+        householdId:
+          isApprovedResident && !isCreateNew && grantForm.householdId
+            ? Number(grantForm.householdId)
+            : null,
+        apartmentId: isCreateNew && grantForm.apartmentId ? Number(grantForm.apartmentId) : null,
+        headName: isCreateNew ? grantForm.headName.trim() : null,
+        phone: isCreateNew && grantForm.phone ? grantForm.phone.trim() : null,
       });
       setGrantModal({ open: false, user: null });
       loadData();
@@ -110,6 +136,11 @@ export default function AdminUsersPage() {
       setErrorMsg(getApiErrorMessage(err, 'Không thể xóa tài khoản'));
     }
   };
+
+  const vacantApartments = apartments.filter(
+    (apt) => !apt.status || apt.status === 'VACANT' || apt.status === 'AVAILABLE' || apt.status === 'EMPTY'
+  );
+  const selectableApartments = vacantApartments.length > 0 ? vacantApartments : apartments;
 
   return (
     <div className="space-y-5 bg-white text-black">
@@ -180,13 +211,18 @@ export default function AdminUsersPage() {
           <tbody className="divide-y divide-slate-200">
             {users.map((u) => {
               const badge = APPROVAL_BADGE[u.approvalStatus] || APPROVAL_BADGE.PENDING;
+              const isUnverifiedResident = u.role === 'RESIDENT' && !u.emailVerified;
               return (
                 <tr key={u.id} className="hover:bg-slate-50">
                   <td className="py-2.5 px-3 text-left font-medium">{u.username}</td>
                   <td className="py-2.5 px-3 text-left">{u.fullName}</td>
                   <td className="py-2.5 px-3 text-left">{u.email || '-'}</td>
                   <td className="py-2.5 px-3 text-left font-medium">{u.role}</td>
-                  <td className="py-2.5 px-3 text-left">{u.emailVerified ? 'Đã xác thực' : 'Chưa xác thực'}</td>
+                  <td className="py-2.5 px-3 text-left">
+                    <span className={u.emailVerified ? 'text-green-700 font-medium' : 'text-amber-700'}>
+                      {u.emailVerified ? 'Đã xác thực' : 'Chưa xác thực'}
+                    </span>
+                  </td>
                   <td className="py-2.5 px-3 text-left">
                     <span className={`inline-block px-2 py-0.5 rounded-full text-xs font-medium ${badge.cls}`}>
                       {badge.text}
@@ -199,8 +235,13 @@ export default function AdminUsersPage() {
                     <div className="inline-flex items-center gap-1.5">
                       <button
                         onClick={() => openGrant(u)}
-                        className="inline-flex items-center gap-1 px-2.5 py-1 text-xs border border-blue-300 text-blue-700 bg-blue-50 rounded hover:bg-blue-100"
-                        title="Duyệt & gán hộ"
+                        disabled={isUnverifiedResident}
+                        className="inline-flex items-center gap-1 px-2.5 py-1 text-xs border border-blue-300 text-blue-700 bg-blue-50 rounded hover:bg-blue-100 disabled:opacity-45 disabled:cursor-not-allowed"
+                        title={
+                          isUnverifiedResident
+                            ? 'Tài khoản chưa xác thực OTP email'
+                            : 'Duyệt & gán hộ gia đình'
+                        }
                       >
                         <UserCog className="w-3.5 h-3.5" /> Grant-access
                       </button>
@@ -343,24 +384,93 @@ export default function AdminUsersPage() {
                   <option value="REJECTED">REJECTED (Từ chối)</option>
                 </select>
               </div>
+
               {grantForm.approvalStatus === 'APPROVED' && grantModal.user?.role === 'RESIDENT' && (
-                <div>
-                  <label className="block font-medium mb-1">Hộ gia đình gán quyền</label>
-                  <select
-                    required
-                    value={grantForm.householdId}
-                    onChange={(e) => setGrantForm({ ...grantForm, householdId: e.target.value })}
-                    className="w-full px-3 py-2 border border-slate-300 rounded bg-white"
-                  >
-                    <option value="">-- Chọn hộ gia đình --</option>
-                    {households.map((h) => (
-                      <option key={h.id} value={h.id}>
-                        {h.apartmentCode} - {h.headName}
-                      </option>
-                    ))}
-                  </select>
+                <div className="space-y-3 border-t border-slate-200 pt-3">
+                  <div className="flex gap-2">
+                    <button
+                      type="button"
+                      onClick={() => setGrantForm({ ...grantForm, assignMode: 'NEW' })}
+                      className={`flex-1 py-1.5 px-3 rounded text-xs font-medium border ${
+                        grantForm.assignMode === 'NEW'
+                          ? 'bg-blue-600 text-white border-blue-600'
+                          : 'bg-white text-slate-700 border-slate-300 hover:bg-slate-50'
+                      }`}
+                    >
+                      + Tạo hộ gia đình mới
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => setGrantForm({ ...grantForm, assignMode: 'EXISTING' })}
+                      className={`flex-1 py-1.5 px-3 rounded text-xs font-medium border ${
+                        grantForm.assignMode === 'EXISTING'
+                          ? 'bg-blue-600 text-white border-blue-600'
+                          : 'bg-white text-slate-700 border-slate-300 hover:bg-slate-50'
+                      }`}
+                    >
+                      Gán vào hộ có sẵn
+                    </button>
+                  </div>
+
+                  {grantForm.assignMode === 'NEW' ? (
+                    <div className="space-y-2.5 bg-slate-50 p-3 rounded border border-slate-200">
+                      <div>
+                        <label className="block text-xs font-medium mb-1">Chọn căn hộ *</label>
+                        <select
+                          required
+                          value={grantForm.apartmentId}
+                          onChange={(e) => setGrantForm({ ...grantForm, apartmentId: e.target.value })}
+                          className="w-full px-3 py-2 border border-slate-300 rounded bg-white"
+                        >
+                          <option value="">-- Chọn căn hộ --</option>
+                          {selectableApartments.map((apt) => (
+                            <option key={apt.id} value={apt.id}>
+                              {apt.apartmentCode} (Tầng {apt.floor} - {apt.area} m²)
+                            </option>
+                          ))}
+                        </select>
+                      </div>
+                      <div>
+                        <label className="block text-xs font-medium mb-1">Tên chủ hộ *</label>
+                        <input
+                          type="text"
+                          required
+                          value={grantForm.headName}
+                          onChange={(e) => setGrantForm({ ...grantForm, headName: e.target.value })}
+                          className="w-full px-3 py-2 border border-slate-300 rounded bg-white"
+                        />
+                      </div>
+                      <div>
+                        <label className="block text-xs font-medium mb-1">Số điện thoại liên hệ</label>
+                        <input
+                          type="text"
+                          value={grantForm.phone}
+                          onChange={(e) => setGrantForm({ ...grantForm, phone: e.target.value })}
+                          className="w-full px-3 py-2 border border-slate-300 rounded bg-white"
+                        />
+                      </div>
+                    </div>
+                  ) : (
+                    <div>
+                      <label className="block font-medium mb-1">Hộ gia đình gán quyền *</label>
+                      <select
+                        required
+                        value={grantForm.householdId}
+                        onChange={(e) => setGrantForm({ ...grantForm, householdId: e.target.value })}
+                        className="w-full px-3 py-2 border border-slate-300 rounded bg-white"
+                      >
+                        <option value="">-- Chọn hộ gia đình --</option>
+                        {households.map((h) => (
+                          <option key={h.id} value={h.id}>
+                            {h.apartmentCode} - {h.headName}
+                          </option>
+                        ))}
+                      </select>
+                    </div>
+                  )}
                 </div>
               )}
+
               <div className="flex justify-end gap-2 pt-2">
                 <button
                   type="button"
