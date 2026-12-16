@@ -15,12 +15,17 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.math.BigDecimal;
 import java.util.List;
 import java.util.Optional;
 
 @Service
 @RequiredArgsConstructor
 public class ApartmentService {
+
+    private static final int MIN_FLOOR = 1;
+    private static final int MAX_FLOOR = 30;
+    private static final BigDecimal MAX_FLOOR_AREA = new BigDecimal("450");
 
     private final ApartmentRepository apartmentRepository;
     private final HouseholdRepository householdRepository;
@@ -44,7 +49,9 @@ public class ApartmentService {
     @Transactional
     @LogAudit(action = "CREATE_APARTMENT", targetTable = "apartments")
     public ApartmentResponse createApartment(ApartmentRequest request) {
-        String code = request.getApartmentCode().trim().toUpperCase();
+        String code = normalizeAndValidateCode(request.getApartmentCode());
+        validateApartmentRule(code, request.getFloor(), request.getArea());
+
         if (apartmentRepository.existsByApartmentCodeAndIsDeletedFalse(code)) {
             throw BusinessException.conflict("Mã căn hộ '" + code + "' đã tồn tại trong tòa nhà");
         }
@@ -66,7 +73,9 @@ public class ApartmentService {
         Apartment apartment = apartmentRepository.findByIdAndIsDeletedFalse(id)
                 .orElseThrow(() -> BusinessException.notFound("Không tìm thấy căn hộ có ID: " + id));
 
-        String newCode = request.getApartmentCode().trim().toUpperCase();
+        String newCode = normalizeAndValidateCode(request.getApartmentCode());
+        validateApartmentRule(newCode, request.getFloor(), request.getArea());
+
         if (apartmentRepository.existsByApartmentCodeAndIdNotAndIsDeletedFalse(newCode, id)) {
             throw BusinessException.conflict("Mã căn hộ '" + newCode + "' đã được sử dụng");
         }
@@ -99,6 +108,51 @@ public class ApartmentService {
 
         apartment.setIsDeleted(true);
         apartmentRepository.save(apartment);
+    }
+
+    private String normalizeAndValidateCode(String rawCode) {
+        if (rawCode == null || rawCode.trim().isEmpty()) {
+            throw BusinessException.badRequest("Mã căn hộ / phòng không được để trống");
+        }
+        return rawCode.trim().toUpperCase();
+    }
+
+    private void validateApartmentRule(String code, Integer floor, Number area) {
+        if (floor == null || floor < MIN_FLOOR || floor > MAX_FLOOR) {
+            throw BusinessException.badRequest("Số tầng của chung cư BlueMoon phải nằm trong khoảng từ 1 đến 30");
+        }
+
+        if (area == null) {
+            throw BusinessException.badRequest("Diện tích phòng không được để trống");
+        }
+        BigDecimal areaValue = new BigDecimal(area.toString());
+        if (areaValue.compareTo(BigDecimal.ZERO) <= 0 || areaValue.compareTo(MAX_FLOOR_AREA) > 0) {
+            throw BusinessException.badRequest("Diện tích phòng phải lớn hơn 0 và không vượt quá 450 m²");
+        }
+
+        String expectedPrefix;
+        String zoneName;
+
+        if (floor == 1) {
+            expectedPrefix = "K01";
+            zoneName = "Tầng 1 (Kiot thương mại)";
+        } else if (floor <= 5) {
+            expectedPrefix = String.format("D%02d", floor);
+            zoneName = "Tầng 2–5 (Khối đế)";
+        } else if (floor <= 29) {
+            expectedPrefix = String.format("P%02d", floor);
+            zoneName = "Tầng 6–29 (Căn hộ nhà ở)";
+        } else {
+            expectedPrefix = "PH30";
+            zoneName = "Tầng 30 (Penthouse)";
+        }
+
+        if (!code.matches("^" + expectedPrefix + "(0[1-9]|[1-9][0-9])$")) {
+            throw BusinessException.badRequest(
+                    String.format("%s yêu cầu mã phòng theo định dạng %sXX (VD: %s01)",
+                            zoneName, expectedPrefix, expectedPrefix)
+            );
+        }
     }
 
     private ApartmentResponse toResponse(Apartment apartment) {
