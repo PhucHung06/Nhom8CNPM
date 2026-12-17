@@ -37,6 +37,7 @@ export default function AdminUsersPage() {
     householdId: '',
     apartmentId: '',
     headName: '',
+    headCccd: '',
     phone: '',
   });
 
@@ -89,16 +90,17 @@ export default function AdminUsersPage() {
   };
 
   const openGrant = (u) => {
-    setGrantForm({
-      approvalStatus: u.approvalStatus === 'REJECTED' ? 'REJECTED' : 'APPROVED',
-      assignMode: u.householdId ? 'EXISTING' : 'NEW',
-      householdId: u.householdId ? String(u.householdId) : '',
-      apartmentId: '',
-      headName: u.fullName || '',
-      phone: u.phone || '',
-    });
-    setGrantModal({ open: true, user: u });
-    setModalError('');
+  setGrantForm({
+    approvalStatus: u.approvalStatus === 'REJECTED' ? 'REJECTED' : 'APPROVED',
+    assignMode: u.householdId ? 'EXISTING' : 'NEW',
+    householdId: u.householdId ? String(u.householdId) : '',
+    apartmentId: '',
+    headName: u.fullName || '',
+    headCccd: '',
+    phone: u.phone || '',
+  });
+  setGrantModal({ open: true, user: u });
+  setModalError('');
   };
 
   const handleGrant = async (e) => {
@@ -110,16 +112,17 @@ export default function AdminUsersPage() {
       const isCreateNew = isApprovedResident && grantForm.assignMode === 'NEW';
 
       await adminUserApi.grantAccess(grantModal.user.id, {
-        approvalStatus: grantForm.approvalStatus,
-        createNewHousehold: isCreateNew,
-        householdId:
-          isApprovedResident && !isCreateNew && grantForm.householdId
-            ? Number(grantForm.householdId)
-            : null,
-        apartmentId: isCreateNew && grantForm.apartmentId ? Number(grantForm.apartmentId) : null,
-        headName: isCreateNew ? grantForm.headName.trim() : null,
-        phone: isCreateNew && grantForm.phone ? grantForm.phone.trim() : null,
-      });
+  approvalStatus: grantForm.approvalStatus,
+  createNewHousehold: isCreateNew,
+  householdId:
+    isApprovedResident && !isCreateNew && grantForm.householdId
+      ? Number(grantForm.householdId)
+      : null,
+  apartmentId: isCreateNew && grantForm.apartmentId ? Number(grantForm.apartmentId) : null,
+  headName: isCreateNew ? grantForm.headName.trim() : null,
+  headCccd: isCreateNew ? grantForm.headCccd.trim() : null,
+  phone: isCreateNew && grantForm.phone ? grantForm.phone.trim() : null,
+});
       setGrantModal({ open: false, user: null });
       loadData();
     } catch (err) {
@@ -431,24 +434,29 @@ export default function AdminUsersPage() {
                         </select>
                       </div>
                       <div>
-                        <label className="block text-xs font-medium mb-1">Tên chủ hộ *</label>
-                        <input
-                          type="text"
-                          required
-                          value={grantForm.headName}
-                          onChange={(e) => setGrantForm({ ...grantForm, headName: e.target.value })}
-                          className="w-full px-3 py-2 border border-slate-300 rounded bg-white"
-                        />
-                      </div>
-                      <div>
-                        <label className="block text-xs font-medium mb-1">Số điện thoại liên hệ</label>
-                        <input
-                          type="text"
-                          value={grantForm.phone}
-                          onChange={(e) => setGrantForm({ ...grantForm, phone: e.target.value })}
-                          className="w-full px-3 py-2 border border-slate-300 rounded bg-white"
-                        />
-                      </div>
+  <label className="block text-xs font-medium mb-1">Số CCCD / CMND chủ hộ *</label>
+  <input
+    type="text"
+    required
+    maxLength={12}
+    pattern="[0-9]{9,12}"
+    value={grantForm.headCccd}
+    onChange={(e) => setGrantForm({ ...grantForm, headCccd: e.target.value.replace(/\D/g, '') })}
+    placeholder="VD: 001204012345"
+    className="w-full px-3 py-2 border border-slate-300 rounded bg-white font-mono"
+  />
+</div>
+<div>
+  <label className="block text-xs font-medium mb-1">Số điện thoại liên hệ *</label>
+  <input
+    type="text"
+    required
+    maxLength={15}
+    value={grantForm.phone}
+    onChange={(e) => setGrantForm({ ...grantForm, phone: e.target.value })}
+    className="w-full px-3 py-2 border border-slate-300 rounded bg-white"
+  />
+</div>
                     </div>
                   ) : (
                     <div>

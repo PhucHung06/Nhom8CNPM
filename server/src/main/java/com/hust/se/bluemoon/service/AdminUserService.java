@@ -15,6 +15,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.util.StringUtils;
 
+import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.List;
 
@@ -24,6 +25,7 @@ public class AdminUserService {
 
     private final UserRepository userRepository;
     private final HouseholdRepository householdRepository;
+    private final ApartmentRepository apartmentRepository;
     private final PasswordEncoder passwordEncoder;
 
     @Transactional(readOnly = true)
@@ -75,10 +77,6 @@ public class AdminUserService {
         return AuthService.toSummary(userRepository.save(user));
     }
 
-    // Thêm vào danh sách field đầu class AdminUserService:
-    private final ApartmentRepository apartmentRepository;
-    // private final ResidentRepository residentRepository; // Bật nếu muốn tự tạo luôn nhân khẩu chủ hộ
-
     @Transactional
     @LogAudit(action = "GRANT_ACCESS", targetTable = "users")
     public UserSummaryResponse grantAccess(Integer userId, GrantAccessRequest request) {
@@ -86,7 +84,6 @@ public class AdminUserService {
                 .orElseThrow(() -> BusinessException.notFound("Không tìm thấy tài khoản"));
 
         if (request.getApprovalStatus() == ApprovalStatus.APPROVED) {
-            // 1. Chặn duyệt nếu tài khoản chưa xác thực OTP email
             if (!Boolean.TRUE.equals(user.getEmailVerified())) {
                 throw BusinessException.badRequest("Tài khoản chưa xác thực OTP email, không thể phê duyệt");
             }
@@ -95,36 +92,60 @@ public class AdminUserService {
                 Household targetHousehold;
 
                 if (Boolean.TRUE.equals(request.getCreateNewHousehold())) {
-                    // 2A. Tạo hộ gia đình mới và gán ngay cho cư dân
                     if (request.getApartmentId() == null) {
                         throw BusinessException.badRequest("Vui lòng chọn căn hộ cho hộ gia đình mới");
                     }
                     Apartment apartment = apartmentRepository.findByIdAndIsDeletedFalse(request.getApartmentId())
                             .orElseThrow(() -> BusinessException.notFound("Căn hộ không tồn tại"));
 
+                    if (householdRepository.existsByApartmentIdAndStatusAndIsDeletedFalse(
+                            apartment.getId(), HouseholdStatus.ACTIVE)) {
+                        throw BusinessException.conflict(
+                                "Căn hộ " + apartment.getApartmentCode() + " đang có hộ gia đình cư trú");
+                    }
+
                     String headName = StringUtils.hasText(request.getHeadName())
                             ? request.getHeadName().trim()
-                            : user.getFullName();
+                            : (StringUtils.hasText(user.getFullName()) ? user.getFullName().trim() : null);
+                    if (!StringUtils.hasText(headName)) {
+                        throw BusinessException.badRequest("Vui lòng nhập tên chủ hộ");
+                    }
+                    if (headName.length() > 100) {
+                        throw BusinessException.badRequest("Tên chủ hộ không được vượt quá 100 ký tự");
+                    }
+
+                    String headCccd = StringUtils.hasText(request.getHeadCccd())
+                            ? request.getHeadCccd().trim()
+                            : null;
+                    if (headCccd == null || !headCccd.matches("^\\d{9,12}$")) {
+                        throw BusinessException.badRequest("Số CCCD/CMND chủ hộ phải gồm 9 đến 12 chữ số");
+                    }
+
                     String phone = StringUtils.hasText(request.getPhone())
                             ? request.getPhone().trim()
-                            : user.getPhone();
+                            : (StringUtils.hasText(user.getPhone()) ? user.getPhone().trim() : null);
+                    if (!StringUtils.hasText(phone)) {
+                        throw BusinessException.badRequest("Vui lòng nhập số điện thoại liên hệ của chủ hộ");
+                    }
+                    if (phone.length() > 15) {
+                        throw BusinessException.badRequest("Số điện thoại không được vượt quá 15 ký tự");
+                    }
 
                     Household newHousehold = Household.builder()
                             .apartment(apartment)
-                            // .householdCode(StringUtils.hasText(request.getHouseholdCode()) ? request.getHouseholdCode().trim() : "HH-" + apartment.getApartmentCode())
                             .headName(headName)
+                            .headCccd(headCccd)
                             .phone(phone)
+                            .moveInDate(LocalDate.now())
                             .status(HouseholdStatus.ACTIVE)
                             .isDeleted(false)
                             .build();
 
                     targetHousehold = householdRepository.save(newHousehold);
 
-                    // Cập nhật trạng thái căn hộ nếu hệ thống có quản lý trạng thái trống/đã ở
-                    // apartment.setStatus(ApartmentStatus.OCCUPIED);
-                    // apartmentRepository.save(apartment);
+                    apartment.setStatus(ApartmentStatus.OCCUPIED);
+                    apartmentRepository.save(apartment);
                 } else {
-                    // 2B. Gán vào hộ gia đình có sẵn do Admin chủ động chọn
                     if (request.getHouseholdId() == null) {
                         throw BusinessException.badRequest("Vui lòng chọn hộ gia đình hoặc tạo hộ mới");
                     }
