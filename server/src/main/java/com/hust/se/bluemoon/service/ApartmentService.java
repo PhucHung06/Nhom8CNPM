@@ -16,8 +16,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.math.BigDecimal;
-import java.util.List;
-import java.util.Optional;
+import java.util.*;
 
 @Service
 @RequiredArgsConstructor
@@ -30,6 +29,8 @@ public class ApartmentService {
     private final ApartmentRepository apartmentRepository;
     private final HouseholdRepository householdRepository;
     private final ResidentRepository residentRepository;
+
+    private record FloorZoneSpec(String zoneName, String prefix, int maxUnitsPerFloor) {}
 
     @Transactional(readOnly = true)
     public List<ApartmentResponse> searchApartments(String keyword, ApartmentStatus status, Integer floor) {
@@ -50,10 +51,27 @@ public class ApartmentService {
     @LogAudit(action = "CREATE_APARTMENT", targetTable = "apartments")
     public ApartmentResponse createApartment(ApartmentRequest request) {
         String code = normalizeAndValidateCode(request.getApartmentCode());
-        validateApartmentRule(code, request.getFloor(), request.getArea());
+        BigDecimal areaValue = parseAndValidateSingleArea(request.getArea());
+        FloorZoneSpec spec = validateCodeAndZone(code, request.getFloor());
 
         if (apartmentRepository.existsByApartmentCodeAndIsDeletedFalse(code)) {
             throw BusinessException.conflict("Mã căn hộ '" + code + "' đã tồn tại trong tòa nhà");
+        }
+
+        long existingCount = apartmentRepository.countByFloorAndIsDeletedFalse(request.getFloor());
+        if (existingCount >= spec.maxUnitsPerFloor()) {
+            throw BusinessException.badRequest(
+                    String.format("Tầng %d (%s) đã đủ tối đa %d phòng, không thể thêm phòng mới",
+                            request.getFloor(), spec.zoneName(), spec.maxUnitsPerFloor())
+            );
+        }
+
+        BigDecimal currentFloorArea = toBigDecimal(apartmentRepository.sumAreaByFloor(request.getFloor()));
+        if (currentFloorArea.add(areaValue).compareTo(MAX_FLOOR_AREA) > 0) {
+            throw BusinessException.badRequest(
+                    String.format("Tổng diện tích tầng %d (%s m²) vượt quá diện tích sàn %s m²",
+                            request.getFloor(), currentFloorArea.add(areaValue), MAX_FLOOR_AREA)
+            );
         }
 
         Apartment apartment = Apartment.builder()
@@ -68,16 +86,92 @@ public class ApartmentService {
     }
 
     @Transactional
+    @LogAudit(action = "BATCH_CREATE_APARTMENTS", targetTable = "apartments")
+    public List<ApartmentResponse> batchCreateApartments(List<ApartmentRequest> requests) {
+        if (requests == null || requests.isEmpty()) {
+            throw BusinessException.badRequest("Danh sách căn hộ cần khởi tạo đang trống");
+        }
+
+        List<Apartment> createdList = new ArrayList<>();
+        Set<String> seenCodes = new HashSet<>();
+        Map<Integer, Long> floorCountMap = new HashMap<>();
+        Map<Integer, BigDecimal> floorAreaMap = new HashMap<>();
+
+        for (ApartmentRequest req : requests) {
+            String code = normalizeAndValidateCode(req.getApartmentCode());
+            BigDecimal areaValue = parseAndValidateSingleArea(req.getArea());
+            FloorZoneSpec spec = validateCodeAndZone(code, req.getFloor());
+
+            if (!seenCodes.add(code) || apartmentRepository.existsByApartmentCodeAndIsDeletedFalse(code)) {
+                continue;
+            }
+
+            int floor = req.getFloor();
+            long currentCount = floorCountMap.computeIfAbsent(
+                    floor, apartmentRepository::countByFloorAndIsDeletedFalse);
+            if (currentCount + 1 > spec.maxUnitsPerFloor()) {
+                throw BusinessException.badRequest(
+                        String.format("Tầng %d (%s) vượt quá giới hạn tối đa %d phòng",
+                                floor, spec.zoneName(), spec.maxUnitsPerFloor())
+                );
+            }
+
+            BigDecimal currentArea = floorAreaMap.computeIfAbsent(
+                    floor, f -> toBigDecimal(apartmentRepository.sumAreaByFloor(f)));
+            BigDecimal nextArea = currentArea.add(areaValue);
+            if (nextArea.compareTo(MAX_FLOOR_AREA) > 0) {
+                throw BusinessException.badRequest(
+                        String.format("Tổng diện tích tầng %d (%s m²) vượt quá diện tích sàn %s m²",
+                                floor, nextArea, MAX_FLOOR_AREA)
+                );
+            }
+
+            floorCountMap.put(floor, currentCount + 1);
+            floorAreaMap.put(floor, nextArea);
+
+            createdList.add(Apartment.builder()
+                    .apartmentCode(code)
+                    .floor(floor)
+                    .area(req.getArea())
+                    .status(req.getStatus() != null ? req.getStatus() : ApartmentStatus.AVAILABLE)
+                    .isDeleted(false)
+                    .build());
+        }
+
+        return apartmentRepository.saveAll(createdList)
+                .stream()
+                .map(this::toResponse)
+                .toList();
+    }
+
+    @Transactional
     @LogAudit(action = "UPDATE_APARTMENT", targetTable = "apartments")
     public ApartmentResponse updateApartment(Integer id, ApartmentRequest request) {
         Apartment apartment = apartmentRepository.findByIdAndIsDeletedFalse(id)
                 .orElseThrow(() -> BusinessException.notFound("Không tìm thấy căn hộ có ID: " + id));
 
         String newCode = normalizeAndValidateCode(request.getApartmentCode());
-        validateApartmentRule(newCode, request.getFloor(), request.getArea());
+        BigDecimal areaValue = parseAndValidateSingleArea(request.getArea());
+        FloorZoneSpec spec = validateCodeAndZone(newCode, request.getFloor());
 
         if (apartmentRepository.existsByApartmentCodeAndIdNotAndIsDeletedFalse(newCode, id)) {
             throw BusinessException.conflict("Mã căn hộ '" + newCode + "' đã được sử dụng");
+        }
+
+        long otherCount = apartmentRepository.countByFloorAndIdNotAndIsDeletedFalse(request.getFloor(), id);
+        if (otherCount >= spec.maxUnitsPerFloor()) {
+            throw BusinessException.badRequest(
+                    String.format("Tầng %d (%s) đã đủ tối đa %d phòng",
+                            request.getFloor(), spec.zoneName(), spec.maxUnitsPerFloor())
+            );
+        }
+
+        BigDecimal otherArea = toBigDecimal(apartmentRepository.sumAreaByFloorExcludingId(request.getFloor(), id));
+        if (otherArea.add(areaValue).compareTo(MAX_FLOOR_AREA) > 0) {
+            throw BusinessException.badRequest(
+                    String.format("Tổng diện tích tầng %d (%s m²) vượt quá diện tích sàn %s m²",
+                            request.getFloor(), otherArea.add(areaValue), MAX_FLOOR_AREA)
+            );
         }
 
         apartment.setApartmentCode(newCode);
@@ -117,11 +211,7 @@ public class ApartmentService {
         return rawCode.trim().toUpperCase();
     }
 
-    private void validateApartmentRule(String code, Integer floor, Number area) {
-        if (floor == null || floor < MIN_FLOOR || floor > MAX_FLOOR) {
-            throw BusinessException.badRequest("Số tầng của chung cư BlueMoon phải nằm trong khoảng từ 1 đến 30");
-        }
-
+    private BigDecimal parseAndValidateSingleArea(Number area) {
         if (area == null) {
             throw BusinessException.badRequest("Diện tích phòng không được để trống");
         }
@@ -129,30 +219,49 @@ public class ApartmentService {
         if (areaValue.compareTo(BigDecimal.ZERO) <= 0 || areaValue.compareTo(MAX_FLOOR_AREA) > 0) {
             throw BusinessException.badRequest("Diện tích phòng phải lớn hơn 0 và không vượt quá 450 m²");
         }
+        return areaValue;
+    }
 
-        String expectedPrefix;
-        String zoneName;
-
-        if (floor == 1) {
-            expectedPrefix = "K01";
-            zoneName = "Tầng 1 (Kiot thương mại)";
-        } else if (floor <= 5) {
-            expectedPrefix = String.format("D%02d", floor);
-            zoneName = "Tầng 2–5 (Khối đế)";
-        } else if (floor <= 29) {
-            expectedPrefix = String.format("P%02d", floor);
-            zoneName = "Tầng 6–29 (Căn hộ nhà ở)";
-        } else {
-            expectedPrefix = "PH30";
-            zoneName = "Tầng 30 (Penthouse)";
+    private FloorZoneSpec getFloorZoneSpec(Integer floor) {
+        if (floor == null || floor < MIN_FLOOR || floor > MAX_FLOOR) {
+            throw BusinessException.badRequest("Số tầng của chung cư BlueMoon phải nằm trong khoảng từ 1 đến 30");
         }
+        if (floor == 1) {
+            return new FloorZoneSpec("Tầng 1 (Kiot thương mại)", "K01", 6);
+        }
+        if (floor <= 5) {
+            return new FloorZoneSpec("Tầng 2–5 (Khối đế)", String.format("D%02d", floor), 4);
+        }
+        if (floor <= 29) {
+            return new FloorZoneSpec("Tầng 6–29 (Căn hộ nhà ở)", String.format("P%02d", floor), 5);
+        }
+        return new FloorZoneSpec("Tầng 30 (Penthouse)", "PH30", 2);
+    }
 
-        if (!code.matches("^" + expectedPrefix + "(0[1-9]|[1-9][0-9])$")) {
+    private FloorZoneSpec validateCodeAndZone(String code, Integer floor) {
+        FloorZoneSpec spec = getFloorZoneSpec(floor);
+
+        if (!code.matches("^" + spec.prefix() + "\\d{2}$")) {
             throw BusinessException.badRequest(
-                    String.format("%s yêu cầu mã phòng theo định dạng %sXX (VD: %s01)",
-                            zoneName, expectedPrefix, expectedPrefix)
+                    String.format("%s yêu cầu mã phòng theo định dạng %s01 – %s%02d",
+                            spec.zoneName(), spec.prefix(), spec.prefix(), spec.maxUnitsPerFloor())
             );
         }
+
+        int roomIndex = Integer.parseInt(code.substring(spec.prefix().length()));
+        if (roomIndex < 1 || roomIndex > spec.maxUnitsPerFloor()) {
+            throw BusinessException.badRequest(
+                    String.format("%s chỉ cho phép số thứ tự phòng từ 01 đến %02d (VD: %s01 – %s%02d)",
+                            spec.zoneName(), spec.maxUnitsPerFloor(),
+                            spec.prefix(), spec.prefix(), spec.maxUnitsPerFloor())
+            );
+        }
+
+        return spec;
+    }
+
+    private BigDecimal toBigDecimal(Number value) {
+        return value == null ? BigDecimal.ZERO : new BigDecimal(value.toString());
     }
 
     private ApartmentResponse toResponse(Apartment apartment) {
@@ -184,41 +293,5 @@ public class ApartmentService {
                 .residentCount(residentCount)
                 .createdAt(apartment.getCreatedAt())
                 .build();
-    }
-
-    @Transactional
-    @LogAudit(action = "BATCH_CREATE_APARTMENTS", targetTable = "apartments")
-    public List<ApartmentResponse> batchCreateApartments(List<ApartmentRequest> requests) {
-        if (requests == null || requests.isEmpty()) {
-            throw BusinessException.badRequest("Danh sách căn hộ cần khởi tạo đang trống");
-        }
-
-        List<Apartment> createdList = new java.util.ArrayList<>();
-        java.util.Set<String> seenCodes = new java.util.HashSet<>();
-
-        for (ApartmentRequest req : requests) {
-            String code = normalizeAndValidateCode(req.getApartmentCode());
-            validateApartmentRule(code, req.getFloor(), req.getArea());
-
-            // Bỏ qua nếu trùng trong chính danh sách gửi lên hoặc đã tồn tại trong DB
-            if (!seenCodes.add(code) || apartmentRepository.existsByApartmentCodeAndIsDeletedFalse(code)) {
-                continue;
-            }
-
-            Apartment apartment = Apartment.builder()
-                    .apartmentCode(code)
-                    .floor(req.getFloor())
-                    .area(req.getArea())
-                    .status(req.getStatus() != null ? req.getStatus() : ApartmentStatus.AVAILABLE)
-                    .isDeleted(false)
-                    .build();
-
-            createdList.add(apartment);
-        }
-
-        return apartmentRepository.saveAll(createdList)
-                .stream()
-                .map(this::toResponse)
-                .toList();
     }
 }
