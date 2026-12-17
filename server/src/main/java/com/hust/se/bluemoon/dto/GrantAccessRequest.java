@@ -16,7 +16,7 @@ public class GrantAccessRequest {
     // Dùng khi Admin chọn "Tạo hộ gia đình mới" ngay trong modal Grant-access
     private Boolean createNewHousehold = false;
     private Integer apartmentId;
-    private String householdCode; // Bỏ qua nếu entity Household của bạn tự sinh mã hoặc không có cột này
     private String headName;
+    private String headCccd;
     private String phone;
 }
