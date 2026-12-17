@@ -56,8 +56,8 @@ public class ApartmentController {
     @PostMapping("/batch")
     @PreAuthorize("hasRole('ADMIN')")
     public ResponseEntity<List<ApartmentResponse>> batchCreate(
-            @Valid @RequestBody List<ApartmentRequest> requests) {
-        return ResponseEntity.status(HttpStatus.CREATED)
-                .body(apartmentService.batchCreateApartments(requests));
+        @RequestBody List<ApartmentRequest> requests) {
+            return ResponseEntity.status(HttpStatus.CREATED)
+            .body(apartmentService.batchCreateApartments(requests));
     }
 }
