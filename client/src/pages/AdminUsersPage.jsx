@@ -11,6 +11,9 @@ const APPROVAL_BADGE = {
   REJECTED: { text: 'Từ chối', cls: 'bg-red-100 text-red-800' },
 };
 
+const RESIDENTIAL_MIN_FLOOR = 6;
+const RESIDENTIAL_MAX_FLOOR = 29;
+
 export default function AdminUsersPage() {
   const [users, setUsers] = useState([]);
   const [households, setHouseholds] = useState([]);
@@ -106,23 +109,30 @@ export default function AdminUsersPage() {
   const handleGrant = async (e) => {
     e.preventDefault();
     setModalError('');
-    try {
-      const isApprovedResident =
-        grantForm.approvalStatus === 'APPROVED' && grantModal.user?.role === 'RESIDENT';
-      const isCreateNew = isApprovedResident && grantForm.assignMode === 'NEW';
 
+    const isApprovedResident =
+      grantForm.approvalStatus === 'APPROVED' && grantModal.user?.role === 'RESIDENT';
+    const isCreateNew = isApprovedResident && grantForm.assignMode === 'NEW';
+
+    // Đặt đoạn kiểm tra ở đây (sau khi có biến isCreateNew, trước khi gọi API)
+    if (isCreateNew && !grantForm.apartmentId) {
+      setModalError('Hiện không còn căn hộ trống ở tầng 6–29 để tạo hộ mới');
+      return;
+    }
+
+    try {
       await adminUserApi.grantAccess(grantModal.user.id, {
-  approvalStatus: grantForm.approvalStatus,
-  createNewHousehold: isCreateNew,
-  householdId:
-    isApprovedResident && !isCreateNew && grantForm.householdId
-      ? Number(grantForm.householdId)
-      : null,
-  apartmentId: isCreateNew && grantForm.apartmentId ? Number(grantForm.apartmentId) : null,
-  headName: isCreateNew ? grantForm.headName.trim() : null,
-  headCccd: isCreateNew ? grantForm.headCccd.trim() : null,
-  phone: isCreateNew && grantForm.phone ? grantForm.phone.trim() : null,
-});
+        approvalStatus: grantForm.approvalStatus,
+        createNewHousehold: isCreateNew,
+        householdId:
+          isApprovedResident && !isCreateNew && grantForm.householdId
+            ? Number(grantForm.householdId)
+            : null,
+        apartmentId: isCreateNew && grantForm.apartmentId ? Number(grantForm.apartmentId) : null,
+        headName: isCreateNew ? grantForm.headName.trim() : null,
+        headCccd: isCreateNew ? grantForm.headCccd.trim() : null,
+        phone: isCreateNew && grantForm.phone ? grantForm.phone.trim() : null,
+      });
       setGrantModal({ open: false, user: null });
       loadData();
     } catch (err) {
@@ -143,7 +153,22 @@ export default function AdminUsersPage() {
   const vacantApartments = apartments.filter(
     (apt) => !apt.status || apt.status === 'VACANT' || apt.status === 'AVAILABLE' || apt.status === 'EMPTY'
   );
-  const selectableApartments = vacantApartments.length > 0 ? vacantApartments : apartments;
+  const selectableApartments = apartments.filter((apt) => {
+  const floor = Number(apt.floor);
+  return (
+    floor >= RESIDENTIAL_MIN_FLOOR &&
+    floor <= RESIDENTIAL_MAX_FLOOR &&
+    apt.status === 'AVAILABLE'
+  );
+});
+
+const selectableHouseholds = households.filter((h) => {
+  if (h.floor != null) {
+    const floor = Number(h.floor);
+    return floor >= RESIDENTIAL_MIN_FLOOR && floor <= RESIDENTIAL_MAX_FLOOR;
+  }
+  return /^P(0[6-9]|1\d|2\d)\d{2}$/.test(h.apartmentCode || '');
+});
 
   return (
     <div className="space-y-5 bg-white text-black">
@@ -341,7 +366,7 @@ export default function AdminUsersPage() {
                     className="w-full px-3 py-2 border border-slate-300 rounded bg-white"
                   >
                     <option value="">-- Chọn sau --</option>
-                    {households.map((h) => (
+                    {selectableHouseholds.map((h) => (
                       <option key={h.id} value={h.id}>
                         {h.apartmentCode} - {h.headName}
                       </option>
@@ -457,6 +482,27 @@ export default function AdminUsersPage() {
     className="w-full px-3 py-2 border border-slate-300 rounded bg-white"
   />
 </div>
+<div>
+  <label className="block text-xs font-medium mb-1">Chọn căn hộ nhà ở (tầng 6–29) *</label>
+  <select
+    required
+    disabled={selectableApartments.length === 0}
+    value={grantForm.apartmentId}
+    onChange={(e) => setGrantForm({ ...grantForm, apartmentId: e.target.value })}
+    className="w-full px-3 py-2 border border-slate-300 rounded bg-white disabled:bg-slate-100"
+  >
+    <option value="">
+      {selectableApartments.length === 0
+        ? '-- Không còn căn hộ trống tầng 6–29 --'
+        : '-- Chọn căn hộ trống (tầng 6–29) --'}
+    </option>
+    {selectableApartments.map((apt) => (
+      <option key={apt.id} value={apt.id}>
+        {apt.apartmentCode} (Tầng {apt.floor} - {apt.area} m²)
+      </option>
+    ))}
+  </select>
+</div>
                     </div>
                   ) : (
                     <div>
@@ -468,7 +514,7 @@ export default function AdminUsersPage() {
                         className="w-full px-3 py-2 border border-slate-300 rounded bg-white"
                       >
                         <option value="">-- Chọn hộ gia đình --</option>
-                        {households.map((h) => (
+                        {selectableHouseholds.map((h) => (
                           <option key={h.id} value={h.id}>
                             {h.apartmentCode} - {h.headName}
                           </option>

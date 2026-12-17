@@ -9,6 +9,9 @@ const STATUS_BADGE = {
   MOVED_OUT: { text: 'Đã chuyển đi (MOVED_OUT)', cls: 'bg-slate-200 text-slate-800' },
 };
 
+const RESIDENTIAL_MIN_FLOOR = 6;
+const RESIDENTIAL_MAX_FLOOR = 29;
+
 export default function HouseholdsPage() {
   const [households, setHouseholds] = useState([]);
   const [availableApts, setAvailableApts] = useState([]);
@@ -53,9 +56,17 @@ export default function HouseholdsPage() {
     setModalError('');
     try {
       const res = await apartmentApi.getAll({ status: 'AVAILABLE' });
-      setAvailableApts(res.data);
+      const residentialApts = (res.data || []).filter((apt) => {
+        const floor = Number(apt.floor);
+        return (
+          floor >= RESIDENTIAL_MIN_FLOOR &&
+          floor <= RESIDENTIAL_MAX_FLOOR &&
+          apt.status === 'AVAILABLE'
+        );
+      });
+      setAvailableApts(residentialApts);
       setMoveInForm({
-        apartmentId: res.data[0]?.id ? String(res.data[0].id) : '',
+        apartmentId: '',
         headName: '',
         headCccd: '',
         phone: '',
@@ -72,6 +83,15 @@ export default function HouseholdsPage() {
   const handleMoveIn = async (e) => {
     e.preventDefault();
     setModalError('');
+
+    const selectedApt = availableApts.find(
+      (a) => String(a.id) === String(moveInForm.apartmentId)
+    );
+    if (!selectedApt) {
+      setModalError('Vui lòng chọn căn hộ trống hợp lệ ở tầng 6–29');
+      return;
+    }
+
     try {
       await householdApi.moveIn({
         ...moveInForm,
@@ -247,7 +267,9 @@ export default function HouseholdsPage() {
             )}
             {availableApts.length === 0 ? (
               <div className="space-y-4">
-                <p className="text-slate-700">Hiện không có căn hộ nào ở trạng thái AVAILABLE để chuyển đến.</p>
+                <p className="text-slate-700">
+                  Hiện không còn căn hộ trống ở tầng 6–29 (AVAILABLE) để chuyển đến.
+                </p>
                 <div className="flex justify-end">
                   <button onClick={() => setMoveInOpen(false)} className="px-4 py-2 border border-slate-300 rounded">
                     Đóng
@@ -257,13 +279,14 @@ export default function HouseholdsPage() {
             ) : (
               <form onSubmit={handleMoveIn} className="space-y-3">
                 <div>
-                  <label className="block font-medium mb-1">Chọn căn hộ trống (AVAILABLE)</label>
+                  <label className="block font-medium mb-1">Chọn căn hộ trống (tầng 6–29, AVAILABLE)</label>
                   <select
                     required
                     value={moveInForm.apartmentId}
                     onChange={(e) => setMoveInForm({ ...moveInForm, apartmentId: e.target.value })}
                     className="w-full px-3 py-2 border border-slate-300 rounded bg-white"
                   >
+                    <option value="">-- Chọn căn hộ trống (tầng 6–29) --</option>
                     {availableApts.map((a) => (
                       <option key={a.id} value={a.id}>
                         {a.apartmentCode} (Tầng {a.floor} - {a.area} m²)
