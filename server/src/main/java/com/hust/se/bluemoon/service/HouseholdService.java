@@ -19,6 +19,9 @@ import java.util.List;
 @RequiredArgsConstructor
 public class HouseholdService {
 
+    private static final int MIN_HOUSEHOLD_FLOOR = 6;
+    private static final int MAX_HOUSEHOLD_FLOOR = 29;
+
     private final HouseholdRepository householdRepository;
     private final ApartmentRepository apartmentRepository;
     private final ResidentRepository residentRepository;
@@ -44,6 +47,15 @@ public class HouseholdService {
     public HouseholdResponse moveIn(MoveInRequest request) {
         Apartment apartment = apartmentRepository.findByIdAndIsDeletedFalse(request.getApartmentId())
                 .orElseThrow(() -> BusinessException.notFound("Căn hộ không tồn tại"));
+
+        Integer floor = apartment.getFloor();
+        if (floor == null || floor < MIN_HOUSEHOLD_FLOOR || floor > MAX_HOUSEHOLD_FLOOR) {
+            throw BusinessException.badRequest(
+                    "Chỉ được phép đăng ký hộ gia đình tại các căn hộ từ tầng "
+                            + MIN_HOUSEHOLD_FLOOR + " đến tầng " + MAX_HOUSEHOLD_FLOOR
+                            + " (phòng " + apartment.getApartmentCode() + " thuộc tầng " + floor + ")"
+            );
+        }
 
         if (apartment.getStatus() != ApartmentStatus.AVAILABLE
                 || householdRepository.existsByApartmentIdAndStatusAndIsDeletedFalse(apartment.getId(), HouseholdStatus.ACTIVE)) {

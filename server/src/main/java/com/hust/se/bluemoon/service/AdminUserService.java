@@ -28,6 +28,9 @@ public class AdminUserService {
     private final ApartmentRepository apartmentRepository;
     private final PasswordEncoder passwordEncoder;
 
+    private static final int MIN_HOUSEHOLD_FLOOR = 6;
+    private static final int MAX_HOUSEHOLD_FLOOR = 29;
+
     @Transactional(readOnly = true)
     public List<UserSummaryResponse> getUsers(String keyword, Role role, ApprovalStatus approvalStatus) {
         return userRepository.searchUsers(keyword, role, approvalStatus)
@@ -54,6 +57,7 @@ public class AdminUserService {
             household = householdRepository.findByIdAndIsDeletedFalse(request.getHouseholdId())
                     .orElseThrow(() -> BusinessException.notFound("Hộ gia đình không tồn tại"));
             if (household.getStatus() != HouseholdStatus.ACTIVE) {
+                validateResidentialFloor(household.getApartment());
                 throw BusinessException.badRequest("Chỉ được gán tài khoản vào hộ gia đình đang cư trú (ACTIVE)");
             }
         }
@@ -98,8 +102,11 @@ public class AdminUserService {
                     Apartment apartment = apartmentRepository.findByIdAndIsDeletedFalse(request.getApartmentId())
                             .orElseThrow(() -> BusinessException.notFound("Căn hộ không tồn tại"));
 
-                    if (householdRepository.existsByApartmentIdAndStatusAndIsDeletedFalse(
-                            apartment.getId(), HouseholdStatus.ACTIVE)) {
+                    validateResidentialFloor(apartment);
+
+                    if (apartment.getStatus() == ApartmentStatus.OCCUPIED
+                            || householdRepository.existsByApartmentIdAndStatusAndIsDeletedFalse(
+                                    apartment.getId(), HouseholdStatus.ACTIVE)) {
                         throw BusinessException.conflict(
                                 "Căn hộ " + apartment.getApartmentCode() + " đang có hộ gia đình cư trú");
                     }
@@ -155,6 +162,8 @@ public class AdminUserService {
                     if (targetHousehold.getStatus() != HouseholdStatus.ACTIVE) {
                         throw BusinessException.badRequest("Không thể gán quyền vào hộ gia đình đã chuyển đi");
                     }
+
+                    validateResidentialFloor(targetHousehold.getApartment());
                 }
 
                 user.setHousehold(targetHousehold);
@@ -178,5 +187,18 @@ public class AdminUserService {
         user.setIsDeleted(true);
         user.setIsActive(false);
         userRepository.save(user);
+    }
+
+    private void validateResidentialFloor(Apartment apartment) {
+        Integer floor = apartment != null ? apartment.getFloor() : null;
+        if (floor == null || floor < MIN_HOUSEHOLD_FLOOR || floor > MAX_HOUSEHOLD_FLOOR) {
+            throw BusinessException.badRequest(
+                    "Chỉ được phép đăng ký và gán hộ dân vào các căn hộ từ tầng "
+                            + MIN_HOUSEHOLD_FLOOR + " đến tầng " + MAX_HOUSEHOLD_FLOOR
+                            + (apartment != null
+                                    ? " (phòng " + apartment.getApartmentCode() + " thuộc tầng " + floor + ")"
+                                    : "")
+            );
+        }
     }
 }
