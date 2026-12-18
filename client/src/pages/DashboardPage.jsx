@@ -129,7 +129,7 @@ export default function DashboardPage() {
             <div className="text-xs text-slate-600 flex items-center gap-1">
               <Wallet className="w-4 h-4 text-green-700" /> Đã thu ({summary.collectionRate}%)
             </div>
-            <div className="text-xl font-bold text-green-700 mt-1">{formatVnd(summary.totalCollectedAmount)} VNĐ</div>
+            <div className="text-xl font-bold text-green-700 mt-1">{formatVnd(summary.totalCollectedAmount)}</div>
             <div className="text-xs text-slate-600 mt-0.5">
               {summary.paidInvoices} / {summary.totalInvoices} hóa đơn
             </div>
@@ -139,7 +139,7 @@ export default function DashboardPage() {
             <div className="text-xs text-slate-600 flex items-center gap-1">
               <Download className="w-4 h-4 text-red-700" /> Công nợ chưa thu
             </div>
-            <div className="text-xl font-bold text-red-700 mt-1">{formatVnd(summary.totalDebtAmount)} VNĐ</div>
+            <div className="text-xl font-bold text-red-700 mt-1">{formatVnd(summary.totalDebtAmount)}</div>
             <div className="text-xs text-slate-600 mt-0.5">
               {summary.unpaidInvoices} hóa đơn chưa thu • {summary.pendingComplaints} khiếu nại chờ xử lý
             </div>
@@ -162,7 +162,7 @@ export default function DashboardPage() {
                     <span className="font-mono font-bold">{r.billingPeriod}</span>
                     <span>
                       Đã thu: <strong className="text-green-700">{formatVnd(r.collectedAmount)}</strong> / Phát hành:{' '}
-                      <strong>{formatVnd(r.billedAmount)} VNĐ</strong> ({r.paidInvoices}/{r.totalInvoices} HĐ)
+                      <strong>{formatVnd(r.billedAmount)}</strong> ({r.paidInvoices}/{r.totalInvoices} HĐ)
                     </span>
                   </div>
                   <div className="w-full h-5 bg-slate-100 rounded overflow-hidden relative">

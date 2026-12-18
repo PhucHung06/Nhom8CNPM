@@ -136,7 +136,7 @@ export default function MainLayout() {
     });
 
   return (
-    <div className="min-h-screen bg-white text-black flex flex-col md:flex-row">
+    <div className="min-h-screen md:h-screen md:overflow-hidden bg-white text-black flex flex-col md:flex-row">
       {/* Mobile Header */}
       <header className="md:hidden h-14 bg-slate-900 text-white px-4 flex items-center justify-between">
         <div className="flex items-center gap-2.5">
@@ -178,10 +178,10 @@ export default function MainLayout() {
       <aside
         className={`hidden md:flex ${
           collapsed ? 'w-16' : 'w-64'
-        } bg-slate-900 text-white flex-col shrink-0 transition-all duration-200`}
+        } md:h-full min-h-0 bg-slate-900 text-white flex-col shrink-0 transition-all duration-200`}
       >
         <div
-          className={`h-16 border-b border-slate-800 flex items-center ${
+          className={`h-16 shrink-0 border-b border-slate-800 flex items-center ${
             collapsed ? 'justify-center px-2' : 'justify-between px-4'
           }`}
         >
@@ -205,9 +205,9 @@ export default function MainLayout() {
           </button>
         </div>
 
-        <nav className="flex-1 p-2.5 space-y-1 overflow-y-auto">{renderNavLinks(false)}</nav>
+        <nav className="flex-1 min-h-0 p-2.5 space-y-1 overflow-y-auto">{renderNavLinks(false)}</nav>
 
-        <div className="p-2.5 border-t border-slate-800 space-y-2">
+        <div className="p-2.5 border-t border-slate-800 space-y-2 shrink-0">
           <div className={`flex items-center ${collapsed ? 'justify-center py-1' : 'gap-2.5 px-2 py-1'}`}>
             <div
               className="w-8 h-8 rounded-full bg-slate-800 border border-slate-700 flex items-center justify-center text-xs font-semibold text-blue-300 shrink-0"
@@ -250,7 +250,7 @@ export default function MainLayout() {
         </div>
       </aside>
 
-      <main className="flex-1 p-4 md:p-6 bg-white text-black overflow-auto">
+      <main className="flex-1 min-w-0 min-h-0 p-4 md:p-6 bg-white text-black overflow-auto">
         <Outlet />
       </main>
 

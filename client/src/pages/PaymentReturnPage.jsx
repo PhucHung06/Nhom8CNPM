@@ -55,7 +55,7 @@ export default function PaymentReturnPage() {
               {result.amount != null && (
                 <div className="flex justify-between">
                   <span className="text-slate-600">Số tiền:</span>
-                  <span className="font-bold text-blue-700">{formatVnd(result.amount)} VNĐ</span>
+                  <span className="font-bold text-blue-700">{formatVnd(result.amount)}</span>
                 </div>
               )}
               <div className="flex justify-between">
