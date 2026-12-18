@@ -31,10 +31,6 @@ public interface ApartmentRepository extends JpaRepository<Apartment, Integer> {
 
     long countByFloorAndIdNotAndIsDeletedFalse(Integer floor, Integer id);
 
-    Optional<Apartment> findByApartmentCodeAndIsDeletedFalse(String apartmentCode);
-
-    boolean existsByApartmentCode(String apartmentCode);
-
     @Query("SELECT COALESCE(SUM(a.area), 0) FROM Apartment a WHERE a.floor = :floor AND a.isDeleted = false")
     Number sumAreaByFloor(@Param("floor") Integer floor);
 
