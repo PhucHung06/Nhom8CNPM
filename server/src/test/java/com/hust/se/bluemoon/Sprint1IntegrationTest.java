@@ -254,7 +254,7 @@ class Sprint1IntegrationTest {
         MvcResult aptRes = mockMvc.perform(post("/api/apartments")
                         .header("Authorization", "Bearer " + adminToken)
                         .contentType(MediaType.APPLICATION_JSON)
-                        .content("{\"apartmentCode\":\"P101\",\"floor\":1,\"area\":75.5}"))
+                        .content("{\"apartmentCode\":\"P0601\",\"floor\":6,\"area\":75.5}"))
                 .andExpect(status().isCreated())
                 .andReturn();
         int aptId = objectMapper.readTree(aptRes.getResponse().getContentAsString()).get("id").asInt();
@@ -275,7 +275,7 @@ class Sprint1IntegrationTest {
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(String.format("{\"approvalStatus\":\"APPROVED\",\"householdId\":%d}", householdId)))
                 .andExpect(status().isOk())
-                .andExpect(jsonPath("$.apartmentCode").value("P101"));
+                .andExpect(jsonPath("$.apartmentCode").value("P0601"));
 
         // 4. Resident login & RBAC trả HTTP 403 cho route ADMIN
         String residentToken = loginAndGetToken("cudan_a1", "User@2026");
@@ -293,7 +293,7 @@ class Sprint1IntegrationTest {
         mockMvc.perform(get("/api/resident/my-household").header("Authorization", "Bearer " + residentToken))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.assigned").value(true))
-                .andExpect(jsonPath("$.household.apartmentCode").value("P101"));
+                .andExpect(jsonPath("$.household.apartmentCode").value("P0601"));
 
         // 5. Quên mật khẩu & Đặt lại mật khẩu qua OTP
         mockMvc.perform(post("/api/auth/forgot-password")
@@ -320,7 +320,7 @@ class Sprint1IntegrationTest {
         MvcResult aptRes = mockMvc.perform(post("/api/apartments")
                         .header("Authorization", "Bearer " + adminToken)
                         .contentType(MediaType.APPLICATION_JSON)
-                        .content("{\"apartmentCode\":\"A1-1205\",\"floor\":12,\"area\":85.0}"))
+                        .content("{\"apartmentCode\":\"P1205\",\"floor\":12,\"area\":85.0}"))
                 .andExpect(status().isCreated())
                 .andExpect(jsonPath("$.status").value("AVAILABLE"))
                 .andReturn();
