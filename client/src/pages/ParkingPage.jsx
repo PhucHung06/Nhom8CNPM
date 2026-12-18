@@ -488,7 +488,7 @@ export default function ParkingPage() {
                   .filter((s) => s.status === 'EMPTY')
                   .map((s) => (
                     <option key={s.id} value={s.id}>
-                      {s.slotCode} ({s.zone} - {VEHICLE_LABELS[s.vehicleType]} - {formatVnd(s.monthlyFee)} VNĐ)
+                      {s.slotCode} ({s.zone} - {VEHICLE_LABELS[s.vehicleType]} - {formatVnd(s.monthlyFee)})
                     </option>
                   ))}
               </select>

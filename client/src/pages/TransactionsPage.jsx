@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { CreditCard, RefreshCw, Search } from 'lucide-react';
 import { paymentApi } from '../api/paymentApi';
 import { getApiErrorMessage } from '../api/axiosClient';
@@ -10,19 +10,23 @@ export default function TransactionsPage() {
   const [keyword, setKeyword] = useState('');
   const [loading, setLoading] = useState(false);
   const [errorMsg, setErrorMsg] = useState('');
+  const keywordRef = useRef('');
 
-  const fetchTransactions = async () => {
+  const fetchTransactions = useCallback(async () => {
     setLoading(true);
     setErrorMsg('');
     try {
-      const res = await paymentApi.getAllTransactions({ status: statusFilter, keyword });
+      const res = await paymentApi.getAllTransactions({
+        status: statusFilter,
+        keyword: keywordRef.current,
+      });
       setTransactions(res.data || []);
     } catch (err) {
       setErrorMsg(getApiErrorMessage(err, 'Không thể tải danh sách giao dịch VNPAY'));
     } finally {
       setLoading(false);
     }
-  };
+  }, [statusFilter]);
 
   useEffect(() => {
     const timerId = setTimeout(() => {
@@ -30,7 +34,7 @@ export default function TransactionsPage() {
     }, 0);
 
     return () => clearTimeout(timerId);
-  }, [statusFilter]);
+  }, [fetchTransactions]);
 
   return (
     <div className="space-y-5 bg-white text-black">
@@ -57,7 +61,10 @@ export default function TransactionsPage() {
           <input
             type="text"
             value={keyword}
-            onChange={(e) => setKeyword(e.target.value)}
+            onChange={(e) => {
+              keywordRef.current = e.target.value;
+              setKeyword(e.target.value);
+            }}
             onKeyDown={(e) => e.key === 'Enter' && fetchTransactions()}
             placeholder="Tìm theo mã giao dịch, mã hóa đơn, căn hộ..."
             className="w-full pl-9 pr-3 py-2 border border-slate-300 rounded"

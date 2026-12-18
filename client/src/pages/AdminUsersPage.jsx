@@ -150,9 +150,6 @@ export default function AdminUsersPage() {
     }
   };
 
-  const vacantApartments = apartments.filter(
-    (apt) => !apt.status || apt.status === 'VACANT' || apt.status === 'AVAILABLE' || apt.status === 'EMPTY'
-  );
   const selectableApartments = apartments.filter((apt) => {
   const floor = Number(apt.floor);
   return (
