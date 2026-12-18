@@ -3,7 +3,6 @@
 -- Mục đích: Bổ sung trường CCCD chủ hộ và Index tìm kiếm cho US-001 (UC003)
 -- =====================================================================
 
-USE bluemoon_db;
 
 -- 1. Bổ sung cột số CCCD chủ hộ (12 chữ số theo đặc tả UC003 trong SRS)
 ALTER TABLE apartments
