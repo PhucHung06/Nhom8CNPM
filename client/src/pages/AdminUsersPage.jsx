@@ -73,7 +73,10 @@ export default function AdminUsersPage() {
   }, [loadUsers, loadOptions]);
 
   useEffect(() => {
-    loadOptions();
+    const timer = setTimeout(() => {
+      loadOptions();
+    }, 0);
+    return () => clearTimeout(timer);
   }, [loadOptions]);
 
   useEffect(() => {
