@@ -34,9 +34,18 @@ public class ApartmentService {
 
     @Transactional(readOnly = true)
     public List<ApartmentResponse> searchApartments(String keyword, ApartmentStatus status, Integer floor) {
-        return apartmentRepository.searchApartments(keyword, status, floor)
-                .stream()
-                .map(this::toResponse)
+        List<Apartment> apartments = apartmentRepository.searchApartments(keyword, status, floor);
+        if (apartments.isEmpty()) {
+            return List.of();
+        }
+        Map<Integer, Household> activeHouseholdByAptId = new HashMap<>();
+        for (Household h : householdRepository.searchHouseholds(null, HouseholdStatus.ACTIVE)) {
+            if (h.getApartment() != null) {
+                activeHouseholdByAptId.put(h.getApartment().getId(), h);
+            }
+        }
+        return apartments.stream()
+                .map(apt -> toResponse(apt, Optional.ofNullable(activeHouseholdByAptId.get(apt.getId()))))
                 .toList();
     }
 
@@ -267,7 +276,10 @@ public class ApartmentService {
     private ApartmentResponse toResponse(Apartment apartment) {
         Optional<Household> activeHousehold = householdRepository
                 .findByApartmentIdAndStatusAndIsDeletedFalse(apartment.getId(), HouseholdStatus.ACTIVE);
+        return toResponse(apartment, activeHousehold);
+    }
 
+    private ApartmentResponse toResponse(Apartment apartment, Optional<Household> activeHousehold) {
         Integer householdId = null;
         String headName = null;
         String headPhone = null;
