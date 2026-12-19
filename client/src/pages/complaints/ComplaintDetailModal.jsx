@@ -19,6 +19,16 @@ const CATEGORY_LABELS = {
   OTHER: 'Phản ánh khác',
 };
 
+const BACKEND_ORIGIN = (import.meta.env.VITE_API_BASE_URL || 'http://localhost:8080/api')
+  .replace(/\/+$/, '')
+  .replace(/\/api$/, '');
+
+function resolveImageUrl(url) {
+  if (!url) return '';
+  if (/^(https?:|blob:|data:)/i.test(url)) return url;
+  return `${BACKEND_ORIGIN}${url.startsWith('/') ? '' : '/'}${url}`;
+}
+
 export default function ComplaintDetailModal({
   ticket,
   onClose,
@@ -139,13 +149,13 @@ export default function ComplaintDetailModal({
                 </p>
                 <div className="rounded-xl overflow-hidden border border-slate-700 bg-slate-900 p-2">
                   <a
-                    href={ticket.imageUrl}
+                    href={resolveImageUrl(ticket.imageUrl)}
                     target="_blank"
                     rel="noreferrer"
                     title="Nhấn để mở ảnh kích thước gốc"
                   >
                     <img
-                      src={ticket.imageUrl}
+                      src={resolveImageUrl(ticket.imageUrl)}
                       alt="Ảnh minh chứng khiếu nại"
                       className="w-full max-h-72 object-contain rounded-lg hover:opacity-95 transition"
                     />
