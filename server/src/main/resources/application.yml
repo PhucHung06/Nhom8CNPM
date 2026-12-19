@@ -59,6 +59,8 @@ app:
   otp:
     expiration-minutes: 5
     dev-log-enabled: ${APP_OTP_LOG_DEV:true}
+    webhook-url: ${OTP_WEBHOOK_URL:}
+    webhook-token: ${OTP_WEBHOOK_TOKEN:}
   upload:
     complaints-dir: ${COMPLAINTS_UPLOAD_DIR:uploads/complaints}
 
