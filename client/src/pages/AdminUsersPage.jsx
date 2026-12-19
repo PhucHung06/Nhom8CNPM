@@ -44,28 +44,44 @@ export default function AdminUsersPage() {
     phone: '',
   });
 
-  const loadData = useCallback(async () => {
+  const loadUsers = useCallback(async () => {
     try {
-      const [userRes, hhRes, aptRes] = await Promise.all([
-        adminUserApi.getAll(filters),
-        householdApi.getAll({ status: 'ACTIVE' }),
-        apartmentApi.getAll().catch(() => ({ data: [] })),
-      ]);
+      const userRes = await adminUserApi.getAll(filters);
       setUsers(userRes.data);
-      setHouseholds(hhRes.data);
-      setApartments(aptRes.data || []);
       setErrorMsg('');
     } catch (err) {
       setErrorMsg(getApiErrorMessage(err, 'Không thể tải danh sách tài khoản'));
     }
   }, [filters]);
 
+  const loadOptions = useCallback(async () => {
+    try {
+      const [hhRes, aptRes] = await Promise.all([
+        householdApi.getAll({ status: 'ACTIVE' }),
+        apartmentApi.getAll().catch(() => ({ data: [] })),
+      ]);
+      setHouseholds(hhRes.data);
+      setApartments(aptRes.data || []);
+    } catch {
+      // giữ nguyên danh sách dropdown hiện có nếu tải nền lỗi
+    }
+  }, []);
+
+  const loadData = useCallback(async () => {
+    await loadUsers();
+    loadOptions();
+  }, [loadUsers, loadOptions]);
+
+  useEffect(() => {
+    loadOptions();
+  }, [loadOptions]);
+
   useEffect(() => {
     const timer = setTimeout(() => {
-      loadData();
+      loadUsers();
     }, 150);
     return () => clearTimeout(timer);
-  }, [loadData]);
+  }, [loadUsers]);
 
   const handleCreateUser = async (e) => {
     e.preventDefault();
