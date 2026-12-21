@@ -5,7 +5,7 @@ const axiosClient = axios.create({
   headers: {
     'Content-Type': 'application/json',
   },
-  timeout: 10000,
+  timeout: 60000,
 });
 
 axiosClient.interceptors.request.use(
@@ -46,6 +46,12 @@ axiosClient.interceptors.response.use(
 export function getApiErrorMessage(err, fallback = 'Đã xảy ra lỗi. Vui lòng thử lại.') {
   const data = err?.response?.data;
   if (!data) {
+    if (err?.code === 'ECONNABORTED') {
+      return 'Máy chủ phản hồi quá lâu (có thể đang khởi động lại). Vui lòng thử lại sau vài giây.';
+    }
+    if (err?.code === 'ERR_NETWORK') {
+      return 'Không thể kết nối tới máy chủ. Vui lòng kiểm tra mạng hoặc thử lại sau.';
+    }
     return err?.message || fallback;
   }
   if (data.errorType === 'DATABASE_ERROR') {
