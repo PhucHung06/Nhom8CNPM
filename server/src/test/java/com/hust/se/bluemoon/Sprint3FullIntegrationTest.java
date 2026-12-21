@@ -45,7 +45,7 @@ class Sprint3FullIntegrationTest {
     @Autowired
     private PaymentTransactionRepository paymentTransactionRepository;
 
-    @Value("${vnpay.hash-secret:BLUEMOONDEMOHASHSECRET2026HMACSHA512KEY}")
+    @Value("${vnpay.hash-secret}")
     private String vnpaySecret;
 
     @Test

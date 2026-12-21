@@ -88,10 +88,7 @@ public class ResidentPortalController {
             @PathVariable Integer id,
             HttpServletRequest request) {
         Integer householdId = resolveCurrentHouseholdId();
-        String clientIp = request.getHeader("X-Forwarded-For");
-        if (clientIp == null || clientIp.isBlank()) {
-            clientIp = request.getRemoteAddr();
-        }
+        String clientIp = extractClientIp(request);
         return ResponseEntity.ok(vnPayService.createPaymentUrlForResident(householdId, id, clientIp));
     }
 
@@ -181,6 +178,17 @@ public class ResidentPortalController {
         return ResponseEntity.status(HttpStatus.CREATED)
                 .body(complaintService.createResidentComplaint(
                         current.getId(), householdId, category, title, description, image));
+    }
+
+    private String extractClientIp(HttpServletRequest request) {
+        String forwardedFor = request.getHeader("X-Forwarded-For");
+        if (forwardedFor != null && !forwardedFor.isBlank()) {
+            String firstIp = forwardedFor.split(",")[0].trim();
+            if (!firstIp.isBlank()) {
+                return firstIp;
+            }
+        }
+        return request.getRemoteAddr();
     }
 
     private Integer resolveCurrentHouseholdId() {

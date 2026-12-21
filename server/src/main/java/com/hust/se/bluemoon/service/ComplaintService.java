@@ -21,7 +21,6 @@ import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.Paths;
-import java.nio.file.StandardCopyOption;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
@@ -41,6 +40,9 @@ public class ComplaintService {
     private final HouseholdRepository householdRepository;
     private final UserRepository userRepository;
     private final AuthService authService;
+    private final Object ticketSeqLock = new Object();
+    private LocalDate lastTicketDate;
+    private int lastTicketSeq = 0;
 
     @Value("${app.upload.complaints-dir:uploads/complaints}")
     private String uploadDir;
@@ -92,8 +94,7 @@ public class ComplaintService {
             saveAttachmentToDiskBestEffort(savedFilename, imageBytes);
         }
 
-        String ticketCode = "CMP-" + LocalDate.now().format(DateTimeFormatter.BASIC_ISO_DATE)
-                + "-" + String.format("%04d", new Random().nextInt(10000));
+        String ticketCode = generateUniqueTicketCode();
 
         Complaint complaint = Complaint.builder()
                 .ticketCode(ticketCode)
@@ -134,7 +135,8 @@ public class ComplaintService {
 
     @Transactional(readOnly = true)
     public Resource loadAttachment(String filename) {
-        if (filename == null || filename.contains("..") || filename.contains("/") || filename.contains("\\")) {
+        if (filename == null || filename.isBlank()
+                || filename.contains("..") || filename.contains("/") || filename.contains("\\")) {
             throw BusinessException.badRequest("Tên tệp không hợp lệ");
         }
         Optional<Complaint> byPath = complaintRepository.findByImagePathAndIsDeletedFalse(filename);
@@ -144,7 +146,7 @@ public class ComplaintService {
         try {
             Path root = Paths.get(uploadDir).toAbsolutePath().normalize();
             Path filePath = root.resolve(filename).normalize();
-            if (!filePath.startsWith(root)) {
+            if (!filePath.startsWith(root) || filePath.equals(root)) {
                 throw BusinessException.badRequest("Tên tệp không hợp lệ");
             }
             Resource resource = new UrlResource(filePath.toUri());
@@ -167,26 +169,100 @@ public class ComplaintService {
         if (contentType == null || !ALLOWED_CONTENT_TYPES.containsKey(contentType.toLowerCase(Locale.ROOT))) {
             throw BusinessException.badRequest("Chỉ chấp nhận ảnh định dạng JPG, PNG hoặc WEBP");
         }
-        String normalizedMime = contentType.toLowerCase(Locale.ROOT);
-        String ext = ALLOWED_CONTENT_TYPES.get(normalizedMime);
-        String filename = UUID.randomUUID() + ext;
+        byte[] bytes;
         try {
-            byte[] bytes = file.getBytes();
-            return new ValidatedImage(filename, bytes, normalizedMime);
+            bytes = file.getBytes();
         } catch (IOException ex) {
             throw BusinessException.badRequest("Không thể đọc ảnh đính kèm: " + ex.getMessage());
         }
+        if (bytes.length > MAX_IMAGE_BYTES) {
+            throw BusinessException.badRequest("Dung lượng ảnh minh chứng tối đa 5MB");
+        }
+        DetectedImageType detected = detectImageType(bytes);
+        if (detected == null) {
+            throw BusinessException.badRequest("Nội dung tệp không phải ảnh JPG, PNG hoặc WEBP hợp lệ");
+        }
+        String filename = UUID.randomUUID() + detected.extension();
+        return new ValidatedImage(filename, bytes, detected.mimeType());
     }
 
     private void saveAttachmentToDiskBestEffort(String filename, byte[] bytes) {
         try {
             Path dir = Paths.get(uploadDir).toAbsolutePath().normalize();
             Files.createDirectories(dir);
-            Files.write(dir.resolve(filename), bytes);
+            Path targetPath = dir.resolve(filename).normalize();
+            if (!targetPath.startsWith(dir) || targetPath.equals(dir)) {
+                return;
+            }
+            Files.write(targetPath, bytes);
         } catch (IOException ignored) {
             // Image is already persisted in DB; disk copy is optional.
         }
     }
+
+    private DetectedImageType detectImageType(byte[] bytes) {
+        if (bytes == null) {
+            return null;
+        }
+        // JPEG: FF D8 FF
+        if (bytes.length >= 3
+                && (bytes[0] & 0xFF) == 0xFF
+                && (bytes[1] & 0xFF) == 0xD8
+                && (bytes[2] & 0xFF) == 0xFF) {
+            return new DetectedImageType(".jpg", "image/jpeg");
+        }
+        // PNG: 89 50 4E 47 0D 0A 1A 0A
+        if (bytes.length >= 8
+                && (bytes[0] & 0xFF) == 0x89
+                && bytes[1] == 0x50
+                && bytes[2] == 0x4E
+                && bytes[3] == 0x47
+                && bytes[4] == 0x0D
+                && bytes[5] == 0x0A
+                && bytes[6] == 0x1A
+                && bytes[7] == 0x0A) {
+            return new DetectedImageType(".png", "image/png");
+        }
+        // WEBP: RIFF....WEBP
+        if (bytes.length >= 12
+                && bytes[0] == 'R' && bytes[1] == 'I' && bytes[2] == 'F' && bytes[3] == 'F'
+                && bytes[8] == 'W' && bytes[9] == 'E' && bytes[10] == 'B' && bytes[11] == 'P') {
+            return new DetectedImageType(".webp", "image/webp");
+        }
+        return null;
+    }
+
+    private String generateUniqueTicketCode() {
+        synchronized (ticketSeqLock) {
+            LocalDate today = LocalDate.now();
+            String prefix = "CMP-" + today.format(DateTimeFormatter.BASIC_ISO_DATE) + "-";
+            if (!today.equals(lastTicketDate)) {
+                lastTicketDate = today;
+                lastTicketSeq = 0;
+            }
+            int maxDbSeq = complaintRepository.findTicketCodesByPrefix(prefix).stream()
+                    .map(code -> code.substring(prefix.length()))
+                    .mapToInt(suffix -> {
+                        try {
+                            return Integer.parseInt(suffix);
+                        } catch (NumberFormatException ex) {
+                            return 0;
+                        }
+                    })
+                    .max()
+                    .orElse(0);
+            int nextSeq = Math.max(lastTicketSeq, maxDbSeq) + 1;
+            String candidate = prefix + String.format("%04d", nextSeq);
+            while (complaintRepository.existsByTicketCode(candidate)) {
+                nextSeq++;
+                candidate = prefix + String.format("%04d", nextSeq);
+            }
+            lastTicketSeq = nextSeq;
+            return candidate;
+        }
+    }
+
+    private record DetectedImageType(String extension, String mimeType) {}
 
     private record ValidatedImage(String filename, byte[] bytes, String contentType) {}
 

@@ -77,6 +77,7 @@ export default function MainLayout() {
   const location = useLocation();
   const navigate = useNavigate();
   const user = JSON.parse(localStorage.getItem('user') || '{}');
+  const roleLabel = user.role === 'ADMIN' ? 'Ban quản lý' : 'Cư dân';
   const menus = Array.isArray(user.menus) && user.menus.length > 0 ? user.menus : getDefaultMenus(user.role);
 
   const [collapsed, setCollapsed] = useState(() => localStorage.getItem('sidebarCollapsed') === 'true');
@@ -84,7 +85,16 @@ export default function MainLayout() {
   const [showPwdModal, setShowPwdModal] = useState(false);
   const [oldPassword, setOldPassword] = useState('');
   const [newPassword, setNewPassword] = useState('');
+  const [confirmPassword, setConfirmPassword] = useState('');
   const [pwdMsg, setPwdMsg] = useState({ type: '', text: '' });
+
+  const openPwdModal = () => {
+    setOldPassword('');
+    setNewPassword('');
+    setConfirmPassword('');
+    setPwdMsg({ type: '', text: '' });
+    setShowPwdModal(true);
+  };
 
   const toggleSidebar = () => {
     setCollapsed((prev) => {
@@ -103,11 +113,16 @@ export default function MainLayout() {
   const handleChangePassword = async (e) => {
     e.preventDefault();
     setPwdMsg({ type: '', text: '' });
+    if (newPassword !== confirmPassword) {
+      setPwdMsg({ type: 'error', text: 'Mật khẩu xác nhận không khớp với mật khẩu mới.' });
+      return;
+    }
     try {
       const res = await authApi.changePassword({ oldPassword, newPassword });
       setPwdMsg({ type: 'success', text: res.data.message });
       setOldPassword('');
       setNewPassword('');
+      setConfirmPassword('');
     } catch (err) {
       setPwdMsg({ type: 'error', text: getApiErrorMessage(err, 'Đổi mật khẩu thất bại') });
     }
@@ -159,8 +174,7 @@ export default function MainLayout() {
           <div className="pt-2 border-t border-slate-800 flex gap-2">
             <button
               onClick={() => {
-                setShowPwdModal(true);
-                setPwdMsg({ type: '', text: '' });
+                openPwdModal();
                 setMobileOpen(false);
               }}
               className="flex-1 py-2 px-3 text-xs bg-slate-800 rounded text-slate-200"
@@ -211,7 +225,7 @@ export default function MainLayout() {
           <div className={`flex items-center ${collapsed ? 'justify-center py-1' : 'gap-2.5 px-2 py-1'}`}>
             <div
               className="w-8 h-8 rounded-full bg-slate-800 border border-slate-700 flex items-center justify-center text-xs font-semibold text-blue-300 shrink-0"
-              title={`${user.fullName || 'Người dùng'} (${user.role || ''})`}
+              title={`${user.fullName || 'Người dùng'} (${roleLabel})`}
             >
               {(user.fullName || 'U').trim().charAt(0).toUpperCase()}
             </div>
@@ -219,16 +233,13 @@ export default function MainLayout() {
               <div className="overflow-hidden">
                 <div className="font-medium text-white truncate">{user.fullName || 'Người dùng'}</div>
                 <div className="text-xs text-slate-400 flex items-center gap-1 mt-0.5 truncate">
-                  <UserCheck className="w-3 h-3 shrink-0" /> {user.role === 'ADMIN' ? 'Ban quản lý' : 'Cư dân'}
+                  <UserCheck className="w-3 h-3 shrink-0" /> {roleLabel}
                 </div>
               </div>
             )}
           </div>
           <button
-            onClick={() => {
-              setShowPwdModal(true);
-              setPwdMsg({ type: '', text: '' });
-            }}
+            onClick={openPwdModal}
             title="Đổi mật khẩu"
             className={`w-full flex items-center ${
               collapsed ? 'justify-center px-2' : 'gap-2 px-3'
@@ -271,23 +282,49 @@ export default function MainLayout() {
             )}
             <form onSubmit={handleChangePassword} className="space-y-3">
               <div>
-                <label className="block font-medium text-black mb-1">Mật khẩu hiện tại</label>
+                <label htmlFor="change-old-password" className="block font-medium text-black mb-1">
+                  Mật khẩu hiện tại
+                </label>
                 <input
+                  id="change-old-password"
+                  name="oldPassword"
                   type="password"
                   required
+                  autoComplete="current-password"
                   value={oldPassword}
                   onChange={(e) => setOldPassword(e.target.value)}
                   className="w-full px-3 py-2 border border-slate-300 rounded"
                 />
               </div>
               <div>
-                <label className="block font-medium text-black mb-1">Mật khẩu mới (tối thiểu 6 ký tự)</label>
+                <label htmlFor="change-new-password" className="block font-medium text-black mb-1">
+                  Mật khẩu mới (tối thiểu 6 ký tự)
+                </label>
                 <input
+                  id="change-new-password"
+                  name="newPassword"
                   type="password"
                   required
                   minLength={6}
+                  autoComplete="new-password"
                   value={newPassword}
                   onChange={(e) => setNewPassword(e.target.value)}
+                  className="w-full px-3 py-2 border border-slate-300 rounded"
+                />
+              </div>
+              <div>
+                <label htmlFor="change-confirm-password" className="block font-medium text-black mb-1">
+                  Xác nhận mật khẩu mới
+                </label>
+                <input
+                  id="change-confirm-password"
+                  name="confirmPassword"
+                  type="password"
+                  required
+                  minLength={6}
+                  autoComplete="new-password"
+                  value={confirmPassword}
+                  onChange={(e) => setConfirmPassword(e.target.value)}
                   className="w-full px-3 py-2 border border-slate-300 rounded"
                 />
               </div>

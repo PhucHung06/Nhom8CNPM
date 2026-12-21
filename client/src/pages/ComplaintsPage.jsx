@@ -97,19 +97,25 @@ export default function ComplaintsPage({ currentUser }) {
         <div className="relative flex-1 min-w-[220px]">
           <Search className="w-4 h-4 text-slate-400 absolute left-3 top-2.5" />
           <input
+            id="complaints-search"
+            name="keyword"
             type="text"
+            aria-label="Tìm kiếm khiếu nại"
             value={filters.keyword}
             onChange={(e) => {
               setPage(1);
               setFilters((prev) => ({ ...prev, keyword: e.target.value }));
             }}
-            placeholder="Tìm theo mã ticket, tiêu đề, căn hộ..."
+            placeholder="Tìm theo mã phiếu, tiêu đề, căn hộ..."
             className="w-full pl-9 pr-3 py-2 border border-slate-300 rounded"
           />
         </div>
         <div className="flex items-center gap-2">
           <Filter className="w-4 h-4 text-slate-500" />
           <select
+            id="complaints-status-filter"
+            name="status"
+            aria-label="Lọc theo trạng thái khiếu nại"
             value={filters.status}
             onChange={(e) => {
               setPage(1);
@@ -122,6 +128,9 @@ export default function ComplaintsPage({ currentUser }) {
             <option value="RESOLVED">Đã giải quyết</option>
           </select>
           <select
+            id="complaints-category-filter"
+            name="category"
+            aria-label="Lọc theo danh mục khiếu nại"
             value={filters.category}
             onChange={(e) => {
               setPage(1);
@@ -204,19 +213,23 @@ export default function ComplaintsPage({ currentUser }) {
       {totalPages > 1 && (
         <div className="flex items-center justify-end gap-2 text-sm">
           <button
-            disabled={page <= 1}
-            onClick={() => setPage((p) => Math.max(1, p - 1))}
-            className="p-1.5 border rounded disabled:opacity-40"
+            type="button"
+            disabled={safePage <= 1}
+            onClick={() => setPage(Math.max(1, safePage - 1))}
+            aria-label="Trang trước"
+            className="p-1.5 border border-slate-300 rounded disabled:opacity-40 hover:bg-slate-100"
           >
             <ChevronLeft className="w-4 h-4" />
           </button>
           <span>
-            Trang {page} / {totalPages}
+            Trang {safePage} / {totalPages}
           </span>
           <button
-            disabled={page >= totalPages}
-            onClick={() => setPage((p) => Math.min(totalPages, p + 1))}
-            className="p-1.5 border rounded disabled:opacity-40"
+            type="button"
+            disabled={safePage >= totalPages}
+            onClick={() => setPage(Math.min(totalPages, safePage + 1))}
+            aria-label="Trang sau"
+            className="p-1.5 border border-slate-300 rounded disabled:opacity-40 hover:bg-slate-100"
           >
             <ChevronRight className="w-4 h-4" />
           </button>
