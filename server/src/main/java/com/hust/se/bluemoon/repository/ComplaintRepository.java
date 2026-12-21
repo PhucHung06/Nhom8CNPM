@@ -46,4 +46,9 @@ public interface ComplaintRepository extends JpaRepository<Complaint, Integer> {
     long countByStatusAndIsDeletedFalse(ComplaintStatus status);
 
     Optional<Complaint> findByImagePathAndIsDeletedFalse(String imagePath);
+
+    boolean existsByTicketCode(String ticketCode);
+
+    @Query("SELECT c.ticketCode FROM Complaint c WHERE c.ticketCode LIKE CONCAT(:prefix, '%')")
+    List<String> findTicketCodesByPrefix(@Param("prefix") String prefix);
 }

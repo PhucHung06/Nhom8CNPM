@@ -16,6 +16,18 @@ const VEHICLE_TYPE_LABELS = {
   BICYCLE: 'Xe đạp',
 };
 
+const TRANSACTION_STATUS_LABELS = {
+  SUCCESS: { text: 'Thành công', cls: 'bg-green-100 text-green-800' },
+  PENDING: { text: 'Đang chờ', cls: 'bg-amber-100 text-amber-800' },
+  FAILED: { text: 'Thất bại', cls: 'bg-red-100 text-red-800' },
+};
+
+const PAYMENT_METHOD_LABELS = {
+  CASH: 'Tiền mặt',
+  VNPAY: 'VNPAY',
+  BANK_TRANSFER: 'Chuyển khoản',
+};
+
 export default function ResidentHomePage() {
   const [activeTab, setActiveTab] = useState('household');
   const [data, setData] = useState({ assigned: false, household: null, residents: [] });
@@ -201,7 +213,7 @@ export default function ResidentHomePage() {
 
       {!data.assigned ? (
         <div className="p-6 border border-slate-200 rounded-lg bg-slate-50 text-slate-700">
-          Tài khoản của bạn hiện chưa được gắn với hộ gia đình nào. Vui lòng liên hệ Ban quản lý để được hỗ trợ Grant-access.
+          Tài khoản của bạn hiện chưa được gắn với hộ gia đình nào. Vui lòng liên hệ Ban quản lý để được hỗ trợ cấp quyền truy cập và gán hộ.
         </div>
       ) : (
         <div className="space-y-5">
@@ -436,15 +448,25 @@ export default function ResidentHomePage() {
                       </tr>
                     </thead>
                     <tbody className="divide-y divide-slate-200">
-                      {transactions.map((t) => (
-                        <tr key={t.id}>
-                          <td className="py-2 px-3 text-cell font-mono text-xs">{t.txnRef}</td>
-                          <td className="py-2 px-3 text-cell font-mono">{t.invoiceCode}</td>
-                          <td className="py-2 px-3 num-cell font-bold">{formatVnd(t.amount)}</td>
-                          <td className="py-2 px-3 text-cell">{t.status}</td>
-                          <td className="py-2 px-3 text-cell">{formatDateTime(t.createdAt)}</td>
-                        </tr>
-                      ))}
+                      {transactions.map((t) => {
+                        const txnStatus = TRANSACTION_STATUS_LABELS[t.status] || {
+                          text: t.status,
+                          cls: 'bg-slate-100 text-slate-700',
+                        };
+                        return (
+                          <tr key={t.id}>
+                            <td className="py-2 px-3 text-cell font-mono text-xs">{t.txnRef}</td>
+                            <td className="py-2 px-3 text-cell font-mono">{t.invoiceCode}</td>
+                            <td className="py-2 px-3 num-cell font-bold">{formatVnd(t.amount)}</td>
+                            <td className="py-2 px-3 text-cell">
+                              <span className={`px-2 py-0.5 rounded text-xs font-medium ${txnStatus.cls}`}>
+                                {txnStatus.text}
+                              </span>
+                            </td>
+                            <td className="py-2 px-3 text-cell">{formatDateTime(t.createdAt)}</td>
+                          </tr>
+                        );
+                      })}
                     </tbody>
                   </table>
                 </div>
@@ -670,7 +692,7 @@ export default function ResidentHomePage() {
             </table>
             {detailModal.invoice.status === 'PAID' && (
               <div className="mt-3 p-3 bg-green-50 border border-green-200 rounded text-green-800">
-                Đã thanh toán ({detailModal.invoice.paymentMethod}) lúc {formatDateTime(detailModal.invoice.paidAt)}
+                Đã thanh toán ({PAYMENT_METHOD_LABELS[detailModal.invoice.paymentMethod] || detailModal.invoice.paymentMethod || '—'}) lúc {formatDateTime(detailModal.invoice.paidAt)}
               </div>
             )}
           </div>
@@ -690,8 +712,10 @@ export default function ResidentHomePage() {
             )}
             <form onSubmit={handleSaveVehicle} className="space-y-3">
               <div>
-                <label className="block font-medium mb-1">Biển số xe (duy nhất)</label>
+                <label htmlFor="resident-vehicle-plate" className="block font-medium mb-1">Biển số xe (duy nhất)</label>
                 <input
+                  id="resident-vehicle-plate"
+                  name="licensePlate"
                   type="text"
                   required
                   maxLength={20}
@@ -702,8 +726,10 @@ export default function ResidentHomePage() {
                 />
               </div>
               <div>
-                <label className="block font-medium mb-1">Loại phương tiện</label>
+                <label htmlFor="resident-vehicle-type" className="block font-medium mb-1">Loại phương tiện</label>
                 <select
+                  id="resident-vehicle-type"
+                  name="vehicleType"
                   value={vehicleForm.vehicleType}
                   onChange={(e) => setVehicleForm({ ...vehicleForm, vehicleType: e.target.value })}
                   className="w-full px-3 py-2 border border-slate-300 rounded bg-white"
@@ -714,8 +740,10 @@ export default function ResidentHomePage() {
                 </select>
               </div>
               <div>
-                <label className="block font-medium mb-1">Hãng / Dòng xe</label>
+                <label htmlFor="resident-vehicle-brand" className="block font-medium mb-1">Hãng / Dòng xe</label>
                 <input
+                  id="resident-vehicle-brand"
+                  name="brandModel"
                   type="text"
                   maxLength={100}
                   value={vehicleForm.brandModel}
@@ -725,8 +753,10 @@ export default function ResidentHomePage() {
                 />
               </div>
               <div>
-                <label className="block font-medium mb-1">Màu sắc</label>
+                <label htmlFor="resident-vehicle-color" className="block font-medium mb-1">Màu sắc</label>
                 <input
+                  id="resident-vehicle-color"
+                  name="color"
                   type="text"
                   maxLength={40}
                   value={vehicleForm.color}

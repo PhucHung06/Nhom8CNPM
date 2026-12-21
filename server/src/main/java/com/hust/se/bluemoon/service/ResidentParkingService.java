@@ -98,6 +98,12 @@ public class ResidentParkingService {
         if (softDeletedConflict.isPresent() && !softDeletedConflict.get().getId().equals(vehicleId)) {
             throw BusinessException.conflict("Biển số xe '" + normalizedPlate + "' đã tồn tại trong lịch sử hệ thống");
         }
+        if (request.getVehicleType() != vehicle.getVehicleType()
+                && parkingContractRepository.existsByVehicleIdAndStatusAndIsDeletedFalse(
+                        vehicleId, ParkingContractStatus.ACTIVE)) {
+            throw BusinessException.conflict(
+                    "Không thể đổi loại phương tiện khi xe đang có hợp đồng thuê lốt đỗ hiệu lực");
+        }
 
         vehicle.setLicensePlate(normalizedPlate);
         vehicle.setVehicleType(request.getVehicleType());

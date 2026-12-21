@@ -28,3 +28,9 @@ app:
   otp:
     expiration-minutes: 5
     dev-log-enabled: false
+  upload:
+    complaints-dir: target/test-uploads/complaints
+
+vnpay:
+  tmn-code: TESTTMN1
+  hash-secret: TEST_VNPAY_HASH_SECRET_ONLY_FOR_AUTOMATED_TESTS

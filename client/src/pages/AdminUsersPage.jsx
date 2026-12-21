@@ -332,29 +332,37 @@ const selectableHouseholds = households.filter((h) => {
             )}
             <form onSubmit={handleCreateUser} className="space-y-3">
               <div>
-                <label className="block font-medium mb-1">Tên đăng nhập</label>
+                <label htmlFor="admin-create-username" className="block font-medium mb-1">Tên đăng nhập</label>
                 <input
+                  id="admin-create-username"
+                  name="username"
                   type="text"
                   required
+                  autoComplete="username"
                   value={createForm.username}
                   onChange={(e) => setCreateForm({ ...createForm, username: e.target.value })}
                   className="w-full px-3 py-2 border border-slate-300 rounded"
                 />
               </div>
               <div>
-                <label className="block font-medium mb-1">Mật khẩu (tối thiểu 6 ký tự)</label>
+                <label htmlFor="admin-create-password" className="block font-medium mb-1">Mật khẩu (tối thiểu 6 ký tự)</label>
                 <input
+                  id="admin-create-password"
+                  name="password"
                   type="password"
                   required
                   minLength={6}
+                  autoComplete="new-password"
                   value={createForm.password}
                   onChange={(e) => setCreateForm({ ...createForm, password: e.target.value })}
                   className="w-full px-3 py-2 border border-slate-300 rounded"
                 />
               </div>
               <div>
-                <label className="block font-medium mb-1">Họ và tên</label>
+                <label htmlFor="admin-create-fullname" className="block font-medium mb-1">Họ và tên</label>
                 <input
+                  id="admin-create-fullname"
+                  name="fullName"
                   type="text"
                   required
                   value={createForm.fullName}
@@ -364,8 +372,10 @@ const selectableHouseholds = households.filter((h) => {
               </div>
               <div className="grid grid-cols-2 gap-3">
                 <div>
-                  <label className="block font-medium mb-1">Email</label>
+                  <label htmlFor="admin-create-email" className="block font-medium mb-1">Email</label>
                   <input
+                    id="admin-create-email"
+                    name="email"
                     type="email"
                     value={createForm.email}
                     onChange={(e) => setCreateForm({ ...createForm, email: e.target.value })}
@@ -373,14 +383,16 @@ const selectableHouseholds = households.filter((h) => {
                   />
                 </div>
                 <div>
-                  <label className="block font-medium mb-1">Vai trò</label>
+                  <label htmlFor="admin-create-role" className="block font-medium mb-1">Vai trò</label>
                   <select
+                    id="admin-create-role"
+                    name="role"
                     value={createForm.role}
                     onChange={(e) => setCreateForm({ ...createForm, role: e.target.value })}
                     className="w-full px-3 py-2 border border-slate-300 rounded bg-white"
                   >
-                    <option value="ADMIN">ADMIN</option>
-                    <option value="RESIDENT">RESIDENT</option>
+                    <option value="ADMIN">Ban quản lý</option>
+                    <option value="RESIDENT">Cư dân</option>
                   </select>
                 </div>
               </div>
@@ -435,8 +447,8 @@ const selectableHouseholds = households.filter((h) => {
                   onChange={(e) => setGrantForm({ ...grantForm, approvalStatus: e.target.value })}
                   className="w-full px-3 py-2 border border-slate-300 rounded bg-white"
                 >
-                  <option value="APPROVED">APPROVED (Phê duyệt)</option>
-                  <option value="REJECTED">REJECTED (Từ chối)</option>
+                  <option value="APPROVED">Phê duyệt</option>
+                  <option value="REJECTED">Từ chối</option>
                 </select>
               </div>
 
@@ -470,14 +482,23 @@ const selectableHouseholds = households.filter((h) => {
                   {grantForm.assignMode === 'NEW' ? (
                     <div className="space-y-2.5 bg-slate-50 p-3 rounded border border-slate-200">
                       <div>
-                        <label className="block text-xs font-medium mb-1">Chọn căn hộ *</label>
+                        <label htmlFor="grant-apartment-id" className="block text-xs font-medium mb-1">
+                          Chọn căn hộ nhà ở (tầng 6–29) *
+                        </label>
                         <select
+                          id="grant-apartment-id"
+                          name="apartmentId"
                           required
+                          disabled={selectableApartments.length === 0}
                           value={grantForm.apartmentId}
                           onChange={(e) => setGrantForm({ ...grantForm, apartmentId: e.target.value })}
-                          className="w-full px-3 py-2 border border-slate-300 rounded bg-white"
+                          className="w-full px-3 py-2 border border-slate-300 rounded bg-white disabled:bg-slate-100"
                         >
-                          <option value="">-- Chọn căn hộ --</option>
+                          <option value="">
+                            {selectableApartments.length === 0
+                              ? '-- Không còn căn hộ trống tầng 6–29 --'
+                              : '-- Chọn căn hộ trống (tầng 6–29) --'}
+                          </option>
                           {selectableApartments.map((apt) => (
                             <option key={apt.id} value={apt.id}>
                               {apt.apartmentCode} (Tầng {apt.floor} - {apt.area} m²)
@@ -486,50 +507,54 @@ const selectableHouseholds = households.filter((h) => {
                         </select>
                       </div>
                       <div>
-  <label className="block text-xs font-medium mb-1">Số CCCD / CMND chủ hộ *</label>
-  <input
-    type="text"
-    required
-    maxLength={12}
-    pattern="[0-9]{9,12}"
-    value={grantForm.headCccd}
-    onChange={(e) => setGrantForm({ ...grantForm, headCccd: e.target.value.replace(/\D/g, '') })}
-    placeholder="VD: 001204012345"
-    className="w-full px-3 py-2 border border-slate-300 rounded bg-white font-mono"
-  />
-</div>
-<div>
-  <label className="block text-xs font-medium mb-1">Số điện thoại liên hệ *</label>
-  <input
-    type="text"
-    required
-    maxLength={15}
-    value={grantForm.phone}
-    onChange={(e) => setGrantForm({ ...grantForm, phone: e.target.value })}
-    className="w-full px-3 py-2 border border-slate-300 rounded bg-white"
-  />
-</div>
-<div>
-  <label className="block text-xs font-medium mb-1">Chọn căn hộ nhà ở (tầng 6–29) *</label>
-  <select
-    required
-    disabled={selectableApartments.length === 0}
-    value={grantForm.apartmentId}
-    onChange={(e) => setGrantForm({ ...grantForm, apartmentId: e.target.value })}
-    className="w-full px-3 py-2 border border-slate-300 rounded bg-white disabled:bg-slate-100"
-  >
-    <option value="">
-      {selectableApartments.length === 0
-        ? '-- Không còn căn hộ trống tầng 6–29 --'
-        : '-- Chọn căn hộ trống (tầng 6–29) --'}
-    </option>
-    {selectableApartments.map((apt) => (
-      <option key={apt.id} value={apt.id}>
-        {apt.apartmentCode} (Tầng {apt.floor} - {apt.area} m²)
-      </option>
-    ))}
-  </select>
-</div>
+                        <label htmlFor="grant-head-name" className="block text-xs font-medium mb-1">
+                          Họ tên chủ hộ *
+                        </label>
+                        <input
+                          id="grant-head-name"
+                          name="headName"
+                          type="text"
+                          required
+                          value={grantForm.headName}
+                          onChange={(e) => setGrantForm({ ...grantForm, headName: e.target.value })}
+                          placeholder="VD: Nguyễn Văn An"
+                          className="w-full px-3 py-2 border border-slate-300 rounded bg-white"
+                        />
+                      </div>
+                      <div>
+                        <label htmlFor="grant-head-cccd" className="block text-xs font-medium mb-1">
+                          Số CCCD / CMND chủ hộ *
+                        </label>
+                        <input
+                          id="grant-head-cccd"
+                          name="headCccd"
+                          type="text"
+                          required
+                          maxLength={12}
+                          pattern="[0-9]{9,12}"
+                          value={grantForm.headCccd}
+                          onChange={(e) =>
+                            setGrantForm({ ...grantForm, headCccd: e.target.value.replace(/\D/g, '') })
+                          }
+                          placeholder="VD: 001204012345"
+                          className="w-full px-3 py-2 border border-slate-300 rounded bg-white font-mono"
+                        />
+                      </div>
+                      <div>
+                        <label htmlFor="grant-head-phone" className="block text-xs font-medium mb-1">
+                          Số điện thoại liên hệ *
+                        </label>
+                        <input
+                          id="grant-head-phone"
+                          name="phone"
+                          type="text"
+                          required
+                          maxLength={15}
+                          value={grantForm.phone}
+                          onChange={(e) => setGrantForm({ ...grantForm, phone: e.target.value })}
+                          className="w-full px-3 py-2 border border-slate-300 rounded bg-white"
+                        />
+                      </div>
                     </div>
                   ) : (
                     <div>

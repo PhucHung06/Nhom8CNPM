@@ -80,40 +80,52 @@ export default function Register() {
         {step === 'FORM' && (
           <form onSubmit={handleRegister} className="space-y-3">
             <div>
-              <label className="block font-medium mb-1">Tên đăng nhập</label>
+              <label htmlFor="register-username" className="block font-medium mb-1">Tên đăng nhập</label>
               <input
+                id="register-username"
+                name="username"
                 type="text"
                 required
                 minLength={3}
+                autoComplete="username"
                 value={form.username}
                 onChange={(e) => setForm({ ...form, username: e.target.value })}
                 className="w-full px-3 py-2 border border-slate-300 rounded"
               />
             </div>
             <div>
-              <label className="block font-medium mb-1">Họ và tên</label>
+              <label htmlFor="register-fullname" className="block font-medium mb-1">Họ và tên</label>
               <input
+                id="register-fullname"
+                name="fullName"
                 type="text"
                 required
+                autoComplete="name"
                 value={form.fullName}
                 onChange={(e) => setForm({ ...form, fullName: e.target.value })}
                 className="w-full px-3 py-2 border border-slate-300 rounded"
               />
             </div>
             <div>
-              <label className="block font-medium mb-1">Email (nhận OTP)</label>
+              <label htmlFor="register-email" className="block font-medium mb-1">Email (nhận OTP)</label>
               <input
+                id="register-email"
+                name="email"
                 type="email"
                 required
+                autoComplete="email"
                 value={form.email}
                 onChange={(e) => setForm({ ...form, email: e.target.value })}
                 className="w-full px-3 py-2 border border-slate-300 rounded"
               />
             </div>
             <div>
-              <label className="block font-medium mb-1">Số điện thoại</label>
+              <label htmlFor="register-phone" className="block font-medium mb-1">Số điện thoại</label>
               <input
-                type="text"
+                id="register-phone"
+                name="phone"
+                type="tel"
+                autoComplete="tel"
                 value={form.phone}
                 onChange={(e) => setForm({ ...form, phone: e.target.value })}
                 placeholder="0912345678"
@@ -121,11 +133,14 @@ export default function Register() {
               />
             </div>
             <div>
-              <label className="block font-medium mb-1">Mật khẩu (tối thiểu 6 ký tự)</label>
+              <label htmlFor="register-password" className="block font-medium mb-1">Mật khẩu (tối thiểu 6 ký tự)</label>
               <input
+                id="register-password"
+                name="password"
                 type="password"
                 required
                 minLength={6}
+                autoComplete="new-password"
                 value={form.password}
                 onChange={(e) => setForm({ ...form, password: e.target.value })}
                 className="w-full px-3 py-2 border border-slate-300 rounded"
@@ -143,15 +158,18 @@ export default function Register() {
 
         {step === 'OTP' && (
           <form onSubmit={handleVerifyOtp} className="space-y-4">
-            <div className="flex items-center gap-2 text-slate-700">
+            <label htmlFor="register-otp" className="flex items-center gap-2 text-slate-700">
               <Mail className="w-4 h-4 text-blue-600" />
               <span>Nhập mã OTP 6 chữ số đã gửi tới {form.email} (hiệu lực 5 phút):</span>
-            </div>
+            </label>
             <input
+              id="register-otp"
+              name="otp"
               type="text"
               required
               maxLength={6}
               pattern="\d{6}"
+              autoComplete="one-time-code"
               value={otp}
               onChange={(e) => setOtp(e.target.value)}
               placeholder="000000"

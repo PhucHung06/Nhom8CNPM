@@ -38,13 +38,14 @@ import java.util.Locale;
 public class ReportExportService {
 
     private static final DateTimeFormatter DT_FMT = DateTimeFormatter.ofPattern("dd/MM/yyyy HH:mm");
-    private static final NumberFormat VN_NUMBER = NumberFormat.getNumberInstance(new Locale("vi", "VN"));
+    private static final Locale VI_LOCALE = Locale.forLanguageTag("vi-VN");
 
     private final InvoiceRepository invoiceRepository;
 
     @Transactional(readOnly = true)
     public byte[] exportInvoicesExcel(String billingPeriod, InvoiceStatus status) {
         List<Invoice> invoices = invoiceRepository.searchInvoices(null, billingPeriod, status, null);
+        NumberFormat vnNumber = createVnNumberFormat();
 
         try (XSSFWorkbook workbook = new XSSFWorkbook(); ByteArrayOutputStream out = new ByteArrayOutputStream()) {
             Sheet sheet = workbook.createSheet("BaoCaoHoaDon");
@@ -94,7 +95,7 @@ public class ReportExportService {
             Row totalRow = sheet.createRow(rowIdx + 1);
             totalRow.createCell(0).setCellValue("TỔNG CỘNG");
             totalRow.createCell(7).setCellValue(sumTotal.doubleValue());
-            totalRow.createCell(8).setCellValue("Đã thu: " + VN_NUMBER.format(sumPaid) + " VNĐ");
+            totalRow.createCell(8).setCellValue("Đã thu: " + vnNumber.format(sumPaid) + " VNĐ");
 
             for (int i = 0; i < headers.length; i++) {
                 sheet.autoSizeColumn(i);
@@ -110,6 +111,7 @@ public class ReportExportService {
     @Transactional(readOnly = true)
     public byte[] exportInvoicesPdf(String billingPeriod, InvoiceStatus status) {
         List<Invoice> invoices = invoiceRepository.searchInvoices(null, billingPeriod, status, null);
+        NumberFormat vnNumber = createVnNumberFormat();
 
         try (ByteArrayOutputStream out = new ByteArrayOutputStream()) {
             Document document = new Document(PageSize.A4.rotate(), 24, 24, 28, 28);
@@ -153,7 +155,7 @@ public class ReportExportService {
                 table.addCell(
                         makeCell(inv.getHousehold().getApartment().getApartmentCode(), bodyFont, Element.ALIGN_LEFT));
                 table.addCell(makeCell(inv.getHousehold().getHeadName(), bodyFont, Element.ALIGN_LEFT));
-                table.addCell(makeCell(VN_NUMBER.format(inv.getTotalAmount()), bodyFont, Element.ALIGN_RIGHT));
+                table.addCell(makeCell(vnNumber.format(inv.getTotalAmount()), bodyFont, Element.ALIGN_RIGHT));
                 table.addCell(makeCell(inv.getStatus() == InvoiceStatus.PAID ? "Đã thu" : "Chưa thu", bodyFont,
                         Element.ALIGN_CENTER));
                 table.addCell(makeCell(inv.getPaymentMethod() != null ? inv.getPaymentMethod().name() : "-", bodyFont,
@@ -168,9 +170,9 @@ public class ReportExportService {
             document.add(table);
             document.add(new Paragraph(
                     "\nTổng số hóa đơn: " + invoices.size()
-                            + " | Tổng phát hành: " + VN_NUMBER.format(totalAll) + " VNĐ"
-                            + " | Đã thu: " + VN_NUMBER.format(totalPaid) + " VNĐ"
-                            + " | Còn nợ: " + VN_NUMBER.format(totalAll.subtract(totalPaid)) + " VNĐ",
+                            + " | Tổng phát hành: " + vnNumber.format(totalAll) + " VNĐ"
+                            + " | Đã thu: " + vnNumber.format(totalPaid) + " VNĐ"
+                            + " | Còn nợ: " + vnNumber.format(totalAll.subtract(totalPaid)) + " VNĐ",
                     headerFont));
 
             document.close();
@@ -184,6 +186,7 @@ public class ReportExportService {
     public byte[] exportInvoiceReceiptPdf(Integer invoiceId) {
         Invoice inv = invoiceRepository.findDetailById(invoiceId)
                 .orElseThrow(() -> BusinessException.notFound("Không tìm thấy hóa đơn có ID: " + invoiceId));
+        NumberFormat vnNumber = createVnNumberFormat();
 
         try (ByteArrayOutputStream out = new ByteArrayOutputStream()) {
             Document document = new Document(PageSize.A4, 36, 36, 36, 36);
@@ -224,12 +227,12 @@ public class ReportExportService {
                 table.addCell(makeCell(item.getQuantity().stripTrailingZeros().toPlainString(), bodyFont,
                         Element.ALIGN_RIGHT));
                 table.addCell(makeCell(item.getUnit(), bodyFont, Element.ALIGN_CENTER));
-                table.addCell(makeCell(VN_NUMBER.format(item.getUnitPrice()), bodyFont, Element.ALIGN_RIGHT));
-                table.addCell(makeCell(VN_NUMBER.format(item.getAmount()), bodyFont, Element.ALIGN_RIGHT));
+                table.addCell(makeCell(vnNumber.format(item.getUnitPrice()), bodyFont, Element.ALIGN_RIGHT));
+                table.addCell(makeCell(vnNumber.format(item.getAmount()), bodyFont, Element.ALIGN_RIGHT));
             }
             document.add(table);
 
-            Paragraph totalP = new Paragraph("\nTỔNG CỘNG: " + VN_NUMBER.format(inv.getTotalAmount()) + " VNĐ",
+            Paragraph totalP = new Paragraph("\nTỔNG CỘNG: " + vnNumber.format(inv.getTotalAmount()) + " VNĐ",
                     titleFont);
             totalP.setAlignment(Element.ALIGN_RIGHT);
             document.add(totalP);
@@ -239,6 +242,10 @@ public class ReportExportService {
         } catch (Exception ex) {
             throw BusinessException.badRequest("Không thể xuất biên lai PDF: " + ex.getMessage());
         }
+    }
+
+    private NumberFormat createVnNumberFormat() {
+        return NumberFormat.getNumberInstance(VI_LOCALE);
     }
 
     private PdfPCell makeCell(String text, com.lowagie.text.Font font, int align) {
