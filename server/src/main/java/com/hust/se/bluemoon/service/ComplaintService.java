@@ -10,6 +10,7 @@ import com.hust.se.bluemoon.repository.HouseholdRepository;
 import com.hust.se.bluemoon.repository.UserRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.beans.factory.annotation.Value;
+import org.springframework.core.io.ByteArrayResource;
 import org.springframework.core.io.Resource;
 import org.springframework.core.io.UrlResource;
 import org.springframework.stereotype.Service;
@@ -81,8 +82,14 @@ public class ComplaintService {
                 .orElseThrow(() -> BusinessException.notFound("Không tìm thấy tài khoản"));
 
         String savedFilename = null;
+        byte[] imageBytes = null;
+        String imageContentType = null;
         if (image != null && !image.isEmpty()) {
-            savedFilename = saveAttachment(image);
+            ValidatedImage validated = validateAndReadImage(image);
+            savedFilename = validated.filename();
+            imageBytes = validated.bytes();
+            imageContentType = validated.contentType();
+            saveAttachmentToDiskBestEffort(savedFilename, imageBytes);
         }
 
         String ticketCode = "CMP-" + LocalDate.now().format(DateTimeFormatter.BASIC_ISO_DATE)
@@ -96,6 +103,8 @@ public class ComplaintService {
                 .title(title.trim())
                 .description(description.trim())
                 .imagePath(savedFilename)
+                .imageData(imageBytes)
+                .imageContentType(imageContentType)
                 .status(ComplaintStatus.PENDING)
                 .isDeleted(false)
                 .build();
@@ -123,12 +132,21 @@ public class ComplaintService {
         return toResponse(complaintRepository.save(complaint));
     }
 
+    @Transactional(readOnly = true)
     public Resource loadAttachment(String filename) {
         if (filename == null || filename.contains("..") || filename.contains("/") || filename.contains("\\")) {
             throw BusinessException.badRequest("Tên tệp không hợp lệ");
         }
+        Optional<Complaint> byPath = complaintRepository.findByImagePathAndIsDeletedFalse(filename);
+        if (byPath.isPresent() && byPath.get().getImageData() != null && byPath.get().getImageData().length > 0) {
+            return new ByteArrayResource(byPath.get().getImageData());
+        }
         try {
-            Path filePath = Paths.get(uploadDir).toAbsolutePath().normalize().resolve(filename).normalize();
+            Path root = Paths.get(uploadDir).toAbsolutePath().normalize();
+            Path filePath = root.resolve(filename).normalize();
+            if (!filePath.startsWith(root)) {
+                throw BusinessException.badRequest("Tên tệp không hợp lệ");
+            }
             Resource resource = new UrlResource(filePath.toUri());
             if (!resource.exists() || !resource.isReadable()) {
                 throw BusinessException.notFound("Không tìm thấy ảnh đính kèm");
@@ -141,7 +159,7 @@ public class ComplaintService {
         }
     }
 
-    private String saveAttachment(MultipartFile file) {
+    private ValidatedImage validateAndReadImage(MultipartFile file) {
         if (file.getSize() > MAX_IMAGE_BYTES) {
             throw BusinessException.badRequest("Dung lượng ảnh minh chứng tối đa 5MB");
         }
@@ -149,17 +167,28 @@ public class ComplaintService {
         if (contentType == null || !ALLOWED_CONTENT_TYPES.containsKey(contentType.toLowerCase(Locale.ROOT))) {
             throw BusinessException.badRequest("Chỉ chấp nhận ảnh định dạng JPG, PNG hoặc WEBP");
         }
-        String ext = ALLOWED_CONTENT_TYPES.get(contentType.toLowerCase(Locale.ROOT));
+        String normalizedMime = contentType.toLowerCase(Locale.ROOT);
+        String ext = ALLOWED_CONTENT_TYPES.get(normalizedMime);
         String filename = UUID.randomUUID() + ext;
+        try {
+            byte[] bytes = file.getBytes();
+            return new ValidatedImage(filename, bytes, normalizedMime);
+        } catch (IOException ex) {
+            throw BusinessException.badRequest("Không thể đọc ảnh đính kèm: " + ex.getMessage());
+        }
+    }
+
+    private void saveAttachmentToDiskBestEffort(String filename, byte[] bytes) {
         try {
             Path dir = Paths.get(uploadDir).toAbsolutePath().normalize();
             Files.createDirectories(dir);
-            Files.copy(file.getInputStream(), dir.resolve(filename), StandardCopyOption.REPLACE_EXISTING);
-            return filename;
-        } catch (IOException ex) {
-            throw BusinessException.badRequest("Không thể lưu ảnh đính kèm: " + ex.getMessage());
+            Files.write(dir.resolve(filename), bytes);
+        } catch (IOException ignored) {
+            // Image is already persisted in DB; disk copy is optional.
         }
     }
+
+    private record ValidatedImage(String filename, byte[] bytes, String contentType) {}
 
     private ComplaintResponse toResponse(Complaint c) {
         String imageUrl = (c.getImagePath() != null && !c.getImagePath().isBlank())

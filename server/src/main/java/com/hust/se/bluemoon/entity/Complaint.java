@@ -43,6 +43,14 @@ public class Complaint {
     @Column(name = "image_path", length = 255)
     private String imagePath;
 
+    @Basic(fetch = FetchType.LAZY)
+    @Lob
+    @Column(name = "image_data", columnDefinition = "LONGBLOB")
+    private byte[] imageData;
+
+    @Column(name = "image_content_type", length = 50)
+    private String imageContentType;
+
     @Enumerated(EnumType.STRING)
     @Column(nullable = false, length = 20)
     @Builder.Default

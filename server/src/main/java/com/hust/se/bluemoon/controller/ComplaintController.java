@@ -8,6 +8,7 @@ import com.hust.se.bluemoon.service.ComplaintService;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.core.io.Resource;
+import org.springframework.http.HttpHeaders;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
@@ -46,6 +47,10 @@ public class ComplaintController {
         } else if (lower.endsWith(".webp")) {
             mediaType = MediaType.parseMediaType("image/webp");
         }
-        return ResponseEntity.ok().contentType(mediaType).body(resource);
+        return ResponseEntity.ok()
+                .contentType(mediaType)
+                .header("Cross-Origin-Resource-Policy", "cross-origin")
+                .header(HttpHeaders.CACHE_CONTROL, "public, max-age=86400")
+                .body(resource);
     }
 }
