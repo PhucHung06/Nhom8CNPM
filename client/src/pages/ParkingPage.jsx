@@ -262,6 +262,13 @@ export default function ParkingPage() {
                   </td>
                 </tr>
               ))}
+              {slots.length === 0 && (
+                <tr>
+                  <td colSpan={6} className="py-8 text-center text-slate-500">
+                    Chưa có dữ liệu lốt đỗ xe nào
+                  </td>
+                </tr>
+              )}
             </tbody>
           </table>
         </div>
@@ -298,6 +305,13 @@ export default function ParkingPage() {
                   </td>
                 </tr>
               ))}
+              {vehicles.length === 0 && (
+                <tr>
+                  <td colSpan={6} className="py-8 text-center text-slate-500">
+                    Chưa có phương tiện nào được đăng ký
+                  </td>
+                </tr>
+              )}
             </tbody>
           </table>
         </div>
@@ -346,6 +360,13 @@ export default function ParkingPage() {
                   </td>
                 </tr>
               ))}
+              {contracts.length === 0 && (
+                <tr>
+                  <td colSpan={7} className="py-8 text-center text-slate-500">
+                    Chưa có hợp đồng thuê lốt đỗ xe nào
+                  </td>
+                </tr>
+              )}
             </tbody>
           </table>
         </div>

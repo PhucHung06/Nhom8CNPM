@@ -177,7 +177,7 @@ export default function UtilitiesPage() {
     <div className="space-y-5 bg-white text-black">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h1 className="text-lg font-bold text-black">Quản lý Điện / Nước / Internet (PB-007)</h1>
+          <h1 className="text-lg font-bold text-black">Quản lý Điện / Nước / Internet</h1>
           <p className="text-slate-600">Ghi nhận chỉ số định kỳ, tải mẫu Excel và Import hàng loạt (all-or-nothing)</p>
         </div>
         <div className="flex flex-wrap gap-2">
@@ -233,7 +233,7 @@ export default function UtilitiesPage() {
           className="px-3 py-2 border border-slate-300 rounded bg-white"
         >
           <option value="ALL">Tất cả dịch vụ</option>
-          <option value="ELECTRICITY">Điện (ELECTRICITY)</option>
+          <option value="ELECTRICITY">Điện</option>
           <option value="WATER">Nước (WATER)</option>
           <option value="INTERNET">Internet (INTERNET)</option>
         </select>

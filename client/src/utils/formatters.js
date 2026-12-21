@@ -10,6 +10,22 @@ export function formatNumber(value, maxFractionDigits = 2) {
   return new Intl.NumberFormat('vi-VN', { maximumFractionDigits: maxFractionDigits }).format(num);
 }
 
+export function formatDate(isoDate) {
+  if (!isoDate) return '—';
+  const str = String(isoDate).trim();
+  const match = /^(\d{4})-(\d{2})-(\d{2})/.exec(str);
+  if (match) {
+    return `${match[3]}/${match[2]}/${match[1]}`;
+  }
+  const d = new Date(str);
+  if (Number.isNaN(d.getTime())) return str;
+  return d.toLocaleDateString('vi-VN', {
+    day: '2-digit',
+    month: '2-digit',
+    year: 'numeric',
+  });
+}
+
 export function formatDateTime(iso) {
   if (!iso) return '—';
   const d = new Date(iso);

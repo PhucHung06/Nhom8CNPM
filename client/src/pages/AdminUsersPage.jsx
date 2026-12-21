@@ -190,8 +190,8 @@ const selectableHouseholds = households.filter((h) => {
     <div className="space-y-5 bg-white text-black">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h1 className="text-lg font-bold">Quản trị Tài khoản & Duyệt cư dân (PB-002)</h1>
-          <p className="text-slate-600">Tạo tài khoản nội bộ, duyệt tài khoản cư dân & gán hộ gia đình (Grant-access)</p>
+          <h1 className="text-lg font-bold">Quản trị Tài khoản & Duyệt cư dân</h1>
+          <p className="text-slate-600">Tạo tài khoản nội bộ, duyệt tài khoản cư dân & gán hộ gia đình</p>
         </div>
         <button
           onClick={() => {
@@ -223,8 +223,8 @@ const selectableHouseholds = households.filter((h) => {
           className="px-3 py-2 border border-slate-300 rounded bg-white"
         >
           <option value="ALL">Tất cả vai trò</option>
-          <option value="ADMIN">ADMIN (Ban quản lý)</option>
-          <option value="RESIDENT">RESIDENT (Cư dân)</option>
+          <option value="ADMIN">Ban quản lý</option>
+          <option value="RESIDENT">Cư dân</option>
         </select>
         <select
           value={filters.approvalStatus}
@@ -256,12 +256,15 @@ const selectableHouseholds = households.filter((h) => {
             {users.map((u) => {
               const badge = APPROVAL_BADGE[u.approvalStatus] || APPROVAL_BADGE.PENDING;
               const isUnverifiedResident = u.role === 'RESIDENT' && !u.emailVerified;
+              const isAdminRow = u.role === 'ADMIN';
               return (
                 <tr key={u.id} className="hover:bg-slate-50">
                   <td className="py-2.5 px-3 text-left font-medium">{u.username}</td>
                   <td className="py-2.5 px-3 text-left">{u.fullName}</td>
                   <td className="py-2.5 px-3 text-left">{u.email || '-'}</td>
-                  <td className="py-2.5 px-3 text-left font-medium">{u.role}</td>
+                  <td className="py-2.5 px-3 text-left font-medium">
+                    {isAdminRow ? 'Ban quản lý' : 'Cư dân'}
+                  </td>
                   <td className="py-2.5 px-3 text-left">
                     <span className={u.emailVerified ? 'text-green-700 font-medium' : 'text-amber-700'}>
                       {u.emailVerified ? 'Đã xác thực' : 'Chưa xác thực'}
@@ -273,30 +276,38 @@ const selectableHouseholds = households.filter((h) => {
                     </span>
                   </td>
                   <td className="py-2.5 px-3 text-left">
-                    {u.apartmentCode ? `${u.apartmentCode} (${u.householdHeadName})` : 'Chưa gán'}
+                    {isAdminRow
+                      ? '—'
+                      : u.apartmentCode
+                        ? `${u.apartmentCode} (${u.householdHeadName})`
+                        : 'Chưa gán'}
                   </td>
                   <td className="py-2.5 px-3 text-right whitespace-nowrap">
-                    <div className="inline-flex items-center gap-1.5">
-                      <button
-                        onClick={() => openGrant(u)}
-                        disabled={isUnverifiedResident}
-                        className="inline-flex items-center gap-1 px-2.5 py-1 text-xs border border-blue-300 text-blue-700 bg-blue-50 rounded hover:bg-blue-100 disabled:opacity-45 disabled:cursor-not-allowed"
-                        title={
-                          isUnverifiedResident
-                            ? 'Tài khoản chưa xác thực OTP email'
-                            : 'Duyệt & gán hộ gia đình'
-                        }
-                      >
-                        <UserCog className="w-3.5 h-3.5" /> Grant-access
-                      </button>
-                      <button
-                        onClick={() => handleDelete(u)}
-                        className="p-1.5 border border-red-200 text-red-600 rounded hover:bg-red-50"
-                        title="Xóa mềm"
-                      >
-                        <Trash2 className="w-3.5 h-3.5" />
-                      </button>
-                    </div>
+                    {isAdminRow ? (
+                      <span className="text-xs text-slate-400 italic">Tài khoản quản trị</span>
+                    ) : (
+                      <div className="inline-flex items-center gap-1.5">
+                        <button
+                          onClick={() => openGrant(u)}
+                          disabled={isUnverifiedResident}
+                          className="inline-flex items-center gap-1 px-2.5 py-1 text-xs border border-blue-300 text-blue-700 bg-blue-50 rounded hover:bg-blue-100 disabled:opacity-45 disabled:cursor-not-allowed"
+                          title={
+                            isUnverifiedResident
+                              ? 'Tài khoản chưa xác thực OTP email'
+                              : 'Duyệt & gán hộ gia đình'
+                          }
+                        >
+                          <UserCog className="w-3.5 h-3.5" /> Duyệt & Gán hộ
+                        </button>
+                        <button
+                          onClick={() => handleDelete(u)}
+                          className="p-1.5 border border-red-200 text-red-600 rounded hover:bg-red-50"
+                          title="Xóa mềm"
+                        >
+                          <Trash2 className="w-3.5 h-3.5" />
+                        </button>
+                      </div>
+                    )}
                   </td>
                 </tr>
               );

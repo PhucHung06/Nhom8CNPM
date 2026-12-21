@@ -3,10 +3,11 @@ import { LogIn, LogOut, Pencil, Search, Users } from 'lucide-react';
 import { householdApi } from '../api/householdApi';
 import { apartmentApi } from '../api/apartmentApi';
 import { getApiErrorMessage } from '../api/axiosClient';
+import { formatDate } from '../utils/formatters';
 
 const STATUS_BADGE = {
-  ACTIVE: { text: 'Đang cư trú (ACTIVE)', cls: 'bg-green-100 text-green-800' },
-  MOVED_OUT: { text: 'Đã chuyển đi (MOVED_OUT)', cls: 'bg-slate-200 text-slate-800' },
+  ACTIVE: { text: 'Đang cư trú', cls: 'bg-green-100 text-green-800' },
+  MOVED_OUT: { text: 'Đã chuyển đi', cls: 'bg-slate-200 text-slate-800' },
 };
 
 const RESIDENTIAL_MIN_FLOOR = 6;
@@ -147,14 +148,14 @@ export default function HouseholdsPage() {
     <div className="space-y-5 bg-white text-black">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h1 className="text-lg font-bold">Quản lý Hộ gia đình (PB-004)</h1>
-          <p className="text-slate-600">Chuyển hộ đến (Move-in), Chuyển hộ đi (Move-out) & Tài khoản liên kết</p>
+          <h1 className="text-lg font-bold">Quản lý Hộ gia đình</h1>
+          <p className="text-slate-600">Chuyển hộ đến, Chuyển hộ đi &amp; Tài khoản liên kết</p>
         </div>
         <button
           onClick={openMoveIn}
           className="flex items-center gap-1.5 px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white rounded font-medium"
         >
-          <LogIn className="w-4 h-4" /> Chuyển hộ đến (Move-in)
+          <LogIn className="w-4 h-4" /> Chuyển hộ đến
         </button>
       </div>
 
@@ -177,8 +178,8 @@ export default function HouseholdsPage() {
           className="px-3 py-2 border border-slate-300 rounded bg-white"
         >
           <option value="ALL">Tất cả trạng thái</option>
-          <option value="ACTIVE">Đang cư trú (ACTIVE)</option>
-          <option value="MOVED_OUT">Đã chuyển đi (MOVED_OUT)</option>
+          <option value="ACTIVE">Đang cư trú</option>
+          <option value="MOVED_OUT">Đã chuyển đi</option>
         </select>
       </div>
 
@@ -207,8 +208,8 @@ export default function HouseholdsPage() {
                   <td className="py-2.5 px-3 text-left font-mono">{h.headCccd}</td>
                   <td className="py-2.5 px-3 text-left">{h.phone}</td>
                   <td className="py-2.5 px-3 text-left">
-                    {h.moveInDate}
-                    {h.moveOutDate ? ` → ${h.moveOutDate}` : ''}
+                    {formatDate(h.moveInDate)}
+                    {h.moveOutDate ? ` → ${formatDate(h.moveOutDate)}` : ''}
                   </td>
                   <td className="py-2.5 px-3 num-cell">{h.residentCount}</td>
                   <td className="py-2.5 px-3 num-cell">{h.linkedAccountCount}</td>
@@ -268,7 +269,7 @@ export default function HouseholdsPage() {
             {availableApts.length === 0 ? (
               <div className="space-y-4">
                 <p className="text-slate-700">
-                  Hiện không còn căn hộ trống ở tầng 6–29 (AVAILABLE) để chuyển đến.
+                  Hiện không còn căn hộ trống ở tầng 6–29 để chuyển đến.
                 </p>
                 <div className="flex justify-end">
                   <button onClick={() => setMoveInOpen(false)} className="px-4 py-2 border border-slate-300 rounded">

@@ -708,9 +708,9 @@ export default function ResidentHomePage() {
                   onChange={(e) => setVehicleForm({ ...vehicleForm, vehicleType: e.target.value })}
                   className="w-full px-3 py-2 border border-slate-300 rounded bg-white"
                 >
-                  <option value="MOTORBIKE">Xe máy (MOTORBIKE)</option>
-                  <option value="CAR">Ô tô (CAR)</option>
-                  <option value="BICYCLE">Xe đạp (BICYCLE)</option>
+                  <option value="MOTORBIKE">Xe máy</option>
+                  <option value="CAR">Ô tô</option>
+                  <option value="BICYCLE">Xe đạp</option>
                 </select>
               </div>
               <div>

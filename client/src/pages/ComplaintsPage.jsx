@@ -51,7 +51,8 @@ export default function ComplaintsPage({ currentUser }) {
   const [page, setPage] = useState(1);
 
   const totalPages = Math.max(1, Math.ceil(complaints.length / PAGE_SIZE));
-  const paginated = complaints.slice((page - 1) * PAGE_SIZE, page * PAGE_SIZE);
+  const safePage = Math.min(page, totalPages);
+  const paginated = complaints.slice((safePage - 1) * PAGE_SIZE, safePage * PAGE_SIZE);
 
   return (
     <div className="space-y-5 bg-white text-black">
@@ -117,8 +118,8 @@ export default function ComplaintsPage({ currentUser }) {
             className="px-3 py-2 border border-slate-300 rounded bg-white"
           >
             <option value="ALL">Tất cả trạng thái</option>
-            <option value="PENDING">Chờ xử lý (PENDING)</option>
-            <option value="RESOLVED">Đã giải quyết (RESOLVED)</option>
+            <option value="PENDING">Chờ xử lý</option>
+            <option value="RESOLVED">Đã giải quyết</option>
           </select>
           <select
             value={filters.category}

@@ -219,7 +219,7 @@ export default function MainLayout() {
               <div className="overflow-hidden">
                 <div className="font-medium text-white truncate">{user.fullName || 'Người dùng'}</div>
                 <div className="text-xs text-slate-400 flex items-center gap-1 mt-0.5 truncate">
-                  <UserCheck className="w-3 h-3 shrink-0" /> {user.role}
+                  <UserCheck className="w-3 h-3 shrink-0" /> {user.role === 'ADMIN' ? 'Ban quản lý' : 'Cư dân'}
                 </div>
               </div>
             )}

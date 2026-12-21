@@ -279,7 +279,7 @@ export default function ApartmentsPage() {
       {/* Tiêu đề & Nút thao tác */}
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h1 className="text-lg font-bold">Quản lý Căn hộ & Mặt bằng 30 tầng (PB-003)</h1>
+          <h1 className="text-lg font-bold">Quản lý Căn hộ & Mặt bằng 30 tầng</h1>
           <p className="text-slate-600">
             Chung cư BlueMoon (450 m²/sàn): Tầng 1 Kiot • Tầng 2–5 Khối đế • Tầng 6–29 Nhà ở • Tầng 30 Penthouse
           </p>
@@ -317,8 +317,8 @@ export default function ApartmentsPage() {
               <th className="py-2 px-3 text-left">Phân khu chức năng</th>
               <th className="py-2 px-3 text-left">Quy ước mã phòng</th>
               <th className="py-2 px-3 text-right">Tổng số phòng</th>
-              <th className="py-2 px-3 text-right">Đang ở (OCCUPIED)</th>
-              <th className="py-2 px-3 text-right">Còn trống (AVAILABLE)</th>
+              <th className="py-2 px-3 text-right">Đang ở</th>
+              <th className="py-2 px-3 text-right">Còn trống</th>
               <th className="py-2 px-3 text-right">Tổng diện tích (m²)</th>
             </tr>
           </thead>
@@ -376,8 +376,8 @@ export default function ApartmentsPage() {
             className="px-3 py-2 border border-slate-300 rounded bg-white"
           >
             <option value="ALL">Tất cả trạng thái</option>
-            <option value="AVAILABLE">Còn trống (AVAILABLE)</option>
-            <option value="OCCUPIED">Đang ở (OCCUPIED)</option>
+            <option value="AVAILABLE">Còn trống</option>
+            <option value="OCCUPIED">Đang ở</option>
           </select>
           <input
             type="number"
@@ -447,7 +447,7 @@ export default function ApartmentsPage() {
                               : 'bg-green-100 text-green-800'
                           }`}
                         >
-                          {apt.status === 'OCCUPIED' ? 'Đang ở (OCCUPIED)' : 'Còn trống (AVAILABLE)'}
+                          {apt.status === 'OCCUPIED' ? 'Đang ở' : 'Còn trống'}
                         </span>
                       </td>
                       <td className="py-2 px-3">
