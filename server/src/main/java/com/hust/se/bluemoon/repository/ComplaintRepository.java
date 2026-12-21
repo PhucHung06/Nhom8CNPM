@@ -44,4 +44,6 @@ public interface ComplaintRepository extends JpaRepository<Complaint, Integer> {
             @Param("keyword") String keyword);
 
     long countByStatusAndIsDeletedFalse(ComplaintStatus status);
+
+    Optional<Complaint> findByImagePathAndIsDeletedFalse(String imagePath);
 }

@@ -3,8 +3,10 @@ package com.hust.se.bluemoon.dto;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.Size;
 import lombok.Data;
+import lombok.ToString;
 
 @Data
+@ToString(exclude = {"oldPassword", "newPassword"})
 public class ChangePasswordRequest {
     @NotBlank(message = "Mật khẩu hiện tại không được để trống")
     private String oldPassword;
