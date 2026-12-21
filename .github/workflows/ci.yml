@@ -25,11 +25,8 @@ jobs:
           cache: maven
           cache-dependency-path: server/pom.xml
 
-      - name: Ensure mvnw is executable
-        run: chmod +x mvnw
-
       - name: Run Maven tests
-        run: ./mvnw -B test
+        run: mvn -B test
 
   frontend:
     name: Frontend Lint & Build (React / Vite)
