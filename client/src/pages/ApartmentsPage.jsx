@@ -232,7 +232,7 @@ export default function ApartmentsPage() {
     setSingleForm((prev) => ({
       ...prev,
       floor: val,
-      apartmentCode: prev.editing ? prev.apartmentCode : `${zone.prefix}01`,
+      apartmentCode: singleModal.editing ? prev.apartmentCode : `${zone.prefix}01`,
     }));
   };
 
@@ -518,7 +518,7 @@ export default function ApartmentsPage() {
                 </div>
 
                 <div>
-                  <label className="block text-xs font-medium mb-1">Từ tầng $\rightarrow$ Đến tầng</label>
+                  <label className="block text-xs font-medium mb-1">Từ tầng → Đến tầng</label>
                   <div className="flex items-center gap-2">
                     <input
                       type="number"
@@ -664,8 +664,8 @@ export default function ApartmentsPage() {
                     onChange={(e) => setSingleForm({ ...singleForm, status: e.target.value })}
                     className="w-full px-3 py-2 border border-slate-300 rounded bg-white"
                   >
-                    <option value="AVAILABLE">Còn trống (AVAILABLE)</option>
-                    <option value="OCCUPIED">Đang ở (OCCUPIED)</option>
+                    <option value="AVAILABLE">Còn trống</option>
+                    <option value="OCCUPIED">Đang ở</option>
                   </select>
                 </div>
               )}

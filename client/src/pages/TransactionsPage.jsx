@@ -4,6 +4,12 @@ import { paymentApi } from '../api/paymentApi';
 import { getApiErrorMessage } from '../api/axiosClient';
 import { formatDateTime, formatVnd } from '../utils/formatters';
 
+const TXN_STATUS_LABELS = {
+  SUCCESS: 'Thành công',
+  PENDING: 'Đang chờ',
+  FAILED: 'Thất bại',
+};
+
 export default function TransactionsPage() {
   const [transactions, setTransactions] = useState([]);
   const [statusFilter, setStatusFilter] = useState('ALL');
@@ -76,9 +82,9 @@ export default function TransactionsPage() {
           className="px-3 py-2 border border-slate-300 rounded bg-white"
         >
           <option value="ALL">Tất cả trạng thái</option>
-          <option value="SUCCESS">Thành công (SUCCESS)</option>
+          <option value="SUCCESS">Thành công</option>
           <option value="PENDING">Đang chờ</option>
-          <option value="FAILED">Thất bại (FAILED)</option>
+          <option value="FAILED">Thất bại</option>
         </select>
         <button onClick={fetchTransactions} className="px-4 py-2 bg-blue-600 text-white rounded font-medium">
           Tìm kiếm
@@ -89,7 +95,7 @@ export default function TransactionsPage() {
         <table className="w-full border-collapse">
           <thead className="bg-slate-100 border-b border-slate-200">
             <tr>
-              <th className="py-2.5 px-3 text-cell">Mã giao dịch (TxnRef)</th>
+              <th className="py-2.5 px-3 text-cell">Mã giao dịch</th>
               <th className="py-2.5 px-3 text-cell">Mã hóa đơn</th>
               <th className="py-2.5 px-3 text-cell">Căn hộ</th>
               <th className="py-2.5 px-3 num-cell">Số tiền (VNĐ)</th>
@@ -118,7 +124,7 @@ export default function TransactionsPage() {
                         : 'bg-amber-100 text-amber-800'
                     }`}
                   >
-                    {t.status}
+                    {TXN_STATUS_LABELS[t.status] || t.status}
                   </span>
                 </td>
                 <td className="py-2.5 px-3 text-cell">{formatDateTime(t.createdAt)}</td>

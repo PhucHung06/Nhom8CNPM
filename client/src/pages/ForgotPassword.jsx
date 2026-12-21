@@ -63,10 +63,13 @@ export default function ForgotPassword() {
         {step === 'EMAIL' && (
           <form onSubmit={handleRequestOtp} className="space-y-4">
             <div>
-              <label className="block font-medium mb-1">Email tài khoản</label>
+              <label htmlFor="forgot-email" className="block font-medium mb-1">Email tài khoản</label>
               <input
+                id="forgot-email"
+                name="email"
                 type="email"
                 required
+                autoComplete="email"
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
                 placeholder="resident@bluemoon.vn"
@@ -86,23 +89,29 @@ export default function ForgotPassword() {
         {step === 'RESET' && (
           <form onSubmit={handleResetPassword} className="space-y-3">
             <div>
-              <label className="block font-medium mb-1">Mã OTP (6 chữ số)</label>
+              <label htmlFor="forgot-otp" className="block font-medium mb-1">Mã OTP (6 chữ số)</label>
               <input
+                id="forgot-otp"
+                name="otp"
                 type="text"
                 required
                 maxLength={6}
                 pattern="\d{6}"
+                autoComplete="one-time-code"
                 value={otp}
                 onChange={(e) => setOtp(e.target.value)}
                 className="w-full px-3 py-2 border border-slate-300 rounded font-mono text-center"
               />
             </div>
             <div>
-              <label className="block font-medium mb-1">Mật khẩu mới (tối thiểu 6 ký tự)</label>
+              <label htmlFor="forgot-new-password" className="block font-medium mb-1">Mật khẩu mới (tối thiểu 6 ký tự)</label>
               <input
+                id="forgot-new-password"
+                name="newPassword"
                 type="password"
                 required
                 minLength={6}
+                autoComplete="new-password"
                 value={newPassword}
                 onChange={(e) => setNewPassword(e.target.value)}
                 className="w-full px-3 py-2 border border-slate-300 rounded"

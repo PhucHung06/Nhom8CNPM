@@ -134,6 +134,12 @@ public class ParkingService {
         if (parkingSlotRepository.existsBySlotCodeIgnoreCaseAndIdNotAndIsDeletedFalse(code, id)) {
             throw BusinessException.conflict("Mã lốt đỗ '" + code + "' đã được sử dụng");
         }
+        boolean isOccupied = slot.getStatus() == ParkingSlotStatus.OCCUPIED
+                || parkingContractRepository.existsByParkingSlotIdAndStatusAndIsDeletedFalse(
+                        id, ParkingContractStatus.ACTIVE);
+        if (isOccupied && request.getVehicleType() != slot.getVehicleType()) {
+            throw BusinessException.conflict("Không thể đổi loại phương tiện của lốt đỗ đang có xe thuê");
+        }
         slot.setSlotCode(code);
         slot.setZone(request.getZone().trim().toUpperCase());
         slot.setVehicleType(request.getVehicleType());

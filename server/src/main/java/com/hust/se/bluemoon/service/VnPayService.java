@@ -30,10 +30,10 @@ public class VnPayService {
     private final InvoiceRepository invoiceRepository;
     private final PaymentTransactionRepository paymentTransactionRepository;
 
-    @Value("${vnpay.tmn-code:DEMOTMN1}")
+    @Value("${vnpay.tmn-code:}")
     private String tmnCode;
 
-    @Value("${vnpay.hash-secret:BLUEMOONDEMOHASHSECRET2026HMACSHA512KEY}")
+    @Value("${vnpay.hash-secret:}")
     private String hashSecret;
 
     @Value("${vnpay.pay-url:https://sandbox.vnpayment.vn/paymentv2/vpcpay.html}")
@@ -48,6 +48,7 @@ public class VnPayService {
         if (householdId == null) {
             throw BusinessException.forbidden("Tài khoản của bạn chưa được gắn với hộ gia đình nào");
         }
+        ensureVnPayConfigured();
         Invoice invoice = invoiceRepository.findDetailById(invoiceId)
                 .orElseThrow(() -> BusinessException.notFound("Không tìm thấy hóa đơn có ID: " + invoiceId));
         if (!invoice.getHousehold().getId().equals(householdId)) {
@@ -82,7 +83,7 @@ public class VnPayService {
         vnpParams.put("vnp_OrderType", "billpayment");
         vnpParams.put("vnp_Locale", "vn");
         vnpParams.put("vnp_ReturnUrl", returnUrl);
-        vnpParams.put("vnp_IpAddr", (clientIp != null && !clientIp.isBlank()) ? clientIp : "127.0.0.1");
+        vnpParams.put("vnp_IpAddr", normalizeClientIp(clientIp));
         vnpParams.put("vnp_CreateDate", nowVn.format(VNP_DATE_FORMAT));
         vnpParams.put("vnp_ExpireDate", nowVn.plusMinutes(15).format(VNP_DATE_FORMAT));
 
@@ -109,7 +110,7 @@ public class VnPayService {
 
     @Transactional
     public Map<String, String> processIpn(Map<String, String> params) {
-        if (!VnPayUtil.verifySignature(params, hashSecret)) {
+        if (hashSecret == null || hashSecret.isBlank() || !VnPayUtil.verifySignature(params, hashSecret)) {
             return Map.of("RspCode", "97", "Message", "Invalid Checksum");
         }
 
@@ -172,7 +173,8 @@ public class VnPayService {
 
     @Transactional
     public Map<String, Object> processReturn(Map<String, String> params) {
-        boolean validSignature = VnPayUtil.verifySignature(params, hashSecret);
+        boolean validSignature = hashSecret != null && !hashSecret.isBlank()
+                && VnPayUtil.verifySignature(params, hashSecret);
         String txnRef = params.get("vnp_TxnRef");
         String responseCode = params.getOrDefault("vnp_ResponseCode", "99");
 
@@ -219,6 +221,22 @@ public class VnPayService {
                 .stream()
                 .map(this::toResponse)
                 .toList();
+    }
+
+    private void ensureVnPayConfigured() {
+        if (tmnCode == null || tmnCode.isBlank() || hashSecret == null || hashSecret.isBlank()) {
+            throw BusinessException.badRequest("Cấu hình thanh toán VNPAY chưa được thiết lập trên máy chủ");
+        }
+    }
+
+    private String normalizeClientIp(String clientIp) {
+        if (clientIp != null && !clientIp.isBlank()) {
+            String firstIp = clientIp.split(",")[0].trim();
+            if (!firstIp.isBlank()) {
+                return firstIp;
+            }
+        }
+        return "127.0.0.1";
     }
 
     private PaymentTransactionResponse toResponse(PaymentTransaction pt) {

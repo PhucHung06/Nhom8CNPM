@@ -57,12 +57,17 @@ export default function Login() {
 
         <form onSubmit={handleSubmit} className="space-y-4">
           <div>
-            <label className="block font-medium text-black mb-1">Tên đăng nhập</label>
+            <label htmlFor="login-username" className="block font-medium text-black mb-1">
+              Tên đăng nhập
+            </label>
             <div className="relative">
               <User className="w-4 h-4 text-slate-400 absolute left-3 top-3" />
               <input
+                id="login-username"
+                name="username"
                 type="text"
                 required
+                autoComplete="username"
                 value={username}
                 onChange={(e) => setUsername(e.target.value)}
                 placeholder="admin_01"
@@ -72,12 +77,17 @@ export default function Login() {
           </div>
 
           <div>
-            <label className="block font-medium text-black mb-1">Mật khẩu</label>
+            <label htmlFor="login-password" className="block font-medium text-black mb-1">
+              Mật khẩu
+            </label>
             <div className="relative">
               <Lock className="w-4 h-4 text-slate-400 absolute left-3 top-3" />
               <input
+                id="login-password"
+                name="password"
                 type="password"
                 required
+                autoComplete="current-password"
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
                 placeholder="••••••••"
