@@ -10,9 +10,9 @@ const FEE_TYPE_LABELS = {
 };
 
 const UNIT_LABELS = {
-  M2: 'Theo m² (M2)',
-  PERSON: 'Theo nhân khẩu (PERSON)',
-  HOUSEHOLD: 'Theo hộ (HOUSEHOLD)',
+  M2: 'Theo m²',
+  PERSON: 'Theo nhân khẩu',
+  HOUSEHOLD: 'Theo hộ',
 };
 
 export default function FeesPage() {
@@ -111,7 +111,7 @@ export default function FeesPage() {
     <div className="space-y-5 bg-white text-black">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h1 className="text-lg font-bold text-black">Quản lý Khoản thu (PB-006)</h1>
+          <h1 className="text-lg font-bold text-black">Quản lý Khoản thu</h1>
           <p className="text-slate-600">Danh mục phí bắt buộc / tự nguyện, đơn giá VNĐ và đơn vị tính</p>
         </div>
         <button
@@ -141,8 +141,8 @@ export default function FeesPage() {
           className="px-3 py-2 border border-slate-300 rounded bg-white"
         >
           <option value="ALL">Tất cả loại phí</option>
-          <option value="MANDATORY">Bắt buộc (MANDATORY)</option>
-          <option value="VOLUNTARY">Tự nguyện (VOLUNTARY)</option>
+          <option value="MANDATORY">Bắt buộc</option>
+          <option value="VOLUNTARY">Tự nguyện</option>
         </select>
         <select
           value={filters.isActive}
@@ -267,9 +267,9 @@ export default function FeesPage() {
                     onChange={(e) => setForm({ ...form, unit: e.target.value })}
                     className="w-full px-3 py-2 border border-slate-300 rounded bg-white"
                   >
-                    <option value="M2">Theo m² (M2)</option>
-                    <option value="PERSON">Theo người (PERSON)</option>
-                    <option value="HOUSEHOLD">Theo hộ (HOUSEHOLD)</option>
+                    <option value="M2">Theo m²</option>
+                    <option value="PERSON">Theo người</option>
+                    <option value="HOUSEHOLD">Theo hộ</option>
                   </select>
                 </div>
               </div>

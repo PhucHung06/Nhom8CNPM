@@ -115,7 +115,7 @@ export default function BillingCyclesPage() {
     <div className="space-y-5 bg-white text-black">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h1 className="text-lg font-bold text-black">Lập Đợt thu & Sinh Hóa đơn Định kỳ (PB-008)</h1>
+          <h1 className="text-lg font-bold text-black">Lập Đợt thu & Sinh Hóa đơn Định kỳ</h1>
           <p className="text-slate-600">Tự động tính phí Bắt buộc + Điện/Nước/Internet cho mọi hộ ACTIVE (Idempotent)</p>
         </div>
         <button

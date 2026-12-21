@@ -3,6 +3,7 @@ import { Pencil, Plus, Search, Trash2 } from 'lucide-react';
 import { residentApi } from '../api/residentApi';
 import { householdApi } from '../api/householdApi';
 import { getApiErrorMessage } from '../api/axiosClient';
+import { formatDate } from '../utils/formatters';
 
 const STATUS_LABELS = {
   THUONG_TRU: { text: 'Thường trú', cls: 'bg-green-100 text-green-800' },
@@ -106,7 +107,7 @@ export default function ResidentsPage() {
     <div className="space-y-5 bg-white text-black">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h1 className="text-lg font-bold">Quản lý Nhân khẩu (PB-005)</h1>
+          <h1 className="text-lg font-bold">Quản lý Nhân khẩu</h1>
           <p className="text-slate-600">Quản lý thành viên hộ gia đình, CCCD/CMND (9 hoặc 12 số) & Thường trú / Tạm trú</p>
         </div>
         <button
@@ -174,7 +175,7 @@ export default function ResidentsPage() {
                 <tr key={r.id} className="hover:bg-slate-50">
                   <td className="py-2.5 px-3 text-left font-semibold text-blue-700">{r.apartmentCode}</td>
                   <td className="py-2.5 px-3 text-left font-medium">{r.fullName}</td>
-                  <td className="py-2.5 px-3 text-left">{r.dob}</td>
+                  <td className="py-2.5 px-3 text-left">{formatDate(r.dob)}</td>
                   <td className="py-2.5 px-3 text-left">{r.gender}</td>
                   <td className="py-2.5 px-3 text-left font-mono">{r.cccdNumber || 'Chưa cấp'}</td>
                   <td className="py-2.5 px-3 text-left">{r.relationshipWithOwner}</td>

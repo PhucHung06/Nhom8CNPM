@@ -113,7 +113,7 @@ export default function NotificationsPage() {
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
           <h1 className="text-lg font-bold text-black flex items-center gap-2">
-            <Bell className="w-5 h-5 text-blue-600" /> Quản lý Thông báo Cư dân (PB-012)
+            <Bell className="w-5 h-5 text-blue-600" /> Quản lý Thông báo Cư dân
           </h1>
           <p className="text-slate-600">
             Soạn &amp; phát thông báo theo phạm vi (Toàn tòa nhà / Tầng / Hộ gia đình) và theo dõi tỷ lệ đã đọc
@@ -166,9 +166,9 @@ export default function NotificationsPage() {
           className="px-3 py-2 border border-slate-300 rounded bg-white"
         >
           <option value="ALL_FILTER">Tất cả phạm vi</option>
-          <option value="ALL">Toàn tòa nhà (ALL)</option>
-          <option value="FLOOR">Theo tầng (FLOOR)</option>
-          <option value="HOUSEHOLD">Theo hộ gia đình (HOUSEHOLD)</option>
+          <option value="ALL">Toàn tòa nhà</option>
+          <option value="FLOOR">Theo tầng</option>
+          <option value="HOUSEHOLD">Theo hộ gia đình</option>
         </select>
       </div>
 
@@ -284,9 +284,9 @@ export default function NotificationsPage() {
                     onChange={(e) => setForm({ ...form, scope: e.target.value, targetValue: '' })}
                     className="w-full px-3 py-2 border border-slate-300 rounded bg-white"
                   >
-                    <option value="ALL">Toàn tòa nhà (ALL)</option>
-                    <option value="FLOOR">Theo tầng (FLOOR)</option>
-                    <option value="HOUSEHOLD">Hộ gia đình cụ thể (HOUSEHOLD)</option>
+                    <option value="ALL">Toàn tòa nhà</option>
+                    <option value="FLOOR">Theo tầng</option>
+                    <option value="HOUSEHOLD">Hộ gia đình cụ thể</option>
                   </select>
                 </div>
 

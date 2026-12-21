@@ -77,7 +77,7 @@ export default function TransactionsPage() {
         >
           <option value="ALL">Tất cả trạng thái</option>
           <option value="SUCCESS">Thành công (SUCCESS)</option>
-          <option value="PENDING">Đang chờ (PENDING)</option>
+          <option value="PENDING">Đang chờ</option>
           <option value="FAILED">Thất bại (FAILED)</option>
         </select>
         <button onClick={fetchTransactions} className="px-4 py-2 bg-blue-600 text-white rounded font-medium">

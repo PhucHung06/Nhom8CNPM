@@ -83,8 +83,8 @@ export default function InvoicesPage() {
   return (
     <div className="space-y-5 bg-white text-black">
       <div>
-        <h1 className="text-lg font-bold text-black">Lọc Phiếu thu & Thu Tiền mặt tại Quầy (PB-009)</h1>
-        <p className="text-slate-600">Tra cứu công nợ theo hộ/kỳ/trạng thái và xác nhận thanh toán tiền mặt (PAID)</p>
+        <h1 className="text-lg font-bold text-black">Lọc Phiếu thu & Thu Tiền mặt tại Quầy</h1>
+        <p className="text-slate-600">Tra cứu công nợ theo hộ/kỳ/trạng thái và xác nhận thanh toán tiền mặt</p>
       </div>
 
       {errorMsg && <div className="p-3 bg-red-50 border border-red-300 text-red-800 rounded">{errorMsg}</div>}
@@ -96,11 +96,11 @@ export default function InvoicesPage() {
           <div className="text-lg font-bold mt-1 num-cell text-left">{formatVnd(totalAmount)}</div>
         </div>
         <div className="p-4 border border-green-200 rounded-lg bg-green-50">
-          <div className="text-green-800">Đã thu (PAID)</div>
+          <div className="text-green-800">Đã thu</div>
           <div className="text-lg font-bold text-green-700 mt-1">{formatVnd(paidAmount)}</div>
         </div>
         <div className="p-4 border border-red-200 rounded-lg bg-red-50">
-          <div className="text-red-800">Chưa thu (UNPAID)</div>
+          <div className="text-red-800">Chưa thu</div>
           <div className="text-lg font-bold text-red-700 mt-1">{formatVnd(unpaidAmount)}</div>
         </div>
       </div>
@@ -140,8 +140,8 @@ export default function InvoicesPage() {
           className="px-3 py-2 border border-slate-300 rounded bg-white"
         >
           <option value="ALL">Tất cả trạng thái</option>
-          <option value="UNPAID">Chưa thanh toán (UNPAID)</option>
-          <option value="PAID">Đã thanh toán (PAID)</option>
+          <option value="UNPAID">Chưa thanh toán</option>
+          <option value="PAID">Đã thanh toán</option>
         </select>
       </div>
 
@@ -177,7 +177,7 @@ export default function InvoicesPage() {
                       inv.status === 'PAID' ? 'bg-green-100 text-green-800' : 'bg-red-100 text-red-800'
                     }`}
                   >
-                    {inv.status === 'PAID' ? 'Đã thu (PAID)' : 'Chưa thu (UNPAID)'}
+                    {inv.status === 'PAID' ? 'Đã thu' : 'Chưa thu'}
                   </span>
                 </td>
                 <td className="py-2.5 px-3 text-cell text-slate-600">
@@ -313,7 +313,7 @@ export default function InvoicesPage() {
                   Hủy
                 </button>
                 <button type="submit" className="px-4 py-2 bg-emerald-600 text-white rounded font-medium">
-                  Xác nhận đã thu (PAID)
+                  Xác nhận đã thu
                 </button>
               </div>
             </form>
