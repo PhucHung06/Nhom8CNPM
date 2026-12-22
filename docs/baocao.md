@@ -23,9 +23,9 @@
 
 | STT | Họ và tên | MSSV | Email | Vai trò |
 | :---: | :--- | :---: | :--- | :--- |
-| 1 | **Hoàng Phúc Hưng** *(Trưởng nhóm)* | `202416216` | *(Điền email HUST)* | PM / DevOps / Kiến trúc |
-| 2 | **Mai Huy Hoàng** | `202400046` | *(Điền email HUST)* | Backend Developer |
-| 3 | **Đỗ Tràng Minh Quân** | `202416320` | *(Điền email HUST)* | Backend Developer |
+| 1 | **Hoàng Phúc Hưng** *(Trưởng nhóm)* | `202416216` | *(Điền email HUST)* | PM / Quỹ tự nguyện (`V12`) / Mock VNPAY |
+| 2 | **Mai Huy Hoàng** | `202400046` | *(Điền email HUST)* | Backend Core / DevOps |
+| 3 | **Đỗ Tràng Minh Quân** | `202416320` | *(Điền email HUST)* | Backend (AOP `@LogAudit`, Upload ảnh, Fix UI/Repo) |
 | 4 | **Đào An Huy** | `202416223` | *(Điền email HUST)* | Frontend Developer |
 | 5 | **Nguyễn Trung Khang** | `202416237` | *(Điền email HUST)* | Fullstack Developer |
 | 6 | **Nguyễn Đức Quang** | `202416327` | *(Điền email HUST)* | Fullstack Developer |
@@ -59,9 +59,9 @@
 
 | STT | Họ và tên | MSSV | Phần phụ trách chính | Ký xác nhận | Ngày ký |
 | :---: | :--- | :---: | :--- | :---: | :---: |
-| 1 | Hoàng Phúc Hưng | `202416216` | PM, DevOps, `V12`, Tối ưu N+1, Báo cáo | *(Ký)* | 22/12/2026 |
-| 2 | Mai Huy Hoàng | `202400046` | Auth/JWT/OTP, Flyway, Audit Log, Settings | *(Ký)* | 22/12/2026 |
-| 3 | Đỗ Tràng Minh Quân | `202416320` | Billing, Utility Excel, VNPAY, Report PDF/Excel, AOP | *(Ký)* | 22/12/2026 |
+| 1 | Hoàng Phúc Hưng | `202416216` | PM, Quỹ tự nguyện (`V12`), Mock VNPAY, N+1, Báo cáo | *(Ký)* | 22/12/2026 |
+| 2 | Mai Huy Hoàng | `202400046` | Backend Core, DevOps (Docker/CI-CD/Render/Firebase), Auth/OTP, Flyway | *(Ký)* | 22/12/2026 |
+| 3 | Đỗ Tràng Minh Quân | `202416320` | AOP `@LogAudit`, fix upload ảnh 415/domain, fix UI/Repo | *(Ký)* | 22/12/2026 |
 | 4 | Đào An Huy | `202416223` | React SPA, Layout RBAC, Dashboard, VNPAY UI | *(Ký)* | 22/12/2026 |
 | 5 | Nguyễn Trung Khang | `202416237` | Căn hộ, Hộ gia đình, Thông báo, Audit/Complaint UI | *(Ký)* | 22/12/2026 |
 | 6 | Nguyễn Đức Quang | `202416327` | Nhân khẩu, Thu tiền mặt, Khiếu nại DB, PR #8/#9 | *(Ký)* | 22/12/2026 |
@@ -328,9 +328,9 @@ flowchart LR
 
 | STT | Họ và tên | MSSV | Vai trò | Trách nhiệm chính |
 | :---: | :--- | :---: | :--- | :--- |
-| 1 | **Hoàng Phúc Hưng** | `202416216` | PM / DevOps / Kiến trúc | Agile, CI/CD, Docker/Render/Firebase, `V12`, tối ưu N+1 |
-| 2 | **Mai Huy Hoàng** | `202400046` | Backend Developer | Auth/JWT/OTP webhook, Flyway `V1`–`V12`, Audit, Settings |
-| 3 | **Đỗ Tràng Minh Quân** | `202416320` | Backend Developer | Billing, Excel Import, VNPAY HMAC-SHA512/IPN, Report, AOP |
+| 1 | **Hoàng Phúc Hưng** | `202416216` | PM / Quỹ tự nguyện (`V12`) | Quản lý Agile, tổng quan kiến trúc, Quỹ đóng góp tự nguyện, Mock VNPAY, N+1 |
+| 2 | **Mai Huy Hoàng** | `202400046` | Backend Core / DevOps | Auth/JWT/OTP webhook, Flyway `V1`–`V12`, Docker, Render, Firebase, CI/CD, N+1 căn hộ |
+| 3 | **Đỗ Tràng Minh Quân** | `202416320` | Backend Developer | AOP `@LogAudit`, fix HTTP 415 upload ảnh & domain production, fix ESLint/VNĐ/Repo |
 | 4 | **Đào An Huy** | `202416223` | Frontend Developer | React SPA, Sidebar RBAC, Dashboard, VNPAY UI |
 | 5 | **Nguyễn Trung Khang** | `202416237` | Fullstack Developer | Căn hộ, Hộ gia đình, Thông báo, Audit/Complaint UI |
 | 6 | **Nguyễn Đức Quang** | `202416327` | Fullstack Developer | Nhân khẩu, Thu tiền mặt, Khiếu nại DB, PR #8/#9 |
@@ -1193,9 +1193,9 @@ Sử dụng AI giúp Nhóm 8 tăng tốc đáng kể việc tạo khung CRUD, gi
 
 | STT | Họ và tên | MSSV | Vai trò | Phần đóng góp chính | Mức AI TB | Tự đánh giá |
 | :---: | :--- | :---: | :--- | :--- | :---: | :---: |
-| 1 | **Hoàng Phúc Hưng** | `202416216` | PM / DevOps / Kiến trúc | Quản lý Agile, CI/CD, Docker/Render/Firebase, `V12`, quỹ tự nguyện, Mock VNPAY, tối ưu N+1, báo cáo | 2–3 | *(Cả nhóm chốt %)* |
-| 2 | **Mai Huy Hoàng** | `202400046` | Backend Developer | Auth/JWT/OTP webhook, Flyway `V1`–`V12`, bỏ `USE` cứng, Audit/Settings, tối ưu N+1 căn hộ | 2–3 | *(Cả nhóm chốt %)* |
-| 3 | **Đỗ Tràng Minh Quân** | `202416320` | Backend Developer | BillingCycleService (+ phí gửi xe), Utility Excel Import, VNPAY HMAC-SHA512/IPN, Report Excel/PDF, AOP | 2–3 | *(Cả nhóm chốt %)* |
+| 1 | **Hoàng Phúc Hưng** | `202416216` | PM / Quỹ tự nguyện (`V12`) | Quản lý Agile, kế hoạch 4 Sprint, Quỹ đóng góp tự nguyện, Mock VNPAY, tối ưu N+1, báo cáo | 2–3 | *(Cả nhóm chốt %)* |
+| 2 | **Mai Huy Hoàng** | `202400046` | Backend Core / DevOps | Auth/JWT/OTP webhook, Flyway `V1`–`V12` (bỏ `USE` cứng), Dockerfile, Render, Firebase, CI/CD, N+1 căn hộ | 2–3 | *(Cả nhóm chốt %)* |
+| 3 | **Đỗ Tràng Minh Quân** | `202416320` | Backend Developer | AOP `@LogAudit` (`735298c`), fix upload ảnh 415 & ghép domain production (`cc2d83b`, `396cffe`), fix ESLint/VNĐ/Repo | 2–3 | *(Cả nhóm chốt %)* |
 | 4 | **Đào An Huy** | `202416223` | Frontend Developer | React SPA, Sidebar RBAC, Dashboard, PaymentReturnPage, duyệt cư dân, 144 phòng demo | 2–3 | *(Cả nhóm chốt %)* |
 | 5 | **Nguyễn Trung Khang** | `202416237` | Fullstack Developer | Căn hộ, Hộ gia đình, Thông báo, che mật khẩu Audit Log, lưu ảnh khiếu nại DB + CORP header | 2–3 | *(Cả nhóm chốt %)* |
 | 6 | **Nguyễn Đức Quang** | `202416327` | Fullstack Developer | Nhân khẩu (`TAM_VANG`), Thu tiền mặt, PR #8/#9 (bảo mật, axios timeout 60s, Docker Maven) | 2–3 | *(Cả nhóm chốt %)* |
