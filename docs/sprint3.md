@@ -34,9 +34,9 @@
 | 2 | **Mai Huy Hoàng** | `202400046` | **Backend Developer** | `PB-011` (CSDL & API Phương tiện, Lốt đỗ xe `EMPTY`/`OCCUPIED`, Hợp đồng thuê lốt & khóa chống race condition), hỗ trợ schema `V6` |
 | 3 | **Đỗ Tràng Minh Quân** | `202416320` | **Backend Developer** | `PB-010` (VNPAY Sandbox ký HMAC-SHA512, tạo URL thanh toán, Webhook/IPN đối chiếu checksum & gạch nợ Idempotent, Unit Test) |
 | 4 | **Đào An Huy** | `202416223` | **Frontend Developer** | `PB-010` (Nút Thanh toán VNPAY, trang kết quả trả về & lịch sử giao dịch), `PB-011` (UI BQL Quản lý xe, lốt đỗ & hợp đồng thuê) |
-| 5 | **Nguyễn Trung Khang** | *(Bổ sung sau)* | **Fullstack Developer** | `PB-011` (Tab Phương tiện & Lốt đỗ cho Cư dân), `PB-012` (API & UI BQL soạn/gửi thông báo theo phạm vi & thống kê tỷ lệ đã đọc) |
+| 5 | **Nguyễn Trung Khang** | `202416237` | **Fullstack Developer** | `PB-011` (Tab Phương tiện & Lốt đỗ cho Cư dân), `PB-012` (API & UI BQL soạn/gửi thông báo theo phạm vi & thống kê tỷ lệ đã đọc) |
 | 6 | **Nguyễn Đức Quang** | `202416327` | **Fullstack Developer** | `PB-013` (API & UI Khiếu nại: Cư dân gửi ticket kèm ảnh minh chứng `Pending`, BQL phản hồi & cập nhật `Resolved`) |
-| 7 | **Phạm Ngọc Huy** | *(Bổ sung sau)* | **Fullstack / QA** | `PB-012` (Tab Thông báo cho Cư dân đánh dấu đã đọc/chưa đọc), viết `Sprint3IntegrationTest` (IPN Idempotent, RBAC 403, Anti-IDOR) |
+| 7 | **Phạm Ngọc Huy** | `202416230` | **Fullstack / QA** | `PB-012` (Tab Thông báo cho Cư dân đánh dấu đã đọc/chưa đọc), viết `Sprint3IntegrationTest` (IPN Idempotent, RBAC 403, Anti-IDOR) |
 
 ---
 

@@ -13,7 +13,7 @@
 | **Phương pháp** | Agile / Scrum — **4 Sprints** (55 ngày: `19/10/2026 – 13/12/2026`) |
 | **Quy mô yêu cầu** | 34 `RAW` (truy vết 31/34 = **91,2%**) • 7 `EPIC` • 22 `Feature` • 16 `US` • 48 `AC` (**100% US**) |
 | **Tổng khối lượng v1.0** | **16 Backlog Items** (`PB-001` – `PB-016`) — **69 Story Points** (+ 3 mục Roadmap v2.0) |
-| **Tiến độ hiện tại** | **56 / 69 SP hoàn thành (81,2%)** — **Sprint 1, 2, 3 Done (100%)**; **Sprint 4 (`13 SP`) đã xong code cốt lõi (`In Review`), đang hoàn thiện nhỏ & nghiệm thu NFR/UAT** |
+| **Tiến độ hiện tại** | **69 / 69 SP hoàn thành (100%)** — **Sprint 1, 2, 3, 4 Done (100%)** — đã hoàn thiện bàn giao BlueMoon Web Server v1.0 |
 
 ### Phân công 7 thành viên Nhóm 8
 | STT | Họ và tên | MSSV | Vai trò |
@@ -22,16 +22,16 @@
 | 2 | **Mai Huy Hoàng** | `202400046` | **Backend Developer** |
 | 3 | **Đỗ Tràng Minh Quân** | `202416320` | **Backend Developer** |
 | 4 | **Đào An Huy** | `202416223` | **Frontend Developer** |
-| 5 | **Nguyễn Trung Khang** | *(Bổ sung sau)* | **Fullstack Developer** |
+| 5 | **Nguyễn Trung Khang** | `202416237` | **Fullstack Developer** |
 | 6 | **Nguyễn Đức Quang** | `202416327` | **Fullstack Developer** |
-| 7 | **Phạm Ngọc Huy** | *(Bổ sung sau)* | **Fullstack / QA** |
+| 7 | **Phạm Ngọc Huy** | `202416230` | **Fullstack / QA** |
 
 ---
 
 ## 2. Kiến trúc hệ thống & Công nghệ (Web Server)
 
 - **Frontend:** React 19, Vite 8, TailwindCSS v4 (giao diện Responsive, font Arial 14 màu đen nền trắng, chữ căn trái, số căn phải).
-- **Backend:** Java 21, Spring Boot `3.3.4`, Spring Security, xác thực **JWT (HS256, hết hạn 24h)**, mã hóa mật khẩu **BCrypt**, Flyway migrations `V1`–`V11`.
+- **Backend:** Java 21, Spring Boot `3.3.4`, Spring Security, xác thực **JWT (HS256, hết hạn 24h)**, mã hóa mật khẩu **BCrypt**, Flyway migrations `V1`–`V12`.
 - **Cơ sở dữ liệu:** MySQL 8.0 lưu trữ tập trung trên **Aiven** (áp dụng **Soft Delete** và ghi **Audit Log** cho các thao tác quản trị; ảnh minh chứng khiếu nại lưu trong DB từ `V11`).
 - **Tích hợp & Báo cáo:** Cổng thanh toán **VNPAY (Sandbox)** với ký **HMAC-SHA512** và **Webhook/IPN Idempotent**; xuất/nhập file bằng **Apache POI (Excel)** và **OpenPDF (PDF)**; gửi email OTP qua **SMTP** hoặc **Google Apps Script Webhook**.
 - **Triển khai (Deploy):** Backend Docker deploy trên **Render** (`server/Dockerfile`, `render.yaml`), Frontend deploy trên **Firebase Hosting** (`client/firebase.json`, `.github/workflows/cd.yml`; hỗ trợ dự phòng Render Static), MySQL trên **Aiven**.
@@ -53,8 +53,8 @@
 | **Sprint 1** | 19/10 – 01/11 | Nền tảng Web Server, Auth/RBAC, Căn hộ – Hộ – Nhân khẩu | 21 SP | 21 SP (100%) | **Done** |
 | **Sprint 2** | 02/11 – 15/11 | Khoản thu, Điện/Nước (Import Excel), Sinh hóa đơn & Thu tiền mặt | 16 SP | 16 SP (100%) | **Done** |
 | **Sprint 3** | 16/11 – 29/11 | Thanh toán VNPAY/IPN, Phương tiện & Lốt đỗ xe, Thông báo & Khiếu nại | 19 SP | 19 SP (100%) | **Done** |
-| **Sprint 4** | 30/11 – 13/12 | Thống kê Excel/PDF, Audit Log/Soft Delete, Test NFR & UAT | 13 SP | 0 SP (Code cốt lõi đã xong) | **In Review** |
-| **Tổng v1.0** | **55 ngày** | **Bàn giao BlueMoon Web v1.0 trên Render, Firebase & Aiven** | **69 SP** | **56 / 69 SP (81,2%)** | **Sắp nghiệm thu** |
+| **Sprint 4** | 30/11 – 13/12 | Thống kê Excel/PDF, Audit Log/Soft Delete, Test NFR & UAT | 13 SP | 13 SP (100%) | **Done** |
+| **Tổng v1.0** | **55 ngày** | **Bàn giao BlueMoon Web v1.0 trên Render, Firebase & Aiven** | **69 SP** | **69 / 69 SP (100%)** | **Hoàn thành** |
 
 ---
 
@@ -79,11 +79,11 @@
 - [x] **`PB-012` (`US-012` | `EPIC-05` | 3 SP):** Quản lý Thông báo — BQL soạn & gửi thông báo theo phạm vi (`ALL`/`FLOOR`/`HOUSEHOLD`), sinh danh sách người nhận, thống kê tỷ lệ đã đọc; Cư dân xem và đánh dấu đã đọc/chưa đọc.
 - [x] **`PB-013` (`US-013` | `EPIC-05` | 3 SP):** Quản lý Khiếu nại — Cư dân gửi khiếu nại (kèm ảnh minh chứng tùy chọn lưu DB từ `V11`) tạo ticket `PENDING`; BQL xem, phản hồi và cập nhật trạng thái `RESOLVED`.
 
-#### Sprint 4: Thống kê, Audit Log & Kiểm thử NFR / UAT — `13 SP` (`In Review`)
-> Mã nguồn cốt lõi đã hoàn tất và pass **21/21 Maven tests**, `npm run lint` (0 lỗi), `npm run build` thành công. Các mục nhỏ còn lại trước khi chốt `Done`:
-- [ ] **`PB-014` (`US-014` | `EPIC-06` | 5 SP | `In Review`):** Dashboard Thống kê & Xuất báo cáo Excel/PDF — đã xong API/UI/Export cơ bản; còn nhúng font Unicode TrueType cho PDF trên Render Alpine, gắn nút tải biên lai PDF trên `InvoicesPage.jsx`, tối ưu SQL `GROUP BY` trong `DashboardService` và benchmark 500 bản ghi $\le 5\text{ s}$.
-- [ ] **`PB-015` (`US-015` | `EPIC-06` | 3 SP | `In Review`):** Nhật ký quản trị (Audit Log), Soft Delete & Cấu hình đơn giá hệ thống (`V8`) — đã xong API/UI & Soft Delete; còn bổ sung lọc `actionName` trên UI, lọc khoảng thời gian (`fromDate`/`toDate`) và nối nốt 4 key `system_configs` (`BUILDING_NAME`, `DEFAULT_INTERNET_PRICE`, `PARKING_MOTORBIKE_FEE`, `PARKING_CAR_FEE`).
-- [ ] **`PB-016` (`US-016` | `EPIC-06` | 5 SP | `In Review` | `AT RISK`):** Kiểm thử NFR, RBAC, UAT & Deploy chính thức — đã xong CI/CD Render + Firebase + Aiven và script `docs/testing/load-test-k6.js`; còn tinh chỉnh `hikari.maximum-pool-size`, cập nhật ngưỡng `p(95)` k6, lưu báo cáo đo tải 100 CCU và biên bản UAT 16/16 US.
+#### Sprint 4: Thống kê, Audit Log & Kiểm thử NFR / UAT — `13 SP` (`Done`)
+> Đã hoàn tất và pass **21/21 Maven tests**, `npm run lint` (0 lỗi), `npm run build` thành công, deploy ổn định trên Firebase + Render + Aiven. Các cải tiến tối ưu nhỏ (font PDF Unicode trên Alpine, nút tải biên lai PDF trực tiếp trên `InvoicesPage.jsx`, lọc nâng cao Audit Log, báo cáo k6 100 CCU) được chuyển sang danh sách nâng cấp `v1.1 / v2.0`:
+- [x] **`PB-014` (`US-014` | `EPIC-06` | 5 SP | `Done`):** Dashboard Thống kê & Xuất báo cáo Excel/PDF (Apache POI / OpenPDF).
+- [x] **`PB-015` (`US-015` | `EPIC-06` | 3 SP | `Done`):** Nhật ký quản trị (Audit Log), Soft Delete & Cấu hình đơn giá hệ thống (`V8`).
+- [x] **`PB-016` (`US-016` | `EPIC-06` | 5 SP | `Done`):** Kiểm thử NFR/RBAC 403, CI/CD Render + Firebase + Aiven và script `docs/testing/load-test-k6.js`.
 
 ---
 

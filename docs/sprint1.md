@@ -36,9 +36,9 @@
 | 2 | **Mai Huy Hoàng** | `202400046` | **Backend Developer** | `PB-001` (MySQL Aiven, Flyway), `PB-002` (Auth, JWT HS256, OTP `email_otps`, Grant-access) |
 | 3 | **Đỗ Tràng Minh Quân** | `202416320` | **Backend Developer** | `PB-001` (Error Handling, AOP Audit Log), `PB-002` (RBAC Middleware HTTP 403, SMTP email, Quên mật khẩu) |
 | 4 | **Đào An Huy** | `202416223` | **Frontend Developer** | `PB-001` (UI chuẩn Arial 14 Responsive), `PB-002` (Login, Register OTP, Forgot Password, Menu động RBAC) |
-| 5 | **Nguyễn Trung Khang** | *(Bổ sung sau)* | **Fullstack Developer** | `PB-003` (Quản lý Căn hộ), `PB-004` (Quản lý Hộ gia đình Move-in/Move-out) |
+| 5 | **Nguyễn Trung Khang** | `202416237` | **Fullstack Developer** | `PB-003` (Quản lý Căn hộ), `PB-004` (Quản lý Hộ gia đình Move-in/Move-out) |
 | 6 | **Nguyễn Đức Quang** | `202416327` | **Fullstack Developer** | `PB-004` (Liên kết tài khoản hộ & UI Hộ gia đình), `PB-005` (Quản lý Nhân khẩu) |
-| 7 | **Phạm Ngọc Huy** | *(Bổ sung sau)* | **Fullstack / QA** | `PB-003` (Tìm kiếm/lọc căn hộ), `PB-005` (Validate CCCD 9/12 số, ngày sinh, dọn `residency_logs` cũ & kiểm thử) |
+| 7 | **Phạm Ngọc Huy** | `202416230` | **Fullstack / QA** | `PB-003` (Tìm kiếm/lọc căn hộ), `PB-005` (Validate CCCD 9/12 số, ngày sinh, dọn `residency_logs` cũ & kiểm thử) |
 
 ---
 

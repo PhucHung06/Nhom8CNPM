@@ -33,9 +33,9 @@
 | 2 | **Mai Huy Hoàng** | `202400046` | **Backend Developer** | `PB-006` (CRUD Khoản thu, Soft Delete, Audit Log), `PB-008` (Thiết kế bảng đợt thu, hóa đơn, chi tiết hóa đơn & index) |
 | 3 | **Đỗ Tràng Minh Quân** | `202416320` | **Backend Developer** | `PB-007` (Apache POI tải template & Import Excel transactional), `PB-008` (Engine sinh hóa đơn định kỳ Idempotent & Unit Test công thức) |
 | 4 | **Đào An Huy** | `202416223` | **Frontend Developer** | `PB-006` (UI Quản lý Khoản thu), `PB-007` (UI Ghi chỉ số, tải template & Import Excel báo lỗi theo dòng) |
-| 5 | **Nguyễn Trung Khang** | *(Bổ sung sau)* | **Fullstack Developer** | `PB-008` (UI Lập đợt thu, sinh hóa đơn hàng loạt, đóng đợt thu & xem chi tiết hóa đơn) |
+| 5 | **Nguyễn Trung Khang** | `202416237` | **Fullstack Developer** | `PB-008` (UI Lập đợt thu, sinh hóa đơn hàng loạt, đóng đợt thu & xem chi tiết hóa đơn) |
 | 6 | **Nguyễn Đức Quang** | `202416327` | **Fullstack Developer** | `PB-009` (API & UI lọc phiếu thu theo hộ/trạng thái, xác nhận thu tiền mặt `PAID`, ghi nhận người thu) |
-| 7 | **Phạm Ngọc Huy** | *(Bổ sung sau)* | **Fullstack / QA** | `PB-007` & `PB-009` (Cổng Cư dân xem hóa đơn điện/nước & phiếu thu hộ mình, viết Integration Test & kiểm thử NFR/RBAC 403) |
+| 7 | **Phạm Ngọc Huy** | `202416230` | **Fullstack / QA** | `PB-007` & `PB-009` (Cổng Cư dân xem hóa đơn điện/nước & phiếu thu hộ mình, viết Integration Test & kiểm thử NFR/RBAC 403) |
 
 ---
 

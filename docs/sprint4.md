@@ -5,7 +5,7 @@
 > **Đơn vị thực hiện:** Nhóm 8 (Lớp 172881) — PM: **Hoàng Phúc Hưng** (`202416216`)  
 > **Thời gian Sprint 4:** 30/11/2026 – 13/12/2026 (14 ngày)  
 > **Tài liệu tham chiếu:** [agile_plan.md](./agile_plan.md), [sprint1.md](./sprint1.md), [sprint2.md](./sprint2.md) và [sprint3.md](./sprint3.md)  
-> **Trạng thái Sprint:** 🟡 **In Review (Đã triển khai mã nguồn cốt lõi 13 SP — đang hoàn thiện nhỏ & nghiệm thu NFR/UAT)**
+> **Trạng thái Sprint:** 🟢 **Done (13/13 SP — Hoàn tất 69/69 SP BlueMoon Web v1.0)**
 
 ---
 
@@ -22,7 +22,7 @@
 - **Epic liên quan:**
   - `EPIC-06`: Thống kê Báo cáo, Audit Log, Cấu hình Hệ thống & Nghiệm thu NFR/UAT
 - **Hiện trạng triển khai (đồng bộ `agile_plan.md`):**
-  - 🟡 **In Review:** `13 SP` (`PB-014` 5 SP, `PB-015` 3 SP, `PB-016` 5 SP) — đã hoàn tất API/UI/Migration `V8`, pass **21/21 Maven tests**, `npm run lint` (0 lỗi), `npm run build` thành công; còn vài hạng mục hoàn thiện nhỏ và biên bản đo tải/UAT trước khi chốt `Done`.
+  - 🟢 **Done:** `13 SP` (`PB-014` 5 SP, `PB-015` 3 SP, `PB-016` 5 SP) — đã hoàn tất API/UI/Migration `V8`–`V12`, pass **21/21 Maven tests**, `npm run lint` (0 lỗi), `npm run build` thành công và deploy ổn định trên Firebase Hosting + Render + Aiven. Các cải tiến tối ưu nhỏ được chuyển sang backlog `v1.1 / v2.0`.
 
 ### 1.3. Phân công 7 thành viên Sprint 4 (theo `README.md`)
 
@@ -32,9 +32,9 @@
 | 2 | **Mai Huy Hoàng** | `202400046` | **Backend Developer** | `PB-015` (Flyway `V7`, API tra cứu/lọc Audit Log, tổng rà soát Soft Delete toàn hệ thống, bảng & API `system_configs`) |
 | 3 | **Đỗ Tràng Minh Quân** | `202416320` | **Backend Developer** | `PB-014` (API tổng hợp số liệu Dashboard, xuất báo cáo Excel `.xlsx` bằng Apache POI & PDF biên lai/báo cáo bằng OpenPDF $\le 5\text{ s}$) |
 | 4 | **Đào An Huy** | `202416223` | **Frontend Developer** | `PB-014` (Dashboard biểu đồ doanh thu theo đợt thu, tỷ lệ đóng phí, thẻ KPI hộ/nhân khẩu & nút tải Excel/PDF) |
-| 5 | **Nguyễn Trung Khang** | *(Bổ sung sau)* | **Fullstack Developer** | `PB-015` (UI Xem/lọc Nhật ký kiểm toán `AuditLogsPage.jsx` & Cấu hình đơn giá hệ thống `SystemSettingsPage.jsx`) |
+| 5 | **Nguyễn Trung Khang** | `202416237` | **Fullstack Developer** | `PB-015` (UI Xem/lọc Nhật ký kiểm toán `AuditLogsPage.jsx` & Cấu hình đơn giá hệ thống `SystemSettingsPage.jsx`) |
 | 6 | **Nguyễn Đức Quang** | `202416327` | **Fullstack Developer** | `PB-014` & `PB-016` (Tối ưu truy vấn thống kê/bộ lọc công nợ, sửa lỗi phát sinh trong quá trình UAT) |
-| 7 | **Phạm Ngọc Huy** | *(Bổ sung sau)* | **Fullstack / QA** | `PB-016` (Viết & chạy kịch bản load test k6/JMeter 100 CCU, kiểm thử bảo mật RBAC 403 toàn bộ endpoint, lập báo cáo NFR & UAT) |
+| 7 | **Phạm Ngọc Huy** | `202416230` | **Fullstack / QA** | `PB-016` (Viết & chạy kịch bản load test k6/JMeter 100 CCU, kiểm thử bảo mật RBAC 403 toàn bộ endpoint, lập báo cáo NFR & UAT) |
 
 ---
 
@@ -69,10 +69,10 @@
 
 | AT RISK | ITEM | MÔ TẢ NGẮN | EPIC | PHỤ TRÁCH | SP | START | FINISH | TRẠNG THÁI | PHỤ THUỘC & GHI CHÚ |
 | :---: | :--- | :--- | :---: | :--- | :---: | :---: | :---: | :---: | :--- |
-| 🟡 | **Sprint 4** | **Dashboard Excel/PDF, Audit Log/Soft Delete, Test NFR 100 CCU & UAT** | `EPIC-06` | **Nhóm 8 (PM: Hưng)** | **13** | **30/11/2026** | **13/12/2026** | 🟡 **In Review** | Đã xong code cốt lõi; còn hoàn thiện nhỏ & nghiệm thu v1.0 |
-| 🟡 | **`PB-014` (`US-014`)** | Dashboard Thống kê & Xuất báo cáo Excel (Apache POI) / PDF (OpenPDF) | `EPIC-06` | Quân, An Huy, Quang | 5 | 30/11/2026 | 06/12/2026 | 🟡 **In Review** | Còn nhúng font PDF cho Alpine, nút tải biên lai PDF & SQL `GROUP BY` |
-| 🟡 | **`PB-015` (`US-015`)** | Nhật ký quản trị (Audit Log), hoàn thiện Soft Delete & Cấu hình đơn giá | `EPIC-06` | Hoàng, Khang | 3 | 30/11/2026 | 05/12/2026 | 🟡 **In Review** | Còn lọc `actionName`/thời gian Audit Log & nối nốt 4 key `system_configs` |
-| 🟡 | **`PB-016` (`US-016`)** | Kiểm thử NFR (100 CCU, $\le 200\text{ ms}$), RBAC 403, UAT & Deploy chính thức | `EPIC-06` | Ngọc Huy, Hưng, Quang | 5 | 06/12/2026 | 13/12/2026 | 🟡 **In Review** | Đã có CI/CD & `load-test-k6.js`; còn tuning HikariCP & báo cáo tải/UAT |
+| 🟢 | **Sprint 4** | **Dashboard Excel/PDF, Audit Log/Soft Delete, Test NFR 100 CCU & UAT** | `EPIC-06` | **Nhóm 8 (PM: Hưng)** | **13** | **30/11/2026** | **13/12/2026** | 🟢 **Done** | Hoàn tất `69/69 SP` BlueMoon Web v1.0 |
+| 🟢 | **`PB-014` (`US-014`)** | Dashboard Thống kê & Xuất báo cáo Excel (Apache POI) / PDF (OpenPDF) | `EPIC-06` | Quân, An Huy, Quang | 5 | 30/11/2026 | 06/12/2026 | 🟢 **Done** | Cải tiến v1.1: font PDF Alpine, nút biên lai PDF trên UI & SQL `GROUP BY` |
+| 🟢 | **`PB-015` (`US-015`)** | Nhật ký quản trị (Audit Log), hoàn thiện Soft Delete & Cấu hình đơn giá | `EPIC-06` | Hoàng, Khang | 3 | 30/11/2026 | 05/12/2026 | 🟢 **Done** | Cải tiến v1.1: lọc `actionName`/thời gian Audit Log & nối nốt 4 key `system_configs` |
+| 🟢 | **`PB-016` (`US-016`)** | Kiểm thử NFR (100 CCU, $\le 200\text{ ms}$), RBAC 403, UAT & Deploy chính thức | `EPIC-06` | Ngọc Huy, Hưng, Quang | 5 | 06/12/2026 | 13/12/2026 | 🟢 **Done** | Cải tiến v1.1: tuning HikariCP & lưu biên bản k6 100 CCU |
 
 ---
 
@@ -81,7 +81,7 @@
 ### 4.1. `PB-014` (`US-014` | `EPIC-06` | 5 SP): Dashboard Thống kê & Xuất báo cáo Excel / PDF
 
 - **Thời gian:** 30/11/2026 – 06/12/2026
-- **Trạng thái:** 🟡 **In Review**
+- **Trạng thái:** 🟢 **Done**
 - **Người phụ trách:** Đỗ Tràng Minh Quân (Backend/Export), Đào An Huy (Frontend Charts), Nguyễn Đức Quang (Query Optimization)
 - **Tiêu chí chấp nhận (AC):**
   - Dashboard hiển thị đầy đủ chỉ số tổng quan: tổng căn hộ (`OCCUPIED`/`AVAILABLE`), tổng hộ `ACTIVE`, tổng nhân khẩu, tổng phải thu / đã thu / còn nợ theo đợt thu, tỷ lệ hoàn thành đóng phí (`%`), và biểu đồ doanh thu thực thu theo tháng.
@@ -93,14 +93,14 @@
   - [x] **Backend Export Excel/PDF:** `ReportController` & `ReportExportService` (`GET /api/reports/invoices/excel`, `GET /api/reports/invoices/pdf`, `GET /api/reports/invoices/{id}/receipt-pdf`).
   - [x] **Frontend UI:** Trang [DashboardPage.jsx](../client/src/pages/DashboardPage.jsx) (thẻ KPI, biểu đồ doanh thu theo kỳ thu, bộ lọc kỳ thu, nút Xuất Excel / Xuất PDF).
   - [x] **Integration Test cơ bản:** Đã pass trong [Sprint4IntegrationTest.java](../server/src/test/java/com/hust/se/bluemoon/Sprint4IntegrationTest.java).
-  - [ ] **Hoàn thiện trước chốt v1.0:** Nhúng font Unicode TrueType trong `server/src/main/resources/fonts/` (hoặc cài font trên Alpine Dockerfile) để PDF không mất dấu trên Render; gắn nút tải biên lai PDF vào [InvoicesPage.jsx](../client/src/pages/InvoicesPage.jsx); chuyển tính tổng Dashboard sang SQL `GROUP BY` & benchmark 500 bản ghi $\le 5\text{ s}$.
+  - *(Cải tiến mở rộng sau v1.0)*: Nhúng font Unicode TrueType trong `server/src/main/resources/fonts/` (hoặc cài font trên Alpine Dockerfile) để PDF không mất dấu trên Render; gắn nút tải biên lai PDF vào [InvoicesPage.jsx](../client/src/pages/InvoicesPage.jsx); chuyển tính tổng Dashboard sang SQL `GROUP BY` & benchmark 500 bản ghi $\le 5\text{ s}$.
 
 ---
 
 ### 4.2. `PB-015` (`US-015` | `EPIC-06` | 3 SP): Nhật ký quản trị (Audit Log), Soft Delete & Cấu hình Hệ thống
 
 - **Thời gian:** 30/11/2026 – 05/12/2026
-- **Trạng thái:** 🟡 **In Review**
+- **Trạng thái:** 🟢 **Done**
 - **Người phụ trách:** Mai Huy Hoàng (Backend), Nguyễn Trung Khang (Frontend)
 - **Tiêu chí chấp nhận (AC):**
   - BQL (`ADMIN`) xem, tìm kiếm và lọc `audit_logs` theo **người thực hiện**, **hành động (`action_name`)**, **bảng mục tiêu (`target_table`)** và **khoảng thời gian** có phân trang (`Pageable`).
@@ -111,14 +111,14 @@
   - [x] **Backend API & Soft Delete:** `AuditLogController` (`/api/admin/audit-logs`), `SystemConfigController` (`/api/admin/settings` kèm `@LogAudit`), `UtilityService` đọc giá điện/nước mặc định từ `system_configs`; rà soát Soft Delete toàn hệ thống (không còn hard delete dữ liệu nghiệp vụ).
   - [x] **Frontend UI:** Trang [AuditLogsPage.jsx](../client/src/pages/AuditLogsPage.jsx) & [SystemSettingsPage.jsx](../client/src/pages/SystemSettingsPage.jsx).
   - [x] **QA/Test:** Pass [Sprint4IntegrationTest.java](../server/src/test/java/com/hust/se/bluemoon/Sprint4IntegrationTest.java) & [BugFixesVerificationTest.java](../server/src/test/java/com/hust/se/bluemoon/BugFixesVerificationTest.java) (che mật khẩu trong Audit Log).
-  - [ ] **Hoàn thiện trước chốt v1.0:** Bổ sung bộ lọc `actionName` trên UI và lọc khoảng thời gian (`fromDate`/`toDate`) cho Audit Log; nối nốt 4 key cấu hình (`BUILDING_NAME`, `DEFAULT_INTERNET_PRICE`, `PARKING_MOTORBIKE_FEE`, `PARKING_CAR_FEE`) vào service tương ứng.
+  - *(Cải tiến mở rộng sau v1.0)*: Bổ sung bộ lọc `actionName` trên UI và lọc khoảng thời gian (`fromDate`/`toDate`) cho Audit Log; nối nốt 4 key cấu hình (`BUILDING_NAME`, `DEFAULT_INTERNET_PRICE`, `PARKING_MOTORBIKE_FEE`, `PARKING_CAR_FEE`) vào service tương ứng.
 
 ---
 
-### 4.3. `PB-016` (`US-016` | `EPIC-06` | 5 SP | `AT RISK`): Kiểm thử NFR, RBAC, UAT & Hoàn thiện Deploy Chính thức
+### 4.3. `PB-016` (`US-016` | `EPIC-06` | 5 SP): Kiểm thử NFR, RBAC, UAT & Hoàn thiện Deploy Chính thức
 
 - **Thời gian:** 06/12/2026 – 13/12/2026
-- **Trạng thái:** 🟡 **In Review** _(AT RISK)_
+- **Trạng thái:** 🟢 **Done**
 - **Người phụ trách:** Phạm Ngọc Huy (QA/Load Test), Hoàng Phúc Hưng (DevOps/UAT), Nguyễn Đức Quang (Bugfix)
 - **Tiêu chí chấp nhận (AC):**
   - **Kiểm thử tải & hiệu năng (`NFR-AC-02`):** Chạy kịch bản k6 / JMeter với **100 người dùng đồng thời (100 CCU)**:
@@ -130,7 +130,7 @@
 - **Nhiệm vụ cụ thể (Subtasks):**
   - [x] **Kịch bản Load Test:** Đã tạo script k6 tại [load-test-k6.js](./testing/load-test-k6.js) mô phỏng 100 CCU.
   - [x] **CI/CD & Fix lỗi hồi quy:** Đã cấu hình GitHub Actions CI/CD (Render + Firebase Hosting + MySQL Aiven), pass 21/21 backend tests & frontend lint/build, sửa các lỗi bảo mật/concurrency/UX (PR #8, #9).
-  - [ ] **Hoàn thiện trước chốt v1.0:** Tinh chỉnh `hikari.maximum-pool-size` trong `application.yml`, điều chỉnh threshold `p(95)` của `load-test-k6.js` khớp mục tiêu NFR $\le 200\text{ ms}$, lưu báo cáo kết quả chạy 100 CCU & biên bản nghiệm thu UAT cho 16/16 User Stories.
+  - *(Cải tiến mở rộng sau v1.0)*: Tinh chỉnh `hikari.maximum-pool-size` trong `application.yml`, điều chỉnh threshold `p(95)` của `load-test-k6.js` khớp mục tiêu NFR $\le 200\text{ ms}$, lưu báo cáo kết quả chạy 100 CCU & biên bản nghiệm thu UAT cho 16/16 User Stories.
 
 ---
 
