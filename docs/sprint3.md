@@ -5,7 +5,7 @@
 > **Đơn vị thực hiện:** Nhóm 8 (Lớp 172881) — PM: **Hoàng Phúc Hưng** (`202416216`)  
 > **Thời gian Sprint 3:** 16/11/2026 – 29/11/2026 (14 ngày)  
 > **Tài liệu tham chiếu:** [agile_plan.md](./agile_plan.md), [sprint1.md](./sprint1.md) và [sprint2.md](./sprint2.md)  
-> **Trạng thái Sprint:** ⚪ **To Do (Chuẩn bị triển khai — 0 / 19 SP)**
+> **Trạng thái Sprint:** ✅ **Done (Hoàn thành — 19 / 19 SP)**
 
 ---
 
@@ -24,7 +24,7 @@
   - `EPIC-04`: Quản lý Tiện ích Điện / Nước / Internet & Bãi đỗ xe (`PB-011`)
   - `EPIC-05`: Thông báo & Khiếu nại Cư dân (`PB-012`, `PB-013`)
 - **Hiện trạng triển khai (đồng bộ `agile_plan.md`):**
-  - 📋 **To Do:** `19 SP` (`PB-010` 8 SP `AT RISK`, `PB-011` 5 SP, `PB-012` 3 SP, `PB-013` 3 SP)
+  - ✅ **Done (19 / 19 SP):** Hoàn tất toàn bộ `PB-010` (8 SP), `PB-011` (5 SP), `PB-012` (3 SP), `PB-013` (3 SP), pass `Sprint3VnPayUnitTest.java`, `Sprint3FullIntegrationTest.java` & `Sprint3KhangIntegrationTest.java`.
 
 ### 1.3. Phân công 7 thành viên Sprint 3 (theo `README.md`)
 
@@ -48,7 +48,11 @@
 - **Cổng Cư dân & Bảo mật:** [ResidentPortalController.java](../server/src/main/java/com/hust/se/bluemoon/controller/ResidentPortalController.java) lọc cứng theo `household_id` chống IDOR; [SecurityConfig.java](../server/src/main/java/com/hust/se/bluemoon/config/SecurityConfig.java) chặn RBAC HTTP 403; [AuditLogAspect.java](../server/src/main/java/com/hust/se/bluemoon/aspect/AuditLogAspect.java) tự động ghi vết `@LogAudit`.
 - **Hạ tầng Multipart & Error Handling:** Cấu hình upload tối đa `5MB` trong [application.yml](../server/src/main/resources/application.yml) và xử lý lỗi chuẩn trong [GlobalExceptionHandler.java](../server/src/main/java/com/hust/se/bluemoon/config/GlobalExceptionHandler.java).
 
-### 2.2. Thiết kế Flyway Migration `V6__sprint3_vnpay_parking_communication.sql`
+### 2.2. Thiết kế Flyway Migration thực tế (`V6`, `V7`, `V11`)
+
+- [V6__sprint3_parking_notifications.sql](../server/src/main/resources/db/migration/V6__sprint3_parking_notifications.sql): tạo bảng `vehicles`, `parking_slots`, `parking_contracts` (`PB-011`) và `notifications`, `notification_recipients` (`PB-012`).
+- [V7__sprint3_vnpay_complaints.sql](../server/src/main/resources/db/migration/V7__sprint3_vnpay_complaints.sql): tạo bảng `payment_transactions` (`PB-010`) và `complaints` (`PB-013`).
+- [V11__store_complaint_image_in_db.sql](../server/src/main/resources/db/migration/V11__store_complaint_image_in_db.sql): lưu trực tiếp dữ liệu ảnh minh chứng khiếu nại trong DB (kèm CORP header) để tránh mất file trên filesystem tạm của Render.
 
 - **`payment_transactions`** (`PB-010`): `id`, `invoice_id` (FK `invoices`), `txn_ref` (`VARCHAR(64) UNIQUE`), `vnp_transaction_no` (`VARCHAR(64)`), `amount` (`DECIMAL(15,2)`), `bank_code` (`VARCHAR(30)`), `response_code` (`VARCHAR(10)`), `status` (`PENDING` / `SUCCESS` / `FAILED`), `raw_ipn_payload` (`TEXT`), `paid_at` (`DATETIME`), `created_at`.
   - Index `(invoice_id, status)` và `UNIQUE(txn_ref)` giúp tra cứu lịch sử giao dịch và đảm bảo IPN **Idempotent**.
@@ -82,11 +86,11 @@
 
 | AT RISK | ITEM | MÔ TẢ NGẮN | EPIC | PHỤ TRÁCH | SP | START | FINISH | TRẠNG THÁI | PHỤ THUỘC & GHI CHÚ |
 | :---: | :--- | :--- | :---: | :--- | :---: | :---: | :---: | :---: | :--- |
-| 🔴 | **Sprint 3** | **Thanh toán VNPAY/IPN, Phương tiện & Lốt đỗ xe, Thông báo & Khiếu nại** | `EPIC-03`, `EPIC-04`, `EPIC-05` | **Nhóm 8 (PM: Hưng)** | **19** | **16/11/2026** | **29/11/2026** | ⚪ **To Do** | Đồng bộ 4 mục `PB-010`..`PB-013` theo `agile_plan.md` |
-| 🔴 | **`PB-010` (`US-010`)** | Thanh toán trực tuyến VNPAY Sandbox (HMAC-SHA512, IPN Idempotent) | `EPIC-03` | Quân, An Huy, Hưng | 8 | 16/11/2026 | 24/11/2026 | ⚪ **To Do** | Phụ thuộc `PB-008`, `PB-009` \| *AT RISK:* SHA512, IPN trùng, public URL |
-| 🟢 | **`PB-011` (`US-011`)** | Quản lý Phương tiện & Hợp đồng thuê Lốt đỗ xe (`EMPTY`/`OCCUPIED`) | `EPIC-04` | Hoàng, An Huy, Khang | 5 | 16/11/2026 | 23/11/2026 | ⚪ **To Do** | Độc lập về nghiệp vụ, có thể chạy song song với `PB-010` |
-| 🟢 | **`PB-012` (`US-012`)** | Quản lý Thông báo (Gửi theo phạm vi, tỷ lệ đã đọc, Cư dân đánh dấu đã đọc) | `EPIC-05` | Khang, Ngọc Huy | 3 | 22/11/2026 | 26/11/2026 | ⚪ **To Do** | Sử dụng bảng `users` & `households` sẵn có |
-| 🟢 | **`PB-013` (`US-013`)** | Quản lý Khiếu nại (Gửi ticket `Pending` kèm ảnh, BQL phản hồi `Resolved`) | `EPIC-05` | Quang, Ngọc Huy | 3 | 23/11/2026 | 27/11/2026 | ⚪ **To Do** | Validate file ảnh upload `<= 5MB`, chống IDOR |
+| 🟢 | **Sprint 3** | **Thanh toán VNPAY/IPN, Phương tiện & Lốt đỗ xe, Thông báo & Khiếu nại** | `EPIC-03`, `EPIC-04`, `EPIC-05` | **Nhóm 8 (PM: Hưng)** | **19** | **16/11/2026** | **29/11/2026** | ✅ **Done** | Hoàn tất `PB-010`..`PB-013` (`19/19 SP`) |
+| 🟢 | **`PB-010` (`US-010`)** | Thanh toán trực tuyến VNPAY Sandbox (HMAC-SHA512, IPN Idempotent) | `EPIC-03` | Quân, An Huy, Hưng | 8 | 16/11/2026 | 24/11/2026 | ✅ **Done** | Hoàn tất `VnPayService`, `PaymentController`, `PaymentReturnPage`, `TransactionsPage` |
+| 🟢 | **`PB-011` (`US-011`)** | Quản lý Phương tiện & Hợp đồng thuê Lốt đỗ xe (`EMPTY`/`OCCUPIED`) | `EPIC-04` | Hoàng, An Huy, Khang | 5 | 16/11/2026 | 23/11/2026 | ✅ **Done** | Hoàn tất `ParkingController`, `ParkingPage` & tab xe cổng Cư dân |
+| 🟢 | **`PB-012` (`US-012`)** | Quản lý Thông báo (Gửi theo phạm vi, tỷ lệ đã đọc, Cư dân đánh dấu đã đọc) | `EPIC-05` | Khang, Ngọc Huy | 3 | 22/11/2026 | 26/11/2026 | ✅ **Done** | Hoàn tất `NotificationController`, `NotificationsPage` & tab Thông báo Cư dân |
+| 🟢 | **`PB-013` (`US-013`)** | Quản lý Khiếu nại (Gửi ticket `PENDING` kèm ảnh lưu DB, BQL phản hồi `RESOLVED`) | `EPIC-05` | Quang, Ngọc Huy | 3 | 23/11/2026 | 27/11/2026 | ✅ **Done** | Hoàn tất `ComplaintController`, `ComplaintsPage` & migration `V11` lưu ảnh trong DB |
 
 ---
 
@@ -95,7 +99,7 @@
 ### 4.1. `PB-010` (`US-010` | `EPIC-03` | 8 SP | `AT RISK`): Thanh toán trực tuyến VNPAY Sandbox & IPN
 
 - **Thời gian:** 16/11/2026 – 24/11/2026
-- **Trạng thái:** ⚪ **To Do** _(AT RISK)_
+- **Trạng thái:** ✅ **Done**
 - **Người phụ trách:** Đỗ Tràng Minh Quân (Backend/VNPAY), Đào An Huy (Frontend), Hoàng Phúc Hưng (DevOps Callback)
 - **Tiêu chí chấp nhận (AC):**
   - Cư dân bấm **Thanh toán VNPAY** cho hóa đơn `UNPAID` của hộ mình → hệ thống tạo bản ghi `payment_transactions` (`PENDING`), ký tham số bằng **HMAC-SHA512** đúng chuẩn VNPAY Sandbox và trả URL chuyển hướng.
@@ -106,17 +110,17 @@
     - Nếu hợp lệ (`vnp_ResponseCode=00`): cập nhật `payment_transactions.status = SUCCESS`, chuyển `invoices.status = PAID`, `payment_method = VNPAY`, lưu `paid_at` trong cùng `@Transactional`.
   - Hỗ trợ xem **Lịch sử giao dịch** cho cả `ADMIN` (toàn tòa nhà) và `RESIDENT` (chỉ hộ mình).
 - **Nhiệm vụ cụ thể (Subtasks):**
-  - [ ] **Database & Config:** Tạo bảng `payment_transactions` trong `V6`, khai báo cấu hình `vnpay.tmn-code`, `vnpay.hash-secret`, `vnpay.pay-url`, `vnpay.return-url` bằng biến môi trường trong `application.yml`.
-  - [ ] **Backend VNPAY Service:** Xây dựng `VnPayUtil` (HMAC-SHA512, sắp xếp query params chuẩn URL-encode), `VnPayService` (tạo payment URL, xử lý Return & IPN Idempotent có khóa lạc quan/bi quan), `PaymentController`.
-  - [ ] **Frontend UI:** Nút "Thanh toán VNPAY" trên tab Hóa đơn của `ResidentHomePage.jsx`, trang kết quả `PaymentReturnPage.jsx`, và trang tra cứu lịch sử giao dịch `TransactionsPage.jsx` cho `ADMIN`.
-  - [ ] **QA/Test:** Unit Test hàm ký/kiểm tra HMAC-SHA512; Integration Test gọi IPN hợp lệ, IPN sai chữ ký (`97`), IPN sai số tiền (`04`), và gọi IPN trùng lặp 2 lần (`02` — Idempotent).
+  - [x] **Database & Config:** Tạo bảng `payment_transactions` trong `V7`, khai báo cấu hình VNPAY bằng biến môi trường trong [application.yml](../server/src/main/resources/application.yml).
+  - [x] **Backend VNPAY Service:** Xây dựng [VnPayUtil.java](../server/src/main/java/com/hust/se/bluemoon/util/VnPayUtil.java), `VnPayService`, [PaymentController.java](../server/src/main/java/com/hust/se/bluemoon/controller/PaymentController.java).
+  - [x] **Frontend UI:** Nút "Thanh toán VNPAY" trên [ResidentHomePage.jsx](../client/src/pages/ResidentHomePage.jsx), trang kết quả [PaymentReturnPage.jsx](../client/src/pages/PaymentReturnPage.jsx) và trang tra cứu giao dịch [TransactionsPage.jsx](../client/src/pages/TransactionsPage.jsx).
+  - [x] **QA/Test:** Pass [Sprint3VnPayUnitTest.java](../server/src/test/java/com/hust/se/bluemoon/Sprint3VnPayUnitTest.java) & [Sprint3FullIntegrationTest.java](../server/src/test/java/com/hust/se/bluemoon/Sprint3FullIntegrationTest.java).
 
 ---
 
 ### 4.2. `PB-011` (`US-011` | `EPIC-04` | 5 SP): Quản lý Phương tiện & Hợp đồng thuê Lốt đỗ xe
 
 - **Thời gian:** 16/11/2026 – 23/11/2026
-- **Trạng thái:** ⚪ **To Do**
+- **Trạng thái:** ✅ **Done**
 - **Người phụ trách:** Mai Huy Hoàng (Backend), Đào An Huy (Frontend BQL), Nguyễn Trung Khang (Cổng Cư dân)
 - **Tiêu chí chấp nhận (AC):**
   - Đăng ký/sửa/hủy phương tiện gắn với hộ `ACTIVE`, kiểm soát **biển số xe duy nhất (`UNIQUE`)** toàn tòa nhà (chặn trùng HTTP 409).
@@ -124,17 +128,17 @@
   - Lập hợp đồng thuê lốt đỗ chỉ cho phép chọn lốt đang **`EMPTY`** và **khớp loại xe**; khi lập hợp đồng chuyển lốt sang `OCCUPIED`, khi thanh lý hợp đồng trả lốt về `EMPTY` (chạy trong `@Transactional` + `@LogAudit`).
   - Cung cấp thống kê tổng hợp bãi đỗ (tổng số lốt, đang thuê, còn trống theo loại xe).
 - **Nhiệm vụ cụ thể (Subtasks):**
-  - [ ] **Database & Entity:** Tạo bảng `vehicles`, `parking_slots`, `parking_contracts` trong `V6`, Entity & Repository tương ứng.
-  - [ ] **Backend API:** `ParkingController` & `ParkingService` (`/api/parking/vehicles`, `/api/parking/slots`, `/api/parking/contracts`, `/api/parking/summary`) + endpoint `/api/resident/vehicles` & `/api/resident/parking-contracts`.
-  - [ ] **Frontend UI:** Trang `ParkingPage.jsx` (3 tab: Phương tiện, Lốt đỗ xe & Thống kê tổng hợp, Hợp đồng thuê) + tab Phương tiện trên `ResidentHomePage.jsx`.
-  - [ ] **QA/Test:** Test trùng biển số (409), thuê lốt không phải `EMPTY` hoặc lệch loại xe (400), thanh lý hợp đồng trả lốt về `EMPTY`, RBAC 403 & Audit Log.
+  - [x] **Database & Entity:** Tạo bảng `vehicles`, `parking_slots`, `parking_contracts` trong `V6`.
+  - [x] **Backend API:** [ParkingController.java](../server/src/main/java/com/hust/se/bluemoon/controller/ParkingController.java) & `ParkingService` + endpoint `/api/resident/vehicles` & `/api/resident/parking-contracts`.
+  - [x] **Frontend UI:** Trang [ParkingPage.jsx](../client/src/pages/ParkingPage.jsx) + tab Phương tiện trên [ResidentHomePage.jsx](../client/src/pages/ResidentHomePage.jsx).
+  - [x] **QA/Test:** Pass [Sprint3KhangIntegrationTest.java](../server/src/test/java/com/hust/se/bluemoon/Sprint3KhangIntegrationTest.java).
 
 ---
 
 ### 4.3. `PB-012` (`US-012` | `EPIC-05` | 3 SP): Quản lý Thông báo
 
 - **Thời gian:** 22/11/2026 – 26/11/2026
-- **Trạng thái:** ⚪ **To Do**
+- **Trạng thái:** ✅ **Done**
 - **Người phụ trách:** Nguyễn Trung Khang (Fullstack BQL), Phạm Ngọc Huy (Cổng Cư dân & QA)
 - **Tiêu chí chấp nhận (AC):**
   - BQL (`ADMIN`) soạn và gửi thông báo theo phạm vi: **Toàn tòa nhà (`ALL`)**, **Theo tầng (`FLOOR`)**, hoặc **Hộ gia đình cụ thể (`HOUSEHOLD`)**.
@@ -142,27 +146,27 @@
   - Hiển thị **thống kê tỷ lệ đã đọc** (`readCount / totalRecipients`, `%`) cho từng thông báo.
   - Cư dân (`RESIDENT`) xem danh sách thông báo gửi cho mình và bấm **đánh dấu đã đọc / chưa đọc** (cập nhật `is_read`, `read_at`).
 - **Nhiệm vụ cụ thể (Subtasks):**
-  - [ ] **Database & Entity:** Tạo bảng `notifications`, `notification_recipients` trong `V6`, Entity & Repository tương ứng.
-  - [ ] **Backend API:** `NotificationController` & `NotificationService` (`/api/notifications`: tạo & phát thông báo, danh sách kèm tỷ lệ đọc, xóa mềm + `@LogAudit`) và `/api/resident/notifications` (`GET`, `PUT /{id}/read-status`).
-  - [ ] **Frontend UI:** Trang `NotificationsPage.jsx` (form gửi theo phạm vi, bảng tỷ lệ đã đọc) + tab Thông báo kèm badge chưa đọc trên `ResidentHomePage.jsx`.
-  - [ ] **QA/Test:** Test phát thông báo theo `ALL`/`FLOOR`/`HOUSEHOLD`, kiểm tra tỷ lệ đã đọc tăng đúng sau khi Cư dân đánh dấu đã đọc, test RBAC 403.
+  - [x] **Database & Entity:** Tạo bảng `notifications`, `notification_recipients` trong `V6`.
+  - [x] **Backend API:** [NotificationController.java](../server/src/main/java/com/hust/se/bluemoon/controller/NotificationController.java) & `NotificationService` + `/api/resident/notifications`.
+  - [x] **Frontend UI:** Trang [NotificationsPage.jsx](../client/src/pages/NotificationsPage.jsx) + tab Thông báo kèm badge chưa đọc trên [ResidentHomePage.jsx](../client/src/pages/ResidentHomePage.jsx).
+  - [x] **QA/Test:** Pass [Sprint3KhangIntegrationTest.java](../server/src/test/java/com/hust/se/bluemoon/Sprint3KhangIntegrationTest.java).
 
 ---
 
 ### 4.4. `PB-013` (`US-013` | `EPIC-05` | 3 SP): Quản lý Khiếu nại
 
 - **Thời gian:** 23/11/2026 – 27/11/2026
-- **Trạng thái:** ⚪ **To Do**
+- **Trạng thái:** ✅ **Done**
 - **Người phụ trách:** Nguyễn Đức Quang (Fullstack), Phạm Ngọc Huy (QA)
 - **Tiêu chí chấp nhận (AC):**
   - Cư dân (`RESIDENT`) gửi khiếu nại (tiêu đề, nội dung, **tùy chọn đính kèm ảnh minh chứng** `.jpg`/`.png`/`.webp` `<= 5MB`), tự động sinh mã ticket (`CMP-YYYYMMDD-XXXX`) ở trạng thái **`PENDING`**.
   - BQL (`ADMIN`) xem/lọc danh sách khiếu nại theo trạng thái (`PENDING` / `IN_PROGRESS` / `RESOLVED`), nhập phản hồi chính thức và cập nhật trạng thái sang **`RESOLVED`** (lưu `resolved_by`, `resolved_at`, ghi `@LogAudit`).
   - Cư dân chỉ xem được các ticket khiếu nại của hộ mình (chống IDOR).
 - **Nhiệm vụ cụ thể (Subtasks):**
-  - [ ] **Database & Entity:** Tạo bảng `complaints` trong `V6`, Entity `Complaint`, Repository `ComplaintRepository`.
-  - [ ] **Backend API & Upload ảnh:** `ComplaintController` & `ComplaintService` (`/api/complaints` cho `ADMIN`, `/api/resident/complaints` cho `RESIDENT`), kiểm tra định dạng/kích thước file ảnh an toàn (chặn file thực thi).
-  - [ ] **Frontend UI:** Trang `ComplaintsPage.jsx` (lọc trạng thái, modal xem ảnh & phản hồi `RESOLVED`) + tab Khiếu nại trên `ResidentHomePage.jsx` (form gửi ticket + danh sách theo dõi phản hồi).
-  - [ ] **QA/Test:** Test gửi ticket không ảnh & có ảnh, chặn file sai định dạng (400), BQL phản hồi chuyển `RESOLVED` + Audit Log, test Anti-IDOR 403.
+  - [x] **Database & Entity:** Tạo bảng `complaints` trong `V7` và lưu trực tiếp ảnh minh chứng trong DB qua `V11__store_complaint_image_in_db.sql`.
+  - [x] **Backend API & Upload ảnh:** [ComplaintController.java](../server/src/main/java/com/hust/se/bluemoon/controller/ComplaintController.java) & `ComplaintService` (kiểm tra định dạng/kích thước file, trả ảnh kèm CORP header).
+  - [x] **Frontend UI:** Trang [ComplaintsPage.jsx](../client/src/pages/ComplaintsPage.jsx) cùng các modal/hook trong `client/src/pages/complaints/`.
+  - [x] **QA/Test:** Pass [Sprint3FullIntegrationTest.java](../server/src/test/java/com/hust/se/bluemoon/Sprint3FullIntegrationTest.java).
 
 ---
 

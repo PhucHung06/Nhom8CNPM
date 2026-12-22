@@ -12,6 +12,7 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.math.BigDecimal;
 import java.time.LocalDateTime;
 import java.util.List;
 
@@ -130,6 +131,7 @@ public class InvoiceService {
                 .dueDate(i.getBillingCycle().getDueDate())
                 .serviceFeeTotal(i.getServiceFeeTotal())
                 .utilityFeeTotal(i.getUtilityFeeTotal())
+                .parkingFeeTotal(i.getParkingFeeTotal() != null ? i.getParkingFeeTotal() : BigDecimal.ZERO)
                 .totalAmount(i.getTotalAmount())
                 .status(i.getStatus().name())
                 .paymentMethod(i.getPaymentMethod() != null ? i.getPaymentMethod().name() : null)

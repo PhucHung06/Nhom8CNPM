@@ -54,6 +54,10 @@ public class Invoice {
     @Builder.Default
     private BigDecimal utilityFeeTotal = BigDecimal.ZERO;
 
+    @Column(name = "parking_fee_total", nullable = false, precision = 15, scale = 2)
+    @Builder.Default
+    private BigDecimal parkingFeeTotal = BigDecimal.ZERO;
+
     @Column(name = "total_amount", nullable = false, precision = 15, scale = 2)
     @Builder.Default
     private BigDecimal totalAmount = BigDecimal.ZERO;

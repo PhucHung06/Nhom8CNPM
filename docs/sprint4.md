@@ -5,7 +5,7 @@
 > **Đơn vị thực hiện:** Nhóm 8 (Lớp 172881) — PM: **Hoàng Phúc Hưng** (`202416216`)  
 > **Thời gian Sprint 4:** 30/11/2026 – 13/12/2026 (14 ngày)  
 > **Tài liệu tham chiếu:** [agile_plan.md](./agile_plan.md), [sprint1.md](./sprint1.md), [sprint2.md](./sprint2.md) và [sprint3.md](./sprint3.md)  
-> **Trạng thái Sprint:** ⚪ **To Do (Chuẩn bị triển khai — 0 / 13 SP)**
+> **Trạng thái Sprint:** 🟡 **In Review (Đã triển khai mã nguồn cốt lõi 13 SP — đang hoàn thiện nhỏ & nghiệm thu NFR/UAT)**
 
 ---
 
@@ -22,7 +22,7 @@
 - **Epic liên quan:**
   - `EPIC-06`: Thống kê Báo cáo, Audit Log, Cấu hình Hệ thống & Nghiệm thu NFR/UAT
 - **Hiện trạng triển khai (đồng bộ `agile_plan.md`):**
-  - 📋 **To Do:** `13 SP` (`PB-014` 5 SP, `PB-015` 3 SP, `PB-016` 5 SP `AT RISK`)
+  - 🟡 **In Review:** `13 SP` (`PB-014` 5 SP, `PB-015` 3 SP, `PB-016` 5 SP) — đã hoàn tất API/UI/Migration `V8`, pass **21/21 Maven tests**, `npm run lint` (0 lỗi), `npm run build` thành công; còn vài hạng mục hoàn thiện nhỏ và biên bản đo tải/UAT trước khi chốt `Done`.
 
 ### 1.3. Phân công 7 thành viên Sprint 4 (theo `README.md`)
 
@@ -46,7 +46,9 @@
 - **Hạ tầng Audit Log:** Bảng `audit_logs` và AOP [AuditLogAspect.java](../server/src/main/java/com/hust/se/bluemoon/aspect/AuditLogAspect.java) đã ghi nhận xuyên suốt Sprint 1–3; Sprint 4 bổ sung API/UI tra cứu, lọc, phân trang và rà soát 100% thao tác quản trị.
 - **Dữ liệu thống kê:** Đầy đủ từ các bảng `apartments`, `households`, `residents`, `billing_cycles`, `invoices`, `utility_readings`, `payment_transactions`, `parking_slots`, `complaints`.
 
-### 2.2. Thiết kế Flyway Migration `V7__sprint4_system_config_indexes.sql`
+### 2.2. Thiết kế Flyway Migration thực tế `V8__sprint4_system_config_indexes.sql`
+
+*(Các migration bổ sung đi kèm ở giai đoạn cuối: `V9__seed_resident_demo_household.sql`, `V10__align_password_history_id_type.sql`, `V11__store_complaint_image_in_db.sql`.)*
 
 - **`system_configs`** (`PB-015`): `id`, `config_key` (`VARCHAR(64) UNIQUE`), `config_value` (`VARCHAR(255) NOT NULL`), `description` (`VARCHAR(500)`), `updated_by` (FK `users`), `updated_at` (`TIMESTAMP`).
   - Seed cấu hình mặc định: `DEFAULT_ELECTRICITY_PRICE` (`3500`), `DEFAULT_WATER_PRICE` (`15000`), `DEFAULT_INTERNET_PRICE` (`200000`), `PARKING_MOTORBIKE_FEE` (`100000`), `PARKING_CAR_FEE` (`1200000`), `BUILDING_NAME` (`Chung cư BlueMoon`).
@@ -67,10 +69,10 @@
 
 | AT RISK | ITEM | MÔ TẢ NGẮN | EPIC | PHỤ TRÁCH | SP | START | FINISH | TRẠNG THÁI | PHỤ THUỘC & GHI CHÚ |
 | :---: | :--- | :--- | :---: | :--- | :---: | :---: | :---: | :---: | :--- |
-| 🔴 | **Sprint 4** | **Dashboard Excel/PDF, Audit Log/Soft Delete, Test NFR 100 CCU & UAT** | `EPIC-06` | **Nhóm 8 (PM: Hưng)** | **13** | **30/11/2026** | **13/12/2026** | ⚪ **To Do** | Chốt bàn giao **BlueMoon Web v1.0** (`69/69 SP`) |
-| 🟢 | **`PB-014` (`US-014`)** | Dashboard Thống kê & Xuất báo cáo Excel (Apache POI) / PDF (OpenPDF) | `EPIC-06` | Quân, An Huy, Quang | 5 | 30/11/2026 | 06/12/2026 | ⚪ **To Do** | Phụ thuộc dữ liệu `PB-008`..`PB-011` \| Ngưỡng $\le 5\text{ s}$ / 500 bản ghi |
-| 🟢 | **`PB-015` (`US-015`)** | Nhật ký quản trị (Audit Log), hoàn thiện Soft Delete & Cấu hình đơn giá | `EPIC-06` | Hoàng, Khang | 3 | 30/11/2026 | 05/12/2026 | ⚪ **To Do** | Rà soát Soft Delete toàn bộ 12+ bảng nghiệp vụ |
-| 🔴 | **`PB-016` (`US-016`)** | Kiểm thử NFR (100 CCU, $\le 200\text{ ms}$), RBAC 403, UAT & Deploy chính thức | `EPIC-06` | Ngọc Huy, Hưng, Quang | 5 | 06/12/2026 | 13/12/2026 | ⚪ **To Do** | *AT RISK:* Tối ưu truy vấn & kết nối Aiven chịu tải 100 CCU |
+| 🟡 | **Sprint 4** | **Dashboard Excel/PDF, Audit Log/Soft Delete, Test NFR 100 CCU & UAT** | `EPIC-06` | **Nhóm 8 (PM: Hưng)** | **13** | **30/11/2026** | **13/12/2026** | 🟡 **In Review** | Đã xong code cốt lõi; còn hoàn thiện nhỏ & nghiệm thu v1.0 |
+| 🟡 | **`PB-014` (`US-014`)** | Dashboard Thống kê & Xuất báo cáo Excel (Apache POI) / PDF (OpenPDF) | `EPIC-06` | Quân, An Huy, Quang | 5 | 30/11/2026 | 06/12/2026 | 🟡 **In Review** | Còn nhúng font PDF cho Alpine, nút tải biên lai PDF & SQL `GROUP BY` |
+| 🟡 | **`PB-015` (`US-015`)** | Nhật ký quản trị (Audit Log), hoàn thiện Soft Delete & Cấu hình đơn giá | `EPIC-06` | Hoàng, Khang | 3 | 30/11/2026 | 05/12/2026 | 🟡 **In Review** | Còn lọc `actionName`/thời gian Audit Log & nối nốt 4 key `system_configs` |
+| 🟡 | **`PB-016` (`US-016`)** | Kiểm thử NFR (100 CCU, $\le 200\text{ ms}$), RBAC 403, UAT & Deploy chính thức | `EPIC-06` | Ngọc Huy, Hưng, Quang | 5 | 06/12/2026 | 13/12/2026 | 🟡 **In Review** | Đã có CI/CD & `load-test-k6.js`; còn tuning HikariCP & báo cáo tải/UAT |
 
 ---
 
@@ -79,7 +81,7 @@
 ### 4.1. `PB-014` (`US-014` | `EPIC-06` | 5 SP): Dashboard Thống kê & Xuất báo cáo Excel / PDF
 
 - **Thời gian:** 30/11/2026 – 06/12/2026
-- **Trạng thái:** ⚪ **To Do**
+- **Trạng thái:** 🟡 **In Review**
 - **Người phụ trách:** Đỗ Tràng Minh Quân (Backend/Export), Đào An Huy (Frontend Charts), Nguyễn Đức Quang (Query Optimization)
 - **Tiêu chí chấp nhận (AC):**
   - Dashboard hiển thị đầy đủ chỉ số tổng quan: tổng căn hộ (`OCCUPIED`/`AVAILABLE`), tổng hộ `ACTIVE`, tổng nhân khẩu, tổng phải thu / đã thu / còn nợ theo đợt thu, tỷ lệ hoàn thành đóng phí (`%`), và biểu đồ doanh thu thực thu theo tháng.
@@ -87,34 +89,36 @@
   - **Xuất báo cáo / biên lai PDF (`.pdf` — OpenPDF):** Hỗ trợ font tiếng Việt đầy đủ dấu (UTF-8 TrueType font nhúng trong `resources/fonts/`), hiển thị rõ thông tin tòa nhà, kỳ thu, danh sách khoản mục và tổng tiền.
   - **Hiệu năng xuất file:** Thời gian xuất báo cáo Excel/PDF và vẽ biểu đồ **$\le 5$ giây** với $500$ bản ghi.
 - **Nhiệm vụ cụ thể (Subtasks):**
-  - [ ] **Backend Dashboard API:** `DashboardController` & `DashboardService` (`/api/dashboard/summary`, `/api/dashboard/revenue-by-period`) sử dụng truy vấn `GROUP BY` tối ưu, tránh N+1 query.
-  - [ ] **Backend Export Excel/PDF:** `ReportController` & `ReportExportService` (`GET /api/reports/invoices/excel`, `GET /api/reports/invoices/pdf`, `GET /api/reports/invoices/{id}/receipt-pdf`) kèm nhúng font Unicode cho OpenPDF.
-  - [ ] **Frontend UI:** Trang `DashboardPage.jsx` (thẻ KPI, biểu đồ cột/đường doanh thu & tỷ lệ thu, bộ lọc kỳ thu, nút Tải Excel / Tải PDF).
-  - [ ] **QA/Test:** Integration Test xuất file `.xlsx` và `.pdf` hợp lệ, benchmark thời gian xuất 500 bản ghi $\le 5\text{ s}$, kiểm tra hiển thị dấu tiếng Việt trên PDF.
+  - [x] **Backend Dashboard API:** `DashboardController` & `DashboardService` (`/api/dashboard/summary`, `/api/dashboard/revenue-by-period`).
+  - [x] **Backend Export Excel/PDF:** `ReportController` & `ReportExportService` (`GET /api/reports/invoices/excel`, `GET /api/reports/invoices/pdf`, `GET /api/reports/invoices/{id}/receipt-pdf`).
+  - [x] **Frontend UI:** Trang [DashboardPage.jsx](../client/src/pages/DashboardPage.jsx) (thẻ KPI, biểu đồ doanh thu theo kỳ thu, bộ lọc kỳ thu, nút Xuất Excel / Xuất PDF).
+  - [x] **Integration Test cơ bản:** Đã pass trong [Sprint4IntegrationTest.java](../server/src/test/java/com/hust/se/bluemoon/Sprint4IntegrationTest.java).
+  - [ ] **Hoàn thiện trước chốt v1.0:** Nhúng font Unicode TrueType trong `server/src/main/resources/fonts/` (hoặc cài font trên Alpine Dockerfile) để PDF không mất dấu trên Render; gắn nút tải biên lai PDF vào [InvoicesPage.jsx](../client/src/pages/InvoicesPage.jsx); chuyển tính tổng Dashboard sang SQL `GROUP BY` & benchmark 500 bản ghi $\le 5\text{ s}$.
 
 ---
 
 ### 4.2. `PB-015` (`US-015` | `EPIC-06` | 3 SP): Nhật ký quản trị (Audit Log), Soft Delete & Cấu hình Hệ thống
 
 - **Thời gian:** 30/11/2026 – 05/12/2026
-- **Trạng thái:** ⚪ **To Do**
+- **Trạng thái:** 🟡 **In Review**
 - **Người phụ trách:** Mai Huy Hoàng (Backend), Nguyễn Trung Khang (Frontend)
 - **Tiêu chí chấp nhận (AC):**
   - BQL (`ADMIN`) xem, tìm kiếm và lọc `audit_logs` theo **người thực hiện**, **hành động (`action_name`)**, **bảng mục tiêu (`target_table`)** và **khoảng thời gian** có phân trang (`Pageable`).
   - Tổng rà soát 100% API xóa dữ liệu nghiệp vụ từ Sprint 1–3 đảm bảo sử dụng **Soft Delete** (`is_deleted = true`), không còn thao tác `DELETE` vật lý làm mất vết kiểm toán.
   - Quản lý **Cấu hình đơn giá mặc định** (`system_configs`): xem & cập nhật đơn giá điện, nước, internet, phí gửi xe mặc định; mọi thay đổi cấu hình đều ghi `@LogAudit`.
 - **Nhiệm vụ cụ thể (Subtasks):**
-  - [ ] **Database & Entity:** Tạo bảng `system_configs` và index `audit_logs` trong `V7__sprint4_system_config_indexes.sql`.
-  - [ ] **Backend API:** `AuditLogController` (`/api/admin/audit-logs` phân trang & lọc) và `SystemConfigController` (`/api/admin/settings`: `GET`, `PUT` kèm `@LogAudit`); cập nhật `UtilityService` đọc đơn giá mặc định từ `system_configs`.
-  - [ ] **Frontend UI:** Trang `AuditLogsPage.jsx` (bảng nhật ký có phân trang, bộ lọc đa điều kiện) và `SystemSettingsPage.jsx` (form cập nhật đơn giá hệ thống).
-  - [ ] **QA/Test:** Test phân quyền RBAC 403, kiểm tra Audit Log tự động ghi khi sửa cấu hình hệ thống, rà soát Soft Delete toàn bộ repository.
+  - [x] **Database & Entity:** Tạo bảng `system_configs` và index `audit_logs`, `invoices` trong [V8__sprint4_system_config_indexes.sql](../server/src/main/resources/db/migration/V8__sprint4_system_config_indexes.sql).
+  - [x] **Backend API & Soft Delete:** `AuditLogController` (`/api/admin/audit-logs`), `SystemConfigController` (`/api/admin/settings` kèm `@LogAudit`), `UtilityService` đọc giá điện/nước mặc định từ `system_configs`; rà soát Soft Delete toàn hệ thống (không còn hard delete dữ liệu nghiệp vụ).
+  - [x] **Frontend UI:** Trang [AuditLogsPage.jsx](../client/src/pages/AuditLogsPage.jsx) & [SystemSettingsPage.jsx](../client/src/pages/SystemSettingsPage.jsx).
+  - [x] **QA/Test:** Pass [Sprint4IntegrationTest.java](../server/src/test/java/com/hust/se/bluemoon/Sprint4IntegrationTest.java) & [BugFixesVerificationTest.java](../server/src/test/java/com/hust/se/bluemoon/BugFixesVerificationTest.java) (che mật khẩu trong Audit Log).
+  - [ ] **Hoàn thiện trước chốt v1.0:** Bổ sung bộ lọc `actionName` trên UI và lọc khoảng thời gian (`fromDate`/`toDate`) cho Audit Log; nối nốt 4 key cấu hình (`BUILDING_NAME`, `DEFAULT_INTERNET_PRICE`, `PARKING_MOTORBIKE_FEE`, `PARKING_CAR_FEE`) vào service tương ứng.
 
 ---
 
 ### 4.3. `PB-016` (`US-016` | `EPIC-06` | 5 SP | `AT RISK`): Kiểm thử NFR, RBAC, UAT & Hoàn thiện Deploy Chính thức
 
 - **Thời gian:** 06/12/2026 – 13/12/2026
-- **Trạng thái:** ⚪ **To Do** _(AT RISK)_
+- **Trạng thái:** 🟡 **In Review** _(AT RISK)_
 - **Người phụ trách:** Phạm Ngọc Huy (QA/Load Test), Hoàng Phúc Hưng (DevOps/UAT), Nguyễn Đức Quang (Bugfix)
 - **Tiêu chí chấp nhận (AC):**
   - **Kiểm thử tải & hiệu năng (`NFR-AC-02`):** Chạy kịch bản k6 / JMeter với **100 người dùng đồng thời (100 CCU)**:
@@ -124,9 +128,9 @@
   - **Kiểm thử bảo mật (`NFR-AC-01`):** 100% endpoint quản trị trả **HTTP 403** với tài khoản `RESIDENT`, 100% endpoint không token trả **HTTP 401**, không tồn tại lỗi IDOR trên `/api/resident/**`.
   - **UAT & Deploy chính thức:** Triển khai ổn định trên **Render (Backend + Frontend)** kết nối **MySQL Aiven (SSL)**, hoàn tất biên bản kiểm thử chấp nhận (UAT) cho 16/16 User Stories (`US-001` – `US-016`).
 - **Nhiệm vụ cụ thể (Subtasks):**
-  - [ ] **Kịch bản Load Test:** Viết script k6/JMeter lưu tại `docs/testing/` mô phỏng 100 CCU (đăng nhập, tra cứu hóa đơn, xem dashboard, cổng cư dân).
-  - [ ] **Tối ưu & Bugfix:** Tinh chỉnh HikariCP pool size, SQL index, phân trang và fix toàn bộ lỗi phát hiện qua Load Test / Security Audit.
-  - [ ] **Deploy & UAT:** Cấu hình đầy đủ env vars trên Render + Aiven, chạy kiểm thử hồi quy toàn bộ `Sprint1`–`Sprint4` tests, thực hiện phiên UAT với BQL & lập báo cáo nghiệm thu.
+  - [x] **Kịch bản Load Test:** Đã tạo script k6 tại [load-test-k6.js](./testing/load-test-k6.js) mô phỏng 100 CCU.
+  - [x] **CI/CD & Fix lỗi hồi quy:** Đã cấu hình GitHub Actions CI/CD (Render + Firebase Hosting + MySQL Aiven), pass 21/21 backend tests & frontend lint/build, sửa các lỗi bảo mật/concurrency/UX (PR #8, #9).
+  - [ ] **Hoàn thiện trước chốt v1.0:** Tinh chỉnh `hikari.maximum-pool-size` trong `application.yml`, điều chỉnh threshold `p(95)` của `load-test-k6.js` khớp mục tiêu NFR $\le 200\text{ ms}$, lưu báo cáo kết quả chạy 100 CCU & biên bản nghiệm thu UAT cho 16/16 User Stories.
 
 ---
 

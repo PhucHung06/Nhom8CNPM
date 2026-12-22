@@ -81,47 +81,27 @@ export default function InvoicesPage() {
   const unpaidAmount = totalAmount - paidAmount;
 
   return (
-    <div className="space-y-5 bg-white text-black">
-      <div>
-        <h1 className="text-lg font-bold text-black">Lọc Phiếu thu & Thu Tiền mặt tại Quầy</h1>
-        <p className="text-slate-600">Tra cứu công nợ theo hộ/kỳ/trạng thái và xác nhận thanh toán tiền mặt</p>
-      </div>
+    <div className="space-y-4 bg-white text-black">
+      {errorMsg && <div className="p-3 bg-red-50 border border-red-300 text-red-800 rounded-md">{errorMsg}</div>}
+      {successMsg && <div className="p-3 bg-green-50 border border-green-300 text-green-800 rounded-md">{successMsg}</div>}
 
-      {errorMsg && <div className="p-3 bg-red-50 border border-red-300 text-red-800 rounded">{errorMsg}</div>}
-      {successMsg && <div className="p-3 bg-green-50 border border-green-300 text-green-800 rounded">{successMsg}</div>}
-
-      <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-        <div className="p-4 border border-slate-200 rounded-lg bg-slate-50">
-          <div className="text-slate-600">Tổng giá trị hóa đơn ({invoices.length})</div>
-          <div className="text-lg font-bold mt-1 num-cell text-left">{formatVnd(totalAmount)}</div>
-        </div>
-        <div className="p-4 border border-green-200 rounded-lg bg-green-50">
-          <div className="text-green-800">Đã thu</div>
-          <div className="text-lg font-bold text-green-700 mt-1">{formatVnd(paidAmount)}</div>
-        </div>
-        <div className="p-4 border border-red-200 rounded-lg bg-red-50">
-          <div className="text-red-800">Chưa thu</div>
-          <div className="text-lg font-bold text-red-700 mt-1">{formatVnd(unpaidAmount)}</div>
-        </div>
-      </div>
-
-      <div className="grid grid-cols-1 md:grid-cols-5 gap-3 bg-slate-50 p-3 border border-slate-200 rounded-lg">
-        <div className="relative md:col-span-2">
+      <div className="flex flex-wrap items-center gap-2.5">
+        <div className="relative flex-1 min-w-[200px]">
           <Search className="w-4 h-4 text-slate-400 absolute left-3 top-2.5" />
           <input
             type="text"
             value={filters.keyword}
             onChange={(e) => setFilters({ ...filters, keyword: e.target.value })}
-            placeholder="Tìm mã hóa đơn, mã căn hộ, tên chủ hộ..."
-            className="w-full pl-9 pr-3 py-2 border border-slate-300 rounded bg-white"
+            placeholder="Tìm mã phiếu, căn hộ, chủ hộ..."
+            className="w-full pl-9 pr-3 py-1.5 border border-slate-300 rounded-md bg-white"
           />
         </div>
         <select
           value={filters.householdId}
           onChange={(e) => setFilters({ ...filters, householdId: e.target.value })}
-          className="px-3 py-2 border border-slate-300 rounded bg-white"
+          className="px-3 py-1.5 border border-slate-300 rounded-md bg-white"
         >
-          <option value="">Tất cả hộ gia đình</option>
+          <option value="">Tất cả hộ</option>
           {households.map((h) => (
             <option key={h.id} value={h.id}>
               {h.apartmentCode} - {h.headName}
@@ -132,12 +112,12 @@ export default function InvoicesPage() {
           type="month"
           value={filters.billingPeriod}
           onChange={(e) => setFilters({ ...filters, billingPeriod: e.target.value })}
-          className="px-3 py-2 border border-slate-300 rounded bg-white"
+          className="px-3 py-1.5 border border-slate-300 rounded-md bg-white"
         />
         <select
           value={filters.status}
           onChange={(e) => setFilters({ ...filters, status: e.target.value })}
-          className="px-3 py-2 border border-slate-300 rounded bg-white"
+          className="px-3 py-1.5 border border-slate-300 rounded-md bg-white"
         >
           <option value="ALL">Tất cả trạng thái</option>
           <option value="UNPAID">Chưa thanh toán</option>
@@ -145,42 +125,52 @@ export default function InvoicesPage() {
         </select>
       </div>
 
+      <div className="text-sm text-slate-600 tabular-nums">
+        Tổng ({invoices.length} hóa đơn): <strong className="text-black">{formatVnd(totalAmount)}</strong>
+        <span className="mx-2 text-slate-300">·</span>
+        Đã thu: <strong className="text-emerald-700">{formatVnd(paidAmount)}</strong>
+        <span className="mx-2 text-slate-300">·</span>
+        Chưa thu: <strong className="text-red-700">{formatVnd(unpaidAmount)}</strong>
+      </div>
+
       <div className="border border-slate-200 rounded-lg overflow-x-auto bg-white">
         <table className="w-full border-collapse">
-          <thead className="bg-slate-100 border-b border-slate-200">
+          <thead className="bg-slate-50 border-b border-slate-200">
             <tr>
               <th className="py-2.5 px-3 text-cell">Mã phiếu thu</th>
               <th className="py-2.5 px-3 text-cell">Căn hộ</th>
               <th className="py-2.5 px-3 text-cell">Chủ hộ</th>
               <th className="py-2.5 px-3 text-cell">Kỳ thu</th>
               <th className="py-2.5 px-3 num-cell">Phí dịch vụ</th>
-              <th className="py-2.5 px-3 num-cell">Điện/Nước</th>
-              <th className="py-2.5 px-3 num-cell">Tổng tiền (VNĐ)</th>
-              <th className="py-2.5 px-3 text-cell">Trạng thái</th>
-              <th className="py-2.5 px-3 text-cell">Người thu / Thời gian</th>
-              <th className="py-2.5 px-3 text-center">Thao tác</th>
+              <th className="py-2.5 px-2.5 num-cell">Điện/Nước</th>
+              <th className="py-2.5 px-2.5 num-cell">Gửi xe</th>
+              <th className="py-2.5 px-2.5 num-cell">Tổng tiền</th>
+              <th className="py-2.5 px-2.5 text-cell">Trạng thái</th>
+              <th className="py-2.5 px-2.5 text-cell">Người thu</th>
+              <th className="py-2.5 px-2.5 text-right">Thao tác</th>
             </tr>
           </thead>
           <tbody className="divide-y divide-slate-200">
             {invoices.map((inv) => (
               <tr key={inv.id} className="hover:bg-slate-50">
-                <td className="py-2.5 px-3 text-cell font-mono">{inv.invoiceCode}</td>
-                <td className="py-2.5 px-3 text-cell font-bold text-blue-700">{inv.apartmentCode}</td>
-                <td className="py-2.5 px-3 text-cell">{inv.headName}</td>
-                <td className="py-2.5 px-3 text-cell">{inv.billingPeriod}</td>
-                <td className="py-2.5 px-3 num-cell">{formatVnd(inv.serviceFeeTotal)}</td>
-                <td className="py-2.5 px-3 num-cell">{formatVnd(inv.utilityFeeTotal)}</td>
-                <td className="py-2.5 px-3 num-cell font-bold">{formatVnd(inv.totalAmount)}</td>
-                <td className="py-2.5 px-3 text-cell">
+                <td className="py-2.5 px-2.5 text-cell font-mono whitespace-nowrap">{inv.invoiceCode}</td>
+                <td className="py-2.5 px-2.5 text-cell font-semibold text-blue-700 whitespace-nowrap">{inv.apartmentCode}</td>
+                <td className="py-2.5 px-2.5 text-cell whitespace-nowrap">{inv.headName}</td>
+                <td className="py-2.5 px-2.5 text-cell whitespace-nowrap">{inv.billingPeriod}</td>
+                <td className="py-2.5 px-2.5 num-cell whitespace-nowrap">{formatVnd(inv.serviceFeeTotal)}</td>
+                <td className="py-2.5 px-2.5 num-cell whitespace-nowrap">{formatVnd(inv.utilityFeeTotal)}</td>
+                <td className="py-2.5 px-2.5 num-cell whitespace-nowrap">{formatVnd(inv.parkingFeeTotal || 0)}</td>
+                <td className="py-2.5 px-2.5 num-cell font-semibold whitespace-nowrap">{formatVnd(inv.totalAmount)}</td>
+                <td className="py-2.5 px-2.5 text-cell whitespace-nowrap">
                   <span
-                    className={`px-2 py-0.5 rounded text-xs font-medium ${
+                    className={`inline-flex items-center px-2 py-0.5 rounded text-xs font-medium whitespace-nowrap ${
                       inv.status === 'PAID' ? 'bg-green-100 text-green-800' : 'bg-red-100 text-red-800'
                     }`}
                   >
                     {inv.status === 'PAID' ? 'Đã thu' : 'Chưa thu'}
                   </span>
                 </td>
-                <td className="py-2.5 px-3 text-cell text-slate-600">
+                <td className="py-2.5 px-2.5 text-cell text-slate-600 whitespace-nowrap">
                   {inv.status === 'PAID' ? (
                     <div>
                       <div className="font-medium text-black">{inv.collectedByName || '—'}</div>
@@ -190,18 +180,18 @@ export default function InvoicesPage() {
                     '—'
                   )}
                 </td>
-                <td className="py-2.5 px-3">
-                  <div className="flex items-center justify-center gap-1.5">
+                <td className="py-2.5 px-2.5 text-right whitespace-nowrap">
+                  <div className="inline-flex items-center gap-1.5">
                     <button
                       onClick={() => openDetail(inv.id)}
-                      className="flex items-center gap-1 px-2.5 py-1 border border-slate-300 rounded text-xs hover:bg-slate-100"
+                      className="inline-flex items-center gap-1 px-2.5 py-1 border border-slate-300 rounded text-xs hover:bg-slate-100 whitespace-nowrap"
                     >
                       <Eye className="w-3.5 h-3.5" /> Chi tiết
                     </button>
                     {inv.status === 'UNPAID' && (
                       <button
                         onClick={() => openPayModal(inv)}
-                        className="flex items-center gap-1 px-2.5 py-1 bg-emerald-600 hover:bg-emerald-700 text-white rounded text-xs font-medium"
+                        className="inline-flex items-center gap-1 px-2.5 py-1 bg-blue-600 hover:bg-blue-700 text-white rounded text-xs font-medium whitespace-nowrap"
                       >
                         <Banknote className="w-3.5 h-3.5" /> Thu tiền mặt
                       </button>
@@ -212,7 +202,7 @@ export default function InvoicesPage() {
             ))}
             {invoices.length === 0 && (
               <tr>
-                <td colSpan={10} className="py-8 text-center text-slate-500">
+                <td colSpan={11} className="py-8 text-center text-slate-500">
                   Không có phiếu thu / hóa đơn nào phù hợp
                 </td>
               </tr>

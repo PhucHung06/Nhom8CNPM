@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { Car, FileCheck, ParkingSquare, Plus, Trash2, XCircle } from 'lucide-react';
+import { Plus, Trash2, XCircle } from 'lucide-react';
 import { parkingApi } from '../api/parkingApi';
 import { householdApi } from '../api/householdApi';
 import { getApiErrorMessage } from '../api/axiosClient';
@@ -147,80 +147,71 @@ export default function ParkingPage() {
 
   return (
     <div className="space-y-5 bg-white text-black">
-      <div>
-        <h1 className="text-lg font-bold">Quản lý Bãi đỗ xe & Phương tiện</h1>
-        <p className="text-slate-600">Quản lý lốt đỗ xe, đăng ký phương tiện và hợp đồng thuê chỗ đỗ</p>
-      </div>
-
-      {errorMsg && <div className="p-3 bg-red-50 border border-red-300 text-red-800 rounded">{errorMsg}</div>}
-      {successMsg && <div className="p-3 bg-green-50 border border-green-300 text-green-800 rounded">{successMsg}</div>}
-
-      <div className="grid grid-cols-2 md:grid-cols-5 gap-3">
-        <div className="p-3 border border-slate-200 rounded bg-slate-50">
-          <div className="text-xs text-slate-500">Tổng số lốt</div>
-          <div className="text-lg font-bold num-cell text-left">{summary.totalSlots}</div>
-        </div>
-        <div className="p-3 border border-slate-200 rounded bg-green-50">
-          <div className="text-xs text-slate-600">Lốt còn trống</div>
-          <div className="text-lg font-bold text-green-700 num-cell text-left">{summary.emptySlots}</div>
-        </div>
-        <div className="p-3 border border-slate-200 rounded bg-blue-50">
-          <div className="text-xs text-slate-600">Đang sử dụng</div>
-          <div className="text-lg font-bold text-blue-700 num-cell text-left">{summary.occupiedSlots}</div>
-        </div>
-        <div className="p-3 border border-slate-200 rounded bg-slate-50">
-          <div className="text-xs text-slate-500">Phương tiện</div>
-          <div className="text-lg font-bold num-cell text-left">{summary.activeVehicles}</div>
-        </div>
-        <div className="p-3 border border-slate-200 rounded bg-slate-50">
-          <div className="text-xs text-slate-500">Hợp đồng hiệu lực</div>
-          <div className="text-lg font-bold num-cell text-left">{summary.activeContracts}</div>
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <h1 className="text-lg font-semibold text-black">Bãi đỗ xe</h1>
+        <div className="text-sm text-slate-600 tabular-nums">
+          Trống <strong className="text-emerald-700">{summary.emptySlots}</strong>/{summary.totalSlots} lốt
+          <span className="mx-2 text-slate-300">·</span>
+          <strong className="text-black">{summary.activeVehicles}</strong> xe
+          <span className="mx-2 text-slate-300">·</span>
+          <strong className="text-black">{summary.activeContracts}</strong> hợp đồng
         </div>
       </div>
 
-      <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-200 pb-2">
-        <div className="flex gap-2">
+      {errorMsg && <div className="p-3 bg-red-50 border border-red-300 text-red-800 rounded-md">{errorMsg}</div>}
+      {successMsg && <div className="p-3 bg-green-50 border border-green-300 text-green-800 rounded-md">{successMsg}</div>}
+
+      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-200">
+        <div className="flex gap-5 overflow-x-auto">
           <button
             onClick={() => setTab('slots')}
-            className={`flex items-center gap-1.5 px-4 py-2 rounded font-medium ${
-              tab === 'slots' ? 'bg-blue-600 text-white' : 'bg-slate-100 text-slate-700'
+            className={`pb-2.5 text-sm border-b-2 transition whitespace-nowrap ${
+              tab === 'slots'
+                ? 'border-blue-600 text-blue-600 font-medium'
+                : 'border-transparent text-slate-600 hover:text-black'
             }`}
           >
-            <ParkingSquare className="w-4 h-4" /> Lốt đỗ xe ({slots.length})
+            Lốt đỗ xe ({slots.length})
           </button>
           <button
             onClick={() => setTab('vehicles')}
-            className={`flex items-center gap-1.5 px-4 py-2 rounded font-medium ${
-              tab === 'vehicles' ? 'bg-blue-600 text-white' : 'bg-slate-100 text-slate-700'
+            className={`pb-2.5 text-sm border-b-2 transition whitespace-nowrap ${
+              tab === 'vehicles'
+                ? 'border-blue-600 text-blue-600 font-medium'
+                : 'border-transparent text-slate-600 hover:text-black'
             }`}
           >
-            <Car className="w-4 h-4" /> Phương tiện ({vehicles.length})
+            Phương tiện ({vehicles.length})
           </button>
           <button
             onClick={() => setTab('contracts')}
-            className={`flex items-center gap-1.5 px-4 py-2 rounded font-medium ${
-              tab === 'contracts' ? 'bg-blue-600 text-white' : 'bg-slate-100 text-slate-700'
+            className={`pb-2.5 text-sm border-b-2 transition whitespace-nowrap ${
+              tab === 'contracts'
+                ? 'border-blue-600 text-blue-600 font-medium'
+                : 'border-transparent text-slate-600 hover:text-black'
             }`}
           >
-            <FileCheck className="w-4 h-4" /> Hợp đồng thuê ({contracts.length})
+            Hợp đồng thuê ({contracts.length})
           </button>
         </div>
 
-        {tab === 'slots' && (
-          <button onClick={() => setSlotModal(true)} className="flex items-center gap-1.5 px-3 py-2 bg-blue-600 text-white rounded font-medium">
-            <Plus className="w-4 h-4" /> Thêm lốt đỗ
-          </button>
-        )}
-        {tab === 'vehicles' && (
-          <button onClick={() => setVehicleModal(true)} className="flex items-center gap-1.5 px-3 py-2 bg-blue-600 text-white rounded font-medium">
-            <Plus className="w-4 h-4" /> Đăng ký xe
-          </button>
-        )}
-        {tab === 'contracts' && (
-          <button onClick={() => setContractModal(true)} className="flex items-center gap-1.5 px-3 py-2 bg-blue-600 text-white rounded font-medium">
-            <Plus className="w-4 h-4" /> Cấp lốt / Tạo hợp đồng
-          </button>
-        )}
+        <div className="pb-2">
+          {tab === 'slots' && (
+            <button onClick={() => setSlotModal(true)} className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-blue-600 hover:bg-blue-700 text-white rounded-md font-medium whitespace-nowrap">
+              <Plus className="w-4 h-4" /> Thêm lốt đỗ
+            </button>
+          )}
+          {tab === 'vehicles' && (
+            <button onClick={() => setVehicleModal(true)} className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-blue-600 hover:bg-blue-700 text-white rounded-md font-medium whitespace-nowrap">
+              <Plus className="w-4 h-4" /> Đăng ký xe
+            </button>
+          )}
+          {tab === 'contracts' && (
+            <button onClick={() => setContractModal(true)} className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-blue-600 hover:bg-blue-700 text-white rounded-md font-medium whitespace-nowrap">
+              <Plus className="w-4 h-4" /> Tạo hợp đồng
+            </button>
+          )}
+        </div>
       </div>
 
       {tab === 'slots' && (

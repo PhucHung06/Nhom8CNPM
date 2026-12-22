@@ -5,7 +5,7 @@
 > **Đơn vị thực hiện:** Nhóm 8 (Lớp 172881) — PM: **Hoàng Phúc Hưng** (`202416216`)  
 > **Thời gian Sprint 2:** 02/11/2026 – 15/11/2026 (14 ngày)  
 > **Tài liệu tham chiếu:** [agile_plan.md](./agile_plan.md) và [sprint1.md](./sprint1.md)  
-> **Trạng thái Sprint:** 🟡 **In Progress (Đang triển khai — 0 / 16 SP)**
+> **Trạng thái Sprint:** ✅ **Done (Hoàn thành — 16 / 16 SP)**
 
 ---
 
@@ -23,8 +23,7 @@
   - `EPIC-03`: Quản lý Khoản thu, Đợt thu, Hóa đơn & Thu phí
   - `EPIC-04`: Quản lý Tiện ích Điện / Nước / Internet
 - **Hiện trạng triển khai (đồng bộ `agile_plan.md`):**
-  - 🔄 **In Progress:** `3 SP` (`PB-006` — Quản lý Khoản thu)
-  - 📋 **To Do:** `13 SP` (`PB-007` 5 SP `AT RISK`, `PB-008` 5 SP `AT RISK`, `PB-009` 3 SP)
+  - ✅ **Done (16 / 16 SP):** Hoàn tất toàn bộ `PB-006` (3 SP), `PB-007` (5 SP), `PB-008` (5 SP), `PB-009` (3 SP), pass `Sprint2BillingFormulaUnitTest.java` & `Sprint2IntegrationTest.java`.
 
 ### 1.3. Phân công 7 thành viên Sprint 2 (theo `README.md`)
 
@@ -73,11 +72,11 @@
 
 | AT RISK | ITEM | MÔ TẢ NGẮN | EPIC | PHỤ TRÁCH | SP | START | FINISH | TRẠNG THÁI | PHỤ THUỘC & GHI CHÚ |
 | :---: | :--- | :--- | :---: | :--- | :---: | :---: | :---: | :---: | :--- |
-| 🟢 | **Sprint 2** | **Khoản thu, Điện/Nước (Import Excel), Sinh hóa đơn & Thu tiền mặt** | `EPIC-03`, `EPIC-04` | **Nhóm 8 (PM: Hưng)** | **16** | **02/11/2026** | **15/11/2026** | 🟡 **In Progress** | Đồng bộ 4 mục `PB-006`..`PB-009` theo `agile_plan.md` |
-| 🟢 | **`PB-006` (`US-006`)** | Quản lý Khoản thu (CRUD, Soft Delete, Audit Log) | `EPIC-03` | Hoàng, An Huy | 3 | 02/11/2026 | 04/11/2026 | 🟡 **In Progress** | Khởi động đầu Sprint; làm nền cho công thức tính phí `PB-008` |
-| 🔴 | **`PB-007` (`US-007`)** | Quản lý Hóa đơn Điện/Nước/Internet (Ghi chỉ số, Template & Import Excel) | `EPIC-04` | Quân, An Huy, Ngọc Huy | 5 | 04/11/2026 | 09/11/2026 | ⚪ **To Do** | *AT RISK:* File Excel sai định dạng, chỉ số cuối $\le$ đầu, trùng kỳ thu |
-| 🔴 | **`PB-008` (`US-008`)** | Lập đợt thu & Sinh hóa đơn định kỳ tự động (Idempotent, đóng đợt thu) | `EPIC-03` | Hoàng, Quân, Khang | 5 | 07/11/2026 | 12/11/2026 | ⚪ **To Do** | Phụ thuộc `PB-006`, `PB-007` \| *AT RISK:* Chống sinh trùng & lệch công thức |
-| 🟢 | **`PB-009` (`US-009`)** | Lọc phiếu thu theo hộ/trạng thái & Xác nhận thanh toán tiền mặt (`PAID`) | `EPIC-03` | Quang, Ngọc Huy | 3 | 11/11/2026 | 14/11/2026 | ⚪ **To Do** | Phụ thuộc `PB-008` \| Ghi nhận người thu & cổng tra cứu Cư dân |
+| 🟢 | **Sprint 2** | **Khoản thu, Điện/Nước (Import Excel), Sinh hóa đơn & Thu tiền mặt** | `EPIC-03`, `EPIC-04` | **Nhóm 8 (PM: Hưng)** | **16** | **02/11/2026** | **15/11/2026** | ✅ **Done** | Hoàn tất `PB-006`..`PB-009` (`16/16 SP`) |
+| 🟢 | **`PB-006` (`US-006`)** | Quản lý Khoản thu (CRUD, Soft Delete, Audit Log) | `EPIC-03` | Hoàng, An Huy | 3 | 02/11/2026 | 04/11/2026 | ✅ **Done** | Hoàn tất `FeeController` & `FeesPage.jsx` |
+| 🟢 | **`PB-007` (`US-007`)** | Quản lý Hóa đơn Điện/Nước/Internet (Ghi chỉ số, Template & Import Excel) | `EPIC-04` | Quân, An Huy, Ngọc Huy | 5 | 04/11/2026 | 09/11/2026 | ✅ **Done** | Hoàn tất Apache POI template & import transactional all-or-nothing |
+| 🟢 | **`PB-008` (`US-008`)** | Lập đợt thu & Sinh hóa đơn định kỳ tự động (Idempotent, đóng đợt thu) | `EPIC-03` | Hoàng, Quân, Khang | 5 | 07/11/2026 | 12/11/2026 | ✅ **Done** | Hoàn tất engine tính phí & pass Unit Test công thức |
+| 🟢 | **`PB-009` (`US-009`)** | Lọc phiếu thu theo hộ/trạng thái & Xác nhận thanh toán tiền mặt (`PAID`) | `EPIC-03` | Quang, Ngọc Huy | 3 | 11/11/2026 | 14/11/2026 | ✅ **Done** | Hoàn tất `InvoicesPage.jsx` & tab Hóa đơn cổng Cư dân |
 
 ---
 
@@ -86,24 +85,24 @@
 ### 4.1. `PB-006` (`US-006` | `EPIC-03` | 3 SP): Quản lý Khoản thu
 
 - **Thời gian:** 02/11/2026 – 04/11/2026
-- **Trạng thái:** 🟡 **In Progress**
+- **Trạng thái:** ✅ **Done**
 - **Người phụ trách:** Mai Huy Hoàng (Backend), Đào An Huy (Frontend)
 - **Tiêu chí chấp nhận (AC):**
   - CRUD danh mục khoản thu với **tên phí duy nhất** (`UNIQUE`), phân loại **Bắt buộc (`MANDATORY`) / Tự nguyện (`VOLUNTARY`)**.
   - Đơn giá $\ge 0$ (`unit_price >= 0`), hỗ trợ đơn vị tính **`m²` (`M2`)**, **`người` (`PERSON`)**, **`hộ` (`HOUSEHOLD`)**.
   - Xóa khoản thu áp dụng **Soft Delete** (`is_deleted = true`) và ghi **Audit Log** đầy đủ mọi thao tác thêm/sửa/xóa.
 - **Nhiệm vụ cụ thể (Subtasks):**
-  - [ ] **Database & Entity:** Tạo bảng `fee_items` trong `V5__sprint2_finance_utilities.sql`, Entity `FeeItem`, Repository `FeeItemRepository` (kiểm tra trùng tên phí chưa xóa mềm).
-  - [ ] **Backend API:** `FeeController` & `FeeService` (`/api/fees`: `GET` lọc từ khóa/loại phí/trạng thái, `POST`, `PUT /{id}`, `DELETE /{id}` Soft Delete kèm `@LogAudit`).
-  - [ ] **Frontend UI:** Trang `FeesPage.jsx` với bảng dữ liệu font Arial 14px, chữ căn trái, đơn giá VNĐ căn phải (`tabular-nums`), modal Thêm/Sửa/Xóa mềm.
-  - [ ] **QA/Test:** Kiểm thử trùng tên phí (409), đơn giá âm (400 `VALIDATION_ERROR`), RBAC `RESIDENT` bị chặn HTTP 403, kiểm tra bản ghi `audit_logs`.
+  - [x] **Database & Entity:** Tạo bảng `fee_items` trong [V5__sprint2_finance_utilities.sql](../server/src/main/resources/db/migration/V5__sprint2_finance_utilities.sql), Entity `FeeItem`, Repository `FeeItemRepository`.
+  - [x] **Backend API:** [FeeController.java](../server/src/main/java/com/hust/se/bluemoon/controller/FeeController.java) & `FeeService` (`/api/fees`: `GET`, `POST`, `PUT /{id}`, `DELETE /{id}` Soft Delete kèm `@LogAudit`).
+  - [x] **Frontend UI:** Trang [FeesPage.jsx](../client/src/pages/FeesPage.jsx) với bảng dữ liệu font Arial 14px, chữ căn trái, đơn giá VNĐ căn phải (`tabular-nums`), modal Thêm/Sửa/Xóa mềm.
+  - [x] **QA/Test:** Kiểm thử trùng tên phí (409), đơn giá âm (400), RBAC 403 & Audit Log trong [Sprint2IntegrationTest.java](../server/src/test/java/com/hust/se/bluemoon/Sprint2IntegrationTest.java).
 
 ---
 
 ### 4.2. `PB-007` (`US-007` | `EPIC-04` | 5 SP | `AT RISK`): Quản lý Hóa đơn Điện / Nước / Internet
 
 - **Thời gian:** 04/11/2026 – 09/11/2026
-- **Trạng thái:** ⚪ **To Do** _(AT RISK)_
+- **Trạng thái:** ✅ **Done**
 - **Người phụ trách:** Đỗ Tràng Minh Quân (Backend/Excel), Đào An Huy (Frontend), Phạm Ngọc Huy (Cư dân & QA)
 - **Tiêu chí chấp nhận (AC):**
   - Ghi nhận chỉ số hàng tháng (`YYYY-MM`) cho từng hộ `ACTIVE`; **chỉ số cuối $>$ chỉ số đầu** (`new_index > old_index` đối với Điện/Nước).
@@ -111,19 +110,19 @@
   - **Import chỉ số hàng loạt từ Excel:** Validate toàn bộ các dòng trước khi commit transaction (`@Transactional` — all-or-nothing); nếu có dòng lỗi (sai mã hộ/căn hộ, chỉ số âm, chỉ số cuối $\le$ đầu, trùng kỳ) thì rollback toàn bộ và trả danh sách lỗi chi tiết theo từng số dòng.
   - **Cư dân (`RESIDENT`):** Xem được danh sách hóa đơn/chỉ số điện, nước, internet của chính hộ mình.
 - **Nhiệm vụ cụ thể (Subtasks):**
-  - [ ] **Database & Entity:** Tạo bảng `utility_readings` với `UNIQUE(household_id, billing_period, service_type)`, Entity `UtilityReading`, Repository `UtilityReadingRepository`.
-  - [ ] **Backend Ghi chỉ số & Template:** API `GET /api/utilities`, `POST /api/utilities`, `PUT /api/utilities/{id}`, `DELETE /api/utilities/{id}` (Soft Delete) và `GET /api/utilities/template` (Apache POI xuất `.xlsx`).
-  - [ ] **Backend Import Excel Transactional:** API `POST /api/utilities/import` (`MultipartFile`), kiểm tra định dạng `.xlsx`, parse & validate toàn bộ dòng trước khi lưu, trả lỗi theo dòng nếu có sai sót.
-  - [ ] **Cổng Cư dân:** API `GET /api/resident/utilities` chỉ lọc theo `household_id` của user đang đăng nhập.
-  - [ ] **Frontend UI:** Trang `UtilitiesPage.jsx` (lọc kỳ thu/loại dịch vụ, modal nhập tay, nút Tải template Excel, modal Import Excel hiển thị bảng lỗi theo dòng) + tab xem chỉ số điện/nước trong `ResidentHomePage.jsx`.
-  - [ ] **QA/Test:** Unit & Integration Test cho file Excel hợp lệ, sai định dạng, chỉ số cuối $\le$ đầu, trùng kỳ thu và kiểm tra rollback transaction.
+  - [x] **Database & Entity:** Tạo bảng `utility_readings` với `UNIQUE(household_id, billing_period, service_type)`, Entity `UtilityReading`, Repository `UtilityReadingRepository`.
+  - [x] **Backend Ghi chỉ số & Template:** API `GET/POST/PUT/DELETE /api/utilities` (Soft Delete) và `GET /api/utilities/template` (Apache POI) tại [UtilityController.java](../server/src/main/java/com/hust/se/bluemoon/controller/UtilityController.java).
+  - [x] **Backend Import Excel Transactional:** API `POST /api/utilities/import` (`MultipartFile`) validate toàn bộ dòng trước khi lưu, rollback nếu có lỗi.
+  - [x] **Cổng Cư dân:** API `GET /api/resident/utilities` chỉ lọc theo `household_id` của user đang đăng nhập.
+  - [x] **Frontend UI:** Trang [UtilitiesPage.jsx](../client/src/pages/UtilitiesPage.jsx) + tab xem chỉ số điện/nước trong [ResidentHomePage.jsx](../client/src/pages/ResidentHomePage.jsx).
+  - [x] **QA/Test:** Pass kiểm thử trong [Sprint2IntegrationTest.java](../server/src/test/java/com/hust/se/bluemoon/Sprint2IntegrationTest.java).
 
 ---
 
 ### 4.3. `PB-008` (`US-008` | `EPIC-03` | 5 SP | `AT RISK`): Lập đợt thu & Sinh hóa đơn định kỳ tự động
 
 - **Thời gian:** 07/11/2026 – 12/11/2026
-- **Trạng thái:** ⚪ **To Do** _(AT RISK)_
+- **Trạng thái:** ✅ **Done**
 - **Người phụ trách:** Mai Huy Hoàng (DB/Entity), Đỗ Tràng Minh Quân (Engine tính phí & Unit Test), Nguyễn Trung Khang (Fullstack UI)
 - **Tiêu chí chấp nhận (AC):**
   - Lập đợt thu theo kỳ (`YYYY-MM`) và **tự động sinh hóa đơn** cho tất cả hộ đang ở (`ACTIVE`) trong cùng `@Transactional`.
@@ -135,18 +134,18 @@
   - **Chống tạo trùng kỳ thu (Idempotent):** Không cho phép tạo trùng đợt thu hoặc sinh trùng hóa đơn cho cùng `(household_id, billing_period)` nhờ ràng buộc DB `UNIQUE` và kiểm tra nghiệp vụ.
   - Hỗ trợ **Đóng đợt thu (`CLOSED`)**: Sau khi đóng, khóa sinh thêm/chỉnh sửa hóa đơn của kỳ đó và ghi Audit Log.
 - **Nhiệm vụ cụ thể (Subtasks):**
-  - [ ] **Database & Entity:** Tạo bảng `billing_cycles`, `invoices`, `invoice_items` với `UNIQUE(household_id, billing_period)`, Entity & Repository tương ứng.
-  - [ ] **Engine Sinh hóa đơn Idempotent:** `BillingCycleService` tính tổng phí dịch vụ + điện/nước cho tất cả hộ `ACTIVE`, lưu `invoices` + `invoice_items`, gắn `@LogAudit`.
-  - [ ] **Backend API:** `POST /api/billing-cycles`, `POST /api/billing-cycles/{id}/generate-invoices`, `PUT /api/billing-cycles/{id}/close`, `GET /api/billing-cycles`.
-  - [ ] **Frontend UI:** Trang `BillingCyclesPage.jsx` — lập đợt thu mới, nút "Sinh hóa đơn tự động" hiển thị tóm tắt số hộ đã sinh & tổng tiền, nút "Đóng đợt thu" có xác nhận, xem chi tiết các khoản trong hóa đơn.
-  - [ ] **QA/Test:** Viết Unit Test kiểm chứng công thức tính phí (`M2`, `PERSON`, `HOUSEHOLD` + tiện ích), test gọi sinh hóa đơn 2 lần (Idempotent / chống trùng) và test khóa chỉnh sửa khi `CLOSED`.
+  - [x] **Database & Entity:** Tạo bảng `billing_cycles`, `invoices`, `invoice_items` với `UNIQUE(household_id, billing_period)`.
+  - [x] **Engine Sinh hóa đơn Idempotent:** `BillingCycleService` tính tổng phí dịch vụ + điện/nước cho tất cả hộ `ACTIVE`, gắn `@LogAudit`.
+  - [x] **Backend API:** [BillingCycleController.java](../server/src/main/java/com/hust/se/bluemoon/controller/BillingCycleController.java) (`POST`, `/{id}/generate-invoices`, `/{id}/close`, `GET`).
+  - [x] **Frontend UI:** Trang [BillingCyclesPage.jsx](../client/src/pages/BillingCyclesPage.jsx).
+  - [x] **QA/Test:** Pass [Sprint2BillingFormulaUnitTest.java](../server/src/test/java/com/hust/se/bluemoon/Sprint2BillingFormulaUnitTest.java) & [Sprint2IntegrationTest.java](../server/src/test/java/com/hust/se/bluemoon/Sprint2IntegrationTest.java).
 
 ---
 
 ### 4.4. `PB-009` (`US-009` | `EPIC-03` | 3 SP): Lọc phiếu thu & Xác nhận thanh toán tiền mặt
 
 - **Thời gian:** 11/11/2026 – 14/11/2026
-- **Trạng thái:** ⚪ **To Do**
+- **Trạng thái:** ✅ **Done**
 - **Người phụ trách:** Nguyễn Đức Quang (Fullstack), Phạm Ngọc Huy (Cư dân & QA)
 - **Tiêu chí chấp nhận (AC):**
   - Lọc danh sách phiếu thu / hóa đơn nhanh theo **hộ gia đình / mã căn hộ**, **kỳ thu** và **trạng thái (`UNPAID` / `PAID`)** với độ trễ $\le 200\text{ ms}$.
@@ -154,10 +153,10 @@
   - Chặn xác nhận trùng nếu hóa đơn đã ở trạng thái `PAID`.
   - **Cư dân (`RESIDENT`):** Xem danh sách hóa đơn và trạng thái đã đóng/chưa đóng của hộ mình.
 - **Nhiệm vụ cụ thể (Subtasks):**
-  - [ ] **Backend API:** `InvoiceController` & `InvoiceService` (`/api/invoices`: `GET` lọc theo `householdId`/`billingPeriod`/`status`/`keyword`, `GET /{id}` chi tiết `invoice_items`, `PUT /{id}/pay-cash` gắn `@LogAudit`).
-  - [ ] **Cổng Cư dân:** API `GET /api/resident/invoices` chỉ trả hóa đơn thuộc `household_id` của user đang đăng nhập (chặn IDOR).
-  - [ ] **Frontend UI:** Trang `InvoicesPage.jsx` (bộ lọc đa điều kiện, bảng số tiền VNĐ căn phải, modal xem chi tiết khoản thu, nút "Xác nhận thu tiền mặt") + tab Hóa đơn trong `ResidentHomePage.jsx`.
-  - [ ] **QA/Test:** Kiểm thử luồng thu tiền mặt thành công, chặn thu trùng 2 lần (409/400), kiểm tra Audit Log ghi nhận `collected_by`, và test RBAC 403 / IDOR.
+  - [x] **Backend API:** [InvoiceController.java](../server/src/main/java/com/hust/se/bluemoon/controller/InvoiceController.java) & `InvoiceService` (`GET`, `GET /{id}`, `PUT /{id}/pay-cash` kèm `@LogAudit`).
+  - [x] **Cổng Cư dân:** API `GET /api/resident/invoices` chỉ trả hóa đơn thuộc `household_id` của user đang đăng nhập.
+  - [x] **Frontend UI:** Trang [InvoicesPage.jsx](../client/src/pages/InvoicesPage.jsx) + tab Hóa đơn trong [ResidentHomePage.jsx](../client/src/pages/ResidentHomePage.jsx).
+  - [x] **QA/Test:** Pass kiểm thử trong [Sprint2IntegrationTest.java](../server/src/test/java/com/hust/se/bluemoon/Sprint2IntegrationTest.java).
 
 ---
 
@@ -241,4 +240,4 @@ Một Backlog Item (`PB-006`..`PB-009`) chỉ được chuyển sang trạng th�
 - **Commit Message:** Gắn mã Backlog Item ở đầu commit:
   - `feat(PB-006): add CRUD API and soft delete for fee items`
   - `test(PB-007): add validation unit tests for meter reading import`
-- **Pull Request (PR):** Ghi rõ mã `PB-xxx` / `US-xxx`, danh sách `AC` đã kiểm thử và yêu cầu tối thiểu 1 reviewer approve trước khi merge vào `develop` / `main`.
+- **Pull Request (PR):** Ghi rõ mã `PB-xxx` / `US-xxx`, danh sách `AC` đã kiểm thử và yêu cầu tối thiểu 1 reviewer approve trước khi merge trực tiếp vào **`main`**.

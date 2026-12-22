@@ -8,4 +8,5 @@ export const paymentApi = {
     return axiosClient.get('/payments/transactions', { params: cleanParams });
   },
   verifyVnPayReturn: (queryString) => axiosClient.get(`/payments/vnpay/return${queryString}`),
+  confirmMockVnPay: (payload) => axiosClient.post('/payments/vnpay/mock-confirm', payload),
 };

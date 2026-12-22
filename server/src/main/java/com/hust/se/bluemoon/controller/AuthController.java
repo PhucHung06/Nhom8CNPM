@@ -69,6 +69,11 @@ public class AuthController {
         return ResponseEntity.ok(Map.of("message", "Đổi mật khẩu thành công"));
     }
 
+    @PutMapping("/profile")
+    public ResponseEntity<LoginResponse> updateProfile(@Valid @RequestBody UpdateProfileRequest request) {
+        return ResponseEntity.ok(authService.updateCurrentUserProfile(request));
+    }
+
     @GetMapping("/me")
     public ResponseEntity<LoginResponse> getCurrentUser() {
         return ResponseEntity.ok(authService.getCurrentUserProfile());

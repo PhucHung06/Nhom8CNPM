@@ -112,73 +112,67 @@ export default function BillingCyclesPage() {
   };
 
   return (
-    <div className="space-y-5 bg-white text-black">
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <div>
-          <h1 className="text-lg font-bold text-black">Lập Đợt thu & Sinh Hóa đơn Định kỳ</h1>
-          <p className="text-slate-600">Tự động tính phí Bắt buộc + Điện/Nước/Internet cho mọi hộ ACTIVE (Idempotent)</p>
-        </div>
+    <div className="space-y-4 bg-white text-black">
+      <div className="flex justify-end">
         <button
           onClick={openCreate}
-          className="flex items-center gap-1.5 px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white rounded font-medium"
+          className="inline-flex items-center gap-1.5 px-3.5 py-1.5 bg-blue-600 hover:bg-blue-700 text-white rounded-md font-medium whitespace-nowrap"
         >
-          <Plus className="w-4 h-4" /> Lập đợt thu mới
+          <Plus className="w-4 h-4" /> Lập đợt thu
         </button>
       </div>
 
-      {errorMsg && <div className="p-3 bg-red-50 border border-red-300 text-red-800 rounded">{errorMsg}</div>}
-      {summaryMsg && <div className="p-3 bg-green-50 border border-green-300 text-green-800 rounded">{summaryMsg}</div>}
+      {errorMsg && <div className="p-3 bg-red-50 border border-red-300 text-red-800 rounded-md">{errorMsg}</div>}
+      {summaryMsg && <div className="p-3 bg-green-50 border border-green-300 text-green-800 rounded-md">{summaryMsg}</div>}
 
       <div className="border border-slate-200 rounded-lg overflow-x-auto bg-white">
         <table className="w-full border-collapse">
-          <thead className="bg-slate-100 border-b border-slate-200">
+          <thead className="bg-slate-50 border-b border-slate-200">
             <tr>
               <th className="py-2.5 px-3 text-cell">Tên đợt thu</th>
               <th className="py-2.5 px-3 text-cell">Kỳ thu</th>
               <th className="py-2.5 px-3 text-cell">Hạn đóng</th>
               <th className="py-2.5 px-3 text-cell">Trạng thái</th>
-              <th className="py-2.5 px-3 num-cell">Số hóa đơn</th>
-              <th className="py-2.5 px-3 num-cell">Đã thu / Tổng</th>
-              <th className="py-2.5 px-3 num-cell">Tổng tiền (VNĐ)</th>
-              <th className="py-2.5 px-3 num-cell">Đã thu (VNĐ)</th>
-              <th className="py-2.5 px-3 text-center">Thao tác</th>
+              <th className="py-2.5 px-3 num-cell">Đã thu</th>
+              <th className="py-2.5 px-3 num-cell">Tổng tiền</th>
+              <th className="py-2.5 px-3 num-cell">Tiền đã thu</th>
+              <th className="py-2.5 px-3 text-right">Thao tác</th>
             </tr>
           </thead>
           <tbody className="divide-y divide-slate-200">
             {cycles.map((c) => (
               <tr key={c.id} className="hover:bg-slate-50">
-                <td className="py-2.5 px-3 text-cell font-semibold">{c.cycleName}</td>
-                <td className="py-2.5 px-3 text-cell font-mono">{c.billingPeriod}</td>
-                <td className="py-2.5 px-3 text-cell">{c.dueDate}</td>
-                <td className="py-2.5 px-3 text-cell">
+                <td className="py-2.5 px-3 text-cell font-medium whitespace-nowrap">{c.cycleName}</td>
+                <td className="py-2.5 px-3 text-cell font-mono whitespace-nowrap">{c.billingPeriod}</td>
+                <td className="py-2.5 px-3 text-cell whitespace-nowrap">{c.dueDate}</td>
+                <td className="py-2.5 px-3 text-cell whitespace-nowrap">
                   <span
-                    className={`px-2 py-0.5 rounded text-xs font-medium ${
+                    className={`inline-flex items-center px-2 py-0.5 rounded text-xs font-medium whitespace-nowrap ${
                       c.status === 'OPEN' ? 'bg-green-100 text-green-800' : 'bg-slate-200 text-slate-700'
                     }`}
                   >
-                    {c.status === 'OPEN' ? 'Đang mở (OPEN)' : 'Đã đóng (CLOSED)'}
+                    {c.status === 'OPEN' ? 'Đang mở' : 'Đã đóng'}
                   </span>
                 </td>
-                <td className="py-2.5 px-3 num-cell">{c.invoiceCount}</td>
-                <td className="py-2.5 px-3 num-cell">
+                <td className="py-2.5 px-3 num-cell whitespace-nowrap">
                   {c.paidCount} / {c.invoiceCount}
                 </td>
-                <td className="py-2.5 px-3 num-cell font-bold">{formatVnd(c.totalAmount)}</td>
-                <td className="py-2.5 px-3 num-cell text-green-700 font-medium">{formatVnd(c.paidAmount)}</td>
-                <td className="py-2.5 px-3">
-                  <div className="flex items-center justify-center gap-1.5">
+                <td className="py-2.5 px-3 num-cell font-semibold whitespace-nowrap">{formatVnd(c.totalAmount)}</td>
+                <td className="py-2.5 px-3 num-cell text-emerald-700 font-medium whitespace-nowrap">{formatVnd(c.paidAmount)}</td>
+                <td className="py-2.5 px-3 text-right whitespace-nowrap">
+                  <div className="inline-flex items-center gap-1.5">
                     {c.status === 'OPEN' && (
                       <>
                         <button
                           onClick={() => handleGenerate(c)}
-                          className="flex items-center gap-1 px-2.5 py-1 bg-blue-600 hover:bg-blue-700 text-white rounded text-xs font-medium"
-                          title="Sinh hóa đơn tự động cho hộ ACTIVE"
+                          className="inline-flex items-center gap-1 px-2.5 py-1 bg-blue-600 hover:bg-blue-700 text-white rounded text-xs font-medium whitespace-nowrap"
+                          title="Sinh hóa đơn tự động"
                         >
                           <Play className="w-3 h-3" /> Sinh hóa đơn
                         </button>
                         <button
                           onClick={() => handleCloseCycle(c)}
-                          className="flex items-center gap-1 px-2.5 py-1 border border-amber-300 text-amber-800 hover:bg-amber-50 rounded text-xs font-medium"
+                          className="inline-flex items-center gap-1 px-2.5 py-1 border border-slate-300 text-slate-700 hover:bg-slate-100 rounded text-xs font-medium whitespace-nowrap"
                           title="Đóng đợt thu"
                         >
                           <Lock className="w-3 h-3" /> Đóng
@@ -187,7 +181,7 @@ export default function BillingCyclesPage() {
                     )}
                     <button
                       onClick={() => handleViewInvoices(c)}
-                      className="flex items-center gap-1 px-2.5 py-1 border border-slate-300 hover:bg-slate-100 rounded text-xs font-medium"
+                      className="inline-flex items-center gap-1 px-2.5 py-1 border border-slate-300 hover:bg-slate-100 rounded text-xs font-medium whitespace-nowrap"
                       title="Xem danh sách hóa đơn"
                     >
                       <Eye className="w-3 h-3" /> Hóa đơn
@@ -198,7 +192,7 @@ export default function BillingCyclesPage() {
             ))}
             {cycles.length === 0 && (
               <tr>
-                <td colSpan={9} className="py-8 text-center text-slate-500">
+                <td colSpan={8} className="py-8 text-center text-slate-500">
                   Chưa có đợt thu nào được tạo
                 </td>
               </tr>

@@ -48,7 +48,6 @@ public class VnPayService {
         if (householdId == null) {
             throw BusinessException.forbidden("Tài khoản của bạn chưa được gắn với hộ gia đình nào");
         }
-        ensureVnPayConfigured();
         Invoice invoice = invoiceRepository.findDetailById(invoiceId)
                 .orElseThrow(() -> BusinessException.notFound("Không tìm thấy hóa đơn có ID: " + invoiceId));
         if (!invoice.getHousehold().getId().equals(householdId)) {
@@ -65,6 +64,30 @@ public class VnPayService {
         String txnRef = invoice.getInvoiceCode().replaceAll("[^A-Za-z0-9]", "")
                 + nowVn.format(DateTimeFormatter.ofPattern("yyyyMMddHHmmss"))
                 + String.format("%03d", new Random().nextInt(1000));
+
+        // Chế độ thanh toán giả lập khi máy chủ chưa cấu hình VNPAY thật
+        if (!isVnPayConfigured()) {
+            PaymentTransaction mockTxn = PaymentTransaction.builder()
+                    .invoice(invoice)
+                    .txnRef(txnRef)
+                    .amount(invoice.getTotalAmount())
+                    .status(PaymentTransactionStatus.PENDING)
+                    .rawQuery("MOCK_VNPAY")
+                    .build();
+            paymentTransactionRepository.save(mockTxn);
+
+            String mockUrl = returnUrl
+                    + "?mock=true&vnp_TxnRef=" + txnRef
+                    + "&invoiceCode=" + invoice.getInvoiceCode()
+                    + "&amount=" + invoice.getTotalAmount().toPlainString();
+
+            return VnPayUrlResponse.builder()
+                    .paymentUrl(mockUrl)
+                    .txnRef(txnRef)
+                    .invoiceCode(invoice.getInvoiceCode())
+                    .amount(invoice.getTotalAmount())
+                    .build();
+        }
 
         long vnpAmount = invoice.getTotalAmount()
                 .multiply(BigDecimal.valueOf(100))
@@ -223,10 +246,60 @@ public class VnPayService {
                 .toList();
     }
 
-    private void ensureVnPayConfigured() {
-        if (tmnCode == null || tmnCode.isBlank() || hashSecret == null || hashSecret.isBlank()) {
-            throw BusinessException.badRequest("Cấu hình thanh toán VNPAY chưa được thiết lập trên máy chủ");
+    @Transactional
+    @LogAudit(action = "MOCK_VNPAY_CONFIRM", targetTable = "payment_transactions")
+    public Map<String, Object> confirmMockPayment(String txnRef, boolean success, String bankCode) {
+        if (isVnPayConfigured()) {
+            throw BusinessException.badRequest("Cổng thanh toán giả lập đã tắt khi cấu hình VNPAY thật");
         }
+        if (txnRef == null || txnRef.isBlank()) {
+            throw BusinessException.badRequest("Thiếu mã giao dịch");
+        }
+        PaymentTransaction txn = paymentTransactionRepository.findByTxnRefWithInvoice(txnRef.trim())
+                .orElseThrow(() -> BusinessException.notFound("Không tìm thấy giao dịch: " + txnRef));
+
+        LocalDateTime nowVn = LocalDateTime.now(VN_ZONE);
+        String chosenBank = (bankCode != null && !bankCode.isBlank()) ? bankCode.trim().toUpperCase() : "NCB";
+
+        if (txn.getStatus() != PaymentTransactionStatus.SUCCESS) {
+            txn.setBankCode(chosenBank);
+            txn.setPayDate(nowVn.format(VNP_DATE_FORMAT));
+            txn.setVnpTransactionNo("MOCK" + nowVn.format(DateTimeFormatter.ofPattern("HHmmssSSS")));
+            txn.setVnpResponseCode(success ? "00" : "24");
+            txn.setStatus(success ? PaymentTransactionStatus.SUCCESS : PaymentTransactionStatus.FAILED);
+            txn.setRawQuery("MOCK_VNPAY_" + (success ? "SUCCESS" : "CANCELLED") + "_" + chosenBank);
+            paymentTransactionRepository.save(txn);
+
+            if (success) {
+                Invoice invoice = txn.getInvoice();
+                if (invoice.getStatus() != InvoiceStatus.PAID) {
+                    invoice.setStatus(InvoiceStatus.PAID);
+                    invoice.setPaymentMethod(PaymentMethod.VNPAY);
+                    invoice.setPaidAt(LocalDateTime.now());
+                    invoiceRepository.save(invoice);
+                }
+            }
+        }
+
+        Map<String, Object> result = new LinkedHashMap<>();
+        result.put("validSignature", true);
+        result.put("mock", true);
+        result.put("txnRef", txn.getTxnRef());
+        result.put("responseCode", txn.getVnpResponseCode());
+        result.put("vnpTransactionNo", txn.getVnpTransactionNo());
+        result.put("bankCode", txn.getBankCode());
+        result.put("invoiceCode", txn.getInvoice().getInvoiceCode());
+        result.put("amount", txn.getAmount());
+        result.put("status", txn.getStatus().name());
+        result.put("success", txn.getStatus() == PaymentTransactionStatus.SUCCESS);
+        result.put("message", txn.getStatus() == PaymentTransactionStatus.SUCCESS
+                ? "Thanh toán hóa đơn (giả lập VNPAY) thành công!"
+                : "Bạn đã hủy giao dịch thanh toán giả lập.");
+        return result;
+    }
+
+    private boolean isVnPayConfigured() {
+        return tmnCode != null && !tmnCode.isBlank() && hashSecret != null && !hashSecret.isBlank();
     }
 
     private String normalizeClientIp(String clientIp) {

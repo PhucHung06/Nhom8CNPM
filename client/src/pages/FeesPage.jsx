@@ -98,7 +98,7 @@ export default function FeesPage() {
   };
 
   const handleDelete = async (fee) => {
-    if (!window.confirm(`Xác nhận xóa mềm khoản thu "${fee.feeName}"?`)) return;
+    if (!window.confirm(`Xác nhận xóa khoản thu "${fee.feeName}"?`)) return;
     try {
       await feeApi.remove(fee.id);
       loadFees();
@@ -108,37 +108,24 @@ export default function FeesPage() {
   };
 
   return (
-    <div className="space-y-5 bg-white text-black">
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <div>
-          <h1 className="text-lg font-bold text-black">Quản lý Khoản thu</h1>
-          <p className="text-slate-600">Danh mục phí bắt buộc / tự nguyện, đơn giá VNĐ và đơn vị tính</p>
-        </div>
-        <button
-          onClick={openCreate}
-          className="flex items-center gap-1.5 px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white rounded font-medium"
-        >
-          <Plus className="w-4 h-4" /> Thêm khoản thu
-        </button>
-      </div>
+    <div className="space-y-4 bg-white text-black">
+      {errorMsg && <div className="p-3 bg-red-50 border border-red-300 text-red-800 rounded-md">{errorMsg}</div>}
 
-      {errorMsg && <div className="p-3 bg-red-50 border border-red-300 text-red-800 rounded">{errorMsg}</div>}
-
-      <div className="grid grid-cols-1 md:grid-cols-4 gap-3 bg-slate-50 p-3 border border-slate-200 rounded-lg">
-        <div className="relative md:col-span-2">
+      <div className="flex flex-wrap items-center gap-2.5">
+        <div className="relative flex-1 min-w-[200px]">
           <Search className="w-4 h-4 text-slate-400 absolute left-3 top-2.5" />
           <input
             type="text"
             value={filters.keyword}
             onChange={(e) => setFilters({ ...filters, keyword: e.target.value })}
-            placeholder="Tìm theo tên khoản thu hoặc mô tả..."
-            className="w-full pl-9 pr-3 py-2 border border-slate-300 rounded bg-white"
+            placeholder="Tìm theo tên khoản thu..."
+            className="w-full pl-9 pr-3 py-1.5 border border-slate-300 rounded-md bg-white"
           />
         </div>
         <select
           value={filters.feeType}
           onChange={(e) => setFilters({ ...filters, feeType: e.target.value })}
-          className="px-3 py-2 border border-slate-300 rounded bg-white"
+          className="px-3 py-1.5 border border-slate-300 rounded-md bg-white"
         >
           <option value="ALL">Tất cả loại phí</option>
           <option value="MANDATORY">Bắt buộc</option>
@@ -147,25 +134,30 @@ export default function FeesPage() {
         <select
           value={filters.isActive}
           onChange={(e) => setFilters({ ...filters, isActive: e.target.value })}
-          className="px-3 py-2 border border-slate-300 rounded bg-white"
+          className="px-3 py-1.5 border border-slate-300 rounded-md bg-white"
         >
           <option value="ALL">Tất cả trạng thái</option>
           <option value="true">Đang áp dụng</option>
           <option value="false">Tạm ngưng</option>
         </select>
+        <button
+          onClick={openCreate}
+          className="inline-flex items-center gap-1.5 px-3.5 py-1.5 bg-blue-600 hover:bg-blue-700 text-white rounded-md font-medium whitespace-nowrap"
+        >
+          <Plus className="w-4 h-4" /> Thêm khoản thu
+        </button>
       </div>
 
       <div className="border border-slate-200 rounded-lg overflow-x-auto bg-white">
         <table className="w-full border-collapse">
-          <thead className="bg-slate-100 border-b border-slate-200">
+          <thead className="bg-slate-50 border-b border-slate-200">
             <tr>
               <th className="py-2.5 px-3 text-cell">Tên khoản thu</th>
               <th className="py-2.5 px-3 text-cell">Loại phí</th>
               <th className="py-2.5 px-3 text-cell">Đơn vị tính</th>
               <th className="py-2.5 px-3 num-cell">Đơn giá (VNĐ)</th>
               <th className="py-2.5 px-3 text-cell">Trạng thái</th>
-              <th className="py-2.5 px-3 text-cell">Mô tả</th>
-              <th className="py-2.5 px-3 text-center">Thao tác</th>
+              <th className="py-2.5 px-3 text-right">Thao tác</th>
             </tr>
           </thead>
           <tbody className="divide-y divide-slate-200">
@@ -176,26 +168,25 @@ export default function FeesPage() {
               };
               return (
                 <tr key={fee.id} className="hover:bg-slate-50">
-                  <td className="py-2.5 px-3 text-cell font-semibold">{fee.feeName}</td>
-                  <td className="py-2.5 px-3 text-cell">
-                    <span className={`px-2 py-0.5 rounded text-xs font-medium ${typeBadge.cls}`}>
+                  <td className="py-2.5 px-3 text-cell font-medium whitespace-nowrap">{fee.feeName}</td>
+                  <td className="py-2.5 px-3 text-cell whitespace-nowrap">
+                    <span className={`inline-flex items-center px-2 py-0.5 rounded text-xs font-medium whitespace-nowrap ${typeBadge.cls}`}>
                       {typeBadge.text}
                     </span>
                   </td>
-                  <td className="py-2.5 px-3 text-cell">{UNIT_LABELS[fee.unit] || fee.unit}</td>
-                  <td className="py-2.5 px-3 num-cell font-medium">{formatVnd(fee.unitPrice)}</td>
-                  <td className="py-2.5 px-3 text-cell">
+                  <td className="py-2.5 px-3 text-cell whitespace-nowrap">{UNIT_LABELS[fee.unit] || fee.unit}</td>
+                  <td className="py-2.5 px-3 num-cell font-medium whitespace-nowrap">{formatVnd(fee.unitPrice)}</td>
+                  <td className="py-2.5 px-3 text-cell whitespace-nowrap">
                     <span
-                      className={`px-2 py-0.5 rounded text-xs font-medium ${
+                      className={`inline-flex items-center px-2 py-0.5 rounded text-xs font-medium whitespace-nowrap ${
                         fee.isActive ? 'bg-green-100 text-green-800' : 'bg-slate-200 text-slate-700'
                       }`}
                     >
                       {fee.isActive ? 'Đang áp dụng' : 'Tạm ngưng'}
                     </span>
                   </td>
-                  <td className="py-2.5 px-3 text-cell text-slate-600">{fee.description || '—'}</td>
-                  <td className="py-2.5 px-3">
-                    <div className="flex items-center justify-center gap-2">
+                  <td className="py-2.5 px-3 text-right whitespace-nowrap">
+                    <div className="inline-flex items-center gap-1.5">
                       <button
                         onClick={() => openEdit(fee)}
                         className="p-1.5 border border-slate-300 rounded hover:bg-slate-100"
@@ -206,7 +197,7 @@ export default function FeesPage() {
                       <button
                         onClick={() => handleDelete(fee)}
                         className="p-1.5 border border-red-200 text-red-600 rounded hover:bg-red-50"
-                        title="Xóa mềm"
+                        title="Xóa"
                       >
                         <Trash2 className="w-3.5 h-3.5" />
                       </button>
@@ -217,7 +208,7 @@ export default function FeesPage() {
             })}
             {fees.length === 0 && (
               <tr>
-                <td colSpan={7} className="py-8 text-center text-slate-500">
+                <td colSpan={6} className="py-8 text-center text-slate-500">
                   Không có khoản thu nào phù hợp
                 </td>
               </tr>

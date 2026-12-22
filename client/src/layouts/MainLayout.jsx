@@ -5,23 +5,15 @@ import {
   BarChart3,
   Bell,
   Building2,
-  CalendarRange,
   Car,
   ChevronLeft,
   ChevronRight,
-  CreditCard,
-  History,
   Home,
   KeyRound,
   LogOut,
   Menu,
   MessageSquareWarning,
-  Receipt,
-  Settings,
   ShieldCheck,
-  UserCheck,
-  Users,
-  UsersRound,
   X,
   Zap,
 } from 'lucide-react';
@@ -31,54 +23,61 @@ import { getApiErrorMessage } from '../api/axiosClient';
 const MENU_ICONS = {
   dashboard: BarChart3,
   apartments: Home,
-  households: UsersRound,
-  residents: Users,
-  fees: Receipt,
-  utilities: Zap,
-  billing_cycles: CalendarRange,
   invoices: Banknote,
-  transactions: CreditCard,
+  utilities: Zap,
   parking: Car,
   notifications: Bell,
   admin_users: ShieldCheck,
-  audit_logs: History,
-  settings: Settings,
   resident_home: Building2,
   complaints: MessageSquareWarning,
 };
 
-function getDefaultMenus(role) {
-  if (role === 'ADMIN') {
-    return [
-      { key: 'dashboard', label: 'Tổng quan & Báo cáo', path: '/dashboard' },
-      { key: 'apartments', label: 'Quản lý Căn hộ', path: '/apartments' },
-      { key: 'households', label: 'Quản lý Hộ gia đình', path: '/households' },
-      { key: 'residents', label: 'Quản lý Nhân khẩu', path: '/residents' },
-      { key: 'fees', label: 'Quản lý Khoản thu', path: '/fees' },
-      { key: 'utilities', label: 'Điện / Nước / Internet', path: '/utilities' },
-      { key: 'billing_cycles', label: 'Đợt thu & Hóa đơn', path: '/billing-cycles' },
-      { key: 'invoices', label: 'Thu tiền mặt', path: '/invoices' },
-      { key: 'transactions', label: 'Giao dịch VNPAY', path: '/transactions' },
-      { key: 'parking', label: 'Bãi đỗ xe & Phương tiện', path: '/parking' },
-      { key: 'notifications', label: 'Thông báo cư dân', path: '/notifications' },
-      { key: 'complaints', label: 'Quản lý Khiếu nại', path: '/complaints' },
-      { key: 'admin_users', label: 'Tài khoản & Duyệt cư dân', path: '/admin/users' },
-      { key: 'audit_logs', label: 'Nhật ký hệ thống', path: '/admin/audit-logs' },
-      { key: 'settings', label: 'Cấu hình hệ thống', path: '/admin/settings' },
-    ];
-  }
-  return [
-    { key: 'resident_home', label: 'Thông tin Căn hộ & Hộ', path: '/resident/home' },
-    { key: 'complaints', label: 'Khiếu nại & Phản ánh', path: '/complaints' },
-  ];
-}
+const ADMIN_MENUS = [
+  { key: 'dashboard', label: 'Tổng quan', path: '/dashboard', matchPaths: ['/dashboard'] },
+  {
+    key: 'apartments',
+    label: 'Cư dân & Căn hộ',
+    path: '/apartments',
+    matchPaths: ['/apartments', '/households', '/residents'],
+  },
+  {
+    key: 'invoices',
+    label: 'Thu phí',
+    path: '/invoices',
+    matchPaths: ['/invoices', '/billing-cycles', '/fees', '/contributions', '/transactions'],
+  },
+  { key: 'utilities', label: 'Điện & Nước', path: '/utilities', matchPaths: ['/utilities'] },
+  { key: 'parking', label: 'Bãi đỗ xe', path: '/parking', matchPaths: ['/parking'] },
+  {
+    key: 'notifications',
+    label: 'Thông báo & Khiếu nại',
+    path: '/notifications',
+    matchPaths: ['/notifications', '/complaints'],
+  },
+  {
+    key: 'admin_users',
+    label: 'Hệ thống',
+    path: '/admin/users',
+    matchPaths: ['/admin/users', '/admin/settings', '/admin/audit-logs'],
+  },
+];
+
+const RESIDENT_MENUS = [
+  { key: 'resident_home', label: 'Thông tin Căn hộ & Hộ', path: '/resident/home' },
+  { key: 'complaints', label: 'Khiếu nại & Phản ánh', path: '/complaints' },
+];
 
 export default function MainLayout() {
   const location = useLocation();
   const navigate = useNavigate();
   const user = JSON.parse(localStorage.getItem('user') || '{}');
   const roleLabel = user.role === 'ADMIN' ? 'Ban quản lý' : 'Cư dân';
-  const menus = Array.isArray(user.menus) && user.menus.length > 0 ? user.menus : getDefaultMenus(user.role);
+  const menus =
+    user.role === 'ADMIN'
+      ? ADMIN_MENUS
+      : Array.isArray(user.menus) && user.menus.length > 0
+      ? user.menus
+      : RESIDENT_MENUS;
 
   const [collapsed, setCollapsed] = useState(() => localStorage.getItem('sidebarCollapsed') === 'true');
   const [mobileOpen, setMobileOpen] = useState(false);
@@ -128,10 +127,15 @@ export default function MainLayout() {
     }
   };
 
+  const isMenuActive = (item) =>
+    Array.isArray(item.matchPaths)
+      ? item.matchPaths.includes(location.pathname)
+      : location.pathname === item.path;
+
   const renderNavLinks = (isMobile = false) =>
     menus.map((item) => {
       const Icon = MENU_ICONS[item.key] || Home;
-      const active = location.pathname === item.path;
+      const active = isMenuActive(item);
       return (
         <Link
           key={item.key}
@@ -140,8 +144,8 @@ export default function MainLayout() {
           title={item.label}
           className={`flex items-center ${
             collapsed && !isMobile ? 'justify-center px-2' : 'gap-3 px-3'
-          } py-2.5 rounded text-sm font-medium transition ${
-            active ? 'bg-blue-600 text-white' : 'text-slate-300 hover:bg-slate-800'
+          } py-2.5 rounded-md text-sm font-medium transition ${
+            active ? 'bg-blue-600 text-white' : 'text-slate-300 hover:bg-slate-800 hover:text-white'
           }`}
         >
           <Icon className="w-4 h-4 shrink-0" />
@@ -156,7 +160,7 @@ export default function MainLayout() {
       <header className="md:hidden h-14 bg-slate-900 text-white px-4 flex items-center justify-between">
         <div className="flex items-center gap-2.5">
           <Building2 className="w-6 h-6 text-blue-400" />
-          <span className="font-bold">BlueMoon v1.0</span>
+          <span className="font-bold">BlueMoon</span>
         </div>
         <button
           onClick={() => setMobileOpen(!mobileOpen)}
@@ -191,19 +195,19 @@ export default function MainLayout() {
       {/* Desktop Sidebar */}
       <aside
         className={`hidden md:flex ${
-          collapsed ? 'w-16' : 'w-64'
+          collapsed ? 'w-16' : 'w-60'
         } md:h-full min-h-0 bg-slate-900 text-white flex-col shrink-0 transition-all duration-200`}
       >
         <div
-          className={`h-16 shrink-0 border-b border-slate-800 flex items-center ${
+          className={`h-14 shrink-0 border-b border-slate-800 flex items-center ${
             collapsed ? 'justify-center px-2' : 'justify-between px-4'
           }`}
         >
           {!collapsed && (
-            <div className="flex items-center gap-3 overflow-hidden">
-              <Building2 className="w-7 h-7 text-blue-400 shrink-0" />
+            <div className="flex items-center gap-2.5 overflow-hidden">
+              <Building2 className="w-6 h-6 text-blue-400 shrink-0" />
               <div className="truncate">
-                <div className="font-bold leading-tight">BlueMoon v1.0</div>
+                <div className="font-bold leading-tight">BlueMoon</div>
                 <div className="text-xs text-slate-400 truncate">
                   {user.role === 'ADMIN' ? 'Ban Quản Lý' : 'Cổng Cư Dân'}
                 </div>
@@ -219,45 +223,68 @@ export default function MainLayout() {
           </button>
         </div>
 
-        <nav className="flex-1 min-h-0 p-2.5 space-y-1 overflow-y-auto">{renderNavLinks(false)}</nav>
+        <nav className="flex-1 min-h-0 p-2.5 space-y-1 overflow-y-auto sidebar-scroll">{renderNavLinks(false)}</nav>
 
-        <div className="p-2.5 border-t border-slate-800 space-y-2 shrink-0">
-          <div className={`flex items-center ${collapsed ? 'justify-center py-1' : 'gap-2.5 px-2 py-1'}`}>
-            <div
-              className="w-8 h-8 rounded-full bg-slate-800 border border-slate-700 flex items-center justify-center text-xs font-semibold text-blue-300 shrink-0"
-              title={`${user.fullName || 'Người dùng'} (${roleLabel})`}
-            >
-              {(user.fullName || 'U').trim().charAt(0).toUpperCase()}
+        <div className="p-2.5 border-t border-slate-800 shrink-0">
+          {collapsed ? (
+            <div className="flex flex-col items-center gap-2">
+              <div
+                className="w-8 h-8 rounded-full bg-slate-800 border border-slate-700 flex items-center justify-center text-xs font-semibold text-blue-300"
+                title={`${user.fullName || 'Người dùng'} (${roleLabel})`}
+              >
+                {(user.fullName || 'U').trim().charAt(0).toUpperCase()}
+              </div>
+              <button
+                onClick={openPwdModal}
+                title="Đổi mật khẩu"
+                aria-label="Đổi mật khẩu"
+                className="p-1.5 text-slate-300 hover:text-white hover:bg-slate-800 rounded transition"
+              >
+                <KeyRound className="w-4 h-4" />
+              </button>
+              <button
+                onClick={handleLogout}
+                title="Đăng xuất"
+                aria-label="Đăng xuất"
+                className="p-1.5 text-red-300 hover:text-red-200 hover:bg-slate-800 rounded transition"
+              >
+                <LogOut className="w-4 h-4" />
+              </button>
             </div>
-            {!collapsed && (
-              <div className="overflow-hidden">
-                <div className="font-medium text-white truncate">{user.fullName || 'Người dùng'}</div>
-                <div className="text-xs text-slate-400 flex items-center gap-1 mt-0.5 truncate">
-                  <UserCheck className="w-3 h-3 shrink-0" /> {roleLabel}
+          ) : (
+            <div className="flex items-center justify-between gap-2 px-1 py-0.5">
+              <div className="flex items-center gap-2 min-w-0">
+                <div
+                  className="w-8 h-8 rounded-full bg-slate-800 border border-slate-700 flex items-center justify-center text-xs font-semibold text-blue-300 shrink-0"
+                  title={roleLabel}
+                >
+                  {(user.fullName || 'U').trim().charAt(0).toUpperCase()}
+                </div>
+                <div className="min-w-0">
+                  <div className="text-sm font-medium text-white truncate">{user.fullName || 'Người dùng'}</div>
+                  <div className="text-xs text-slate-400 truncate">{roleLabel}</div>
                 </div>
               </div>
-            )}
-          </div>
-          <button
-            onClick={openPwdModal}
-            title="Đổi mật khẩu"
-            className={`w-full flex items-center ${
-              collapsed ? 'justify-center px-2' : 'gap-2 px-3'
-            } py-2 text-xs text-slate-300 bg-slate-800 hover:bg-slate-700 rounded transition`}
-          >
-            <KeyRound className="w-3.5 h-3.5 shrink-0" />
-            {!collapsed && <span>Đổi mật khẩu</span>}
-          </button>
-          <button
-            onClick={handleLogout}
-            title="Đăng xuất"
-            className={`w-full flex items-center ${
-              collapsed ? 'justify-center px-2' : 'gap-2 px-3'
-            } py-2 text-xs text-red-300 bg-slate-800 hover:bg-slate-700 rounded transition`}
-          >
-            <LogOut className="w-3.5 h-3.5 shrink-0" />
-            {!collapsed && <span>Đăng xuất</span>}
-          </button>
+              <div className="flex items-center gap-0.5 shrink-0">
+                <button
+                  onClick={openPwdModal}
+                  title="Đổi mật khẩu"
+                  aria-label="Đổi mật khẩu"
+                  className="p-1.5 text-slate-300 hover:text-white hover:bg-slate-800 rounded transition"
+                >
+                  <KeyRound className="w-4 h-4" />
+                </button>
+                <button
+                  onClick={handleLogout}
+                  title="Đăng xuất"
+                  aria-label="Đăng xuất"
+                  className="p-1.5 text-red-300 hover:text-red-200 hover:bg-slate-800 rounded transition"
+                >
+                  <LogOut className="w-4 h-4" />
+                </button>
+              </div>
+            </div>
+          )}
         </div>
       </aside>
 

@@ -236,7 +236,7 @@ public class ApartmentService {
             throw BusinessException.badRequest("Số tầng của chung cư BlueMoon phải nằm trong khoảng từ 1 đến 30");
         }
         if (floor == 1) {
-            return new FloorZoneSpec("Tầng 1 (Kiot thương mại)", "K01", 6);
+            return new FloorZoneSpec("Tầng 1 (Kiot thương mại)", "K01", 4);
         }
         if (floor <= 5) {
             return new FloorZoneSpec("Tầng 2–5 (Khối đế)", String.format("D%02d", floor), 4);

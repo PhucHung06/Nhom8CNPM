@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useState } from 'react';
+import { useSearchParams } from 'react-router-dom';
 import { Pencil, Plus, Search, Trash2 } from 'lucide-react';
 import { residentApi } from '../api/residentApi';
 import { householdApi } from '../api/householdApi';
@@ -8,6 +9,7 @@ import { formatDate } from '../utils/formatters';
 const STATUS_LABELS = {
   THUONG_TRU: { text: 'Thường trú', cls: 'bg-green-100 text-green-800' },
   TAM_TRU: { text: 'Tạm trú', cls: 'bg-amber-100 text-amber-800' },
+  TAM_VANG: { text: 'Tạm vắng', cls: 'bg-slate-200 text-slate-800' },
 };
 
 const EMPTY_FORM = {
@@ -21,9 +23,14 @@ const EMPTY_FORM = {
 };
 
 export default function ResidentsPage() {
+  const [searchParams, setSearchParams] = useSearchParams();
   const [residents, setResidents] = useState([]);
   const [households, setHouseholds] = useState([]);
-  const [filters, setFilters] = useState({ keyword: '', householdId: '', status: 'ALL' });
+  const [filters, setFilters] = useState(() => ({
+    keyword: '',
+    householdId: searchParams.get('householdId') || '',
+    status: 'ALL',
+  }));
   const [errorMsg, setErrorMsg] = useState('');
   const [modalError, setModalError] = useState('');
   const [modal, setModal] = useState({ open: false, editing: null });
@@ -53,7 +60,7 @@ export default function ResidentsPage() {
   const openCreate = () => {
     setForm({
       ...EMPTY_FORM,
-      householdId: households[0]?.id ? String(households[0].id) : '',
+      householdId: filters.householdId || (households[0]?.id ? String(households[0].id) : ''),
     });
     setModal({ open: true, editing: null });
     setModalError('');
@@ -94,7 +101,7 @@ export default function ResidentsPage() {
   };
 
   const handleDelete = async (res) => {
-    if (!window.confirm(`Xác nhận xóa mềm nhân khẩu "${res.fullName}"?`)) return;
+    if (!window.confirm(`Xác nhận xóa nhân khẩu "${res.fullName}"?`)) return;
     try {
       await residentApi.remove(res.id);
       loadData();
@@ -104,39 +111,34 @@ export default function ResidentsPage() {
   };
 
   return (
-    <div className="space-y-5 bg-white text-black">
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <div>
-          <h1 className="text-lg font-bold">Quản lý Nhân khẩu</h1>
-          <p className="text-slate-600">Quản lý thành viên hộ gia đình, CCCD/CMND (9 hoặc 12 số) & Thường trú / Tạm trú</p>
-        </div>
-        <button
-          onClick={openCreate}
-          className="flex items-center gap-1.5 px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white rounded font-medium"
-        >
-          <Plus className="w-4 h-4" /> Thêm nhân khẩu
-        </button>
-      </div>
+    <div className="space-y-4 bg-white text-black">
+      {errorMsg && <div className="p-3 bg-red-50 border border-red-300 text-red-800 rounded-md">{errorMsg}</div>}
 
-      {errorMsg && <div className="p-3 bg-red-50 border border-red-300 text-red-800 rounded">{errorMsg}</div>}
-
-      <div className="grid grid-cols-1 md:grid-cols-4 gap-3 bg-slate-50 p-3 border border-slate-200 rounded-lg">
-        <div className="relative md:col-span-2">
+      <div className="flex flex-wrap items-center gap-2.5">
+        <div className="relative flex-1 min-w-[200px]">
           <Search className="w-4 h-4 text-slate-400 absolute left-3 top-2.5" />
           <input
             type="text"
             value={filters.keyword}
             onChange={(e) => setFilters({ ...filters, keyword: e.target.value })}
-            placeholder="Tìm theo họ tên, CCCD/CMND hoặc mã căn hộ..."
-            className="w-full pl-9 pr-3 py-2 border border-slate-300 rounded bg-white"
+            placeholder="Tìm họ tên, CCCD/CMND, căn hộ..."
+            className="w-full pl-9 pr-3 py-1.5 border border-slate-300 rounded-md bg-white"
           />
         </div>
         <select
           value={filters.householdId}
-          onChange={(e) => setFilters({ ...filters, householdId: e.target.value })}
-          className="px-3 py-2 border border-slate-300 rounded bg-white"
+          onChange={(e) => {
+            const val = e.target.value;
+            setFilters({ ...filters, householdId: val });
+            if (val) {
+              setSearchParams({ householdId: val }, { replace: true });
+            } else {
+              setSearchParams({}, { replace: true });
+            }
+          }}
+          className="px-3 py-1.5 border border-slate-300 rounded-md bg-white"
         >
-          <option value="">Tất cả hộ gia đình</option>
+          <option value="">Tất cả hộ</option>
           {households.map((h) => (
             <option key={h.id} value={h.id}>
               {h.apartmentCode} - {h.headName}
@@ -146,25 +148,32 @@ export default function ResidentsPage() {
         <select
           value={filters.status}
           onChange={(e) => setFilters({ ...filters, status: e.target.value })}
-          className="px-3 py-2 border border-slate-300 rounded bg-white"
+          className="px-3 py-1.5 border border-slate-300 rounded-md bg-white"
         >
           <option value="ALL">Tất cả cư trú</option>
           <option value="THUONG_TRU">Thường trú</option>
           <option value="TAM_TRU">Tạm trú</option>
+          <option value="TAM_VANG">Tạm vắng</option>
         </select>
+        <button
+          onClick={openCreate}
+          className="inline-flex items-center gap-1.5 px-3.5 py-1.5 bg-blue-600 hover:bg-blue-700 text-white rounded-md font-medium whitespace-nowrap"
+        >
+          <Plus className="w-4 h-4" /> Thêm nhân khẩu
+        </button>
       </div>
 
       <div className="border border-slate-200 rounded-lg overflow-x-auto bg-white">
         <table className="w-full border-collapse">
-          <thead className="bg-slate-100 border-b border-slate-200">
+          <thead className="bg-slate-50 border-b border-slate-200">
             <tr>
-              <th className="py-2.5 px-3 text-left">Căn hộ</th>
-              <th className="py-2.5 px-3 text-left">Họ và tên</th>
-              <th className="py-2.5 px-3 text-left">Ngày sinh</th>
-              <th className="py-2.5 px-3 text-left">Giới tính</th>
-              <th className="py-2.5 px-3 text-left">CCCD / CMND</th>
-              <th className="py-2.5 px-3 text-left">Quan hệ chủ hộ</th>
-              <th className="py-2.5 px-3 text-left">Cư trú</th>
+              <th className="py-2.5 px-3 text-cell">Căn hộ</th>
+              <th className="py-2.5 px-3 text-cell">Họ và tên</th>
+              <th className="py-2.5 px-3 text-cell">Ngày sinh</th>
+              <th className="py-2.5 px-3 text-cell">Giới tính</th>
+              <th className="py-2.5 px-3 text-cell">CCCD / CMND</th>
+              <th className="py-2.5 px-3 text-cell">Quan hệ</th>
+              <th className="py-2.5 px-3 text-cell">Cư trú</th>
               <th className="py-2.5 px-3 text-right">Thao tác</th>
             </tr>
           </thead>
@@ -173,14 +182,14 @@ export default function ResidentsPage() {
               const st = STATUS_LABELS[r.residenceStatus] || STATUS_LABELS.THUONG_TRU;
               return (
                 <tr key={r.id} className="hover:bg-slate-50">
-                  <td className="py-2.5 px-3 text-left font-semibold text-blue-700">{r.apartmentCode}</td>
-                  <td className="py-2.5 px-3 text-left font-medium">{r.fullName}</td>
-                  <td className="py-2.5 px-3 text-left">{formatDate(r.dob)}</td>
-                  <td className="py-2.5 px-3 text-left">{r.gender}</td>
-                  <td className="py-2.5 px-3 text-left font-mono">{r.cccdNumber || 'Chưa cấp'}</td>
-                  <td className="py-2.5 px-3 text-left">{r.relationshipWithOwner}</td>
-                  <td className="py-2.5 px-3 text-left">
-                    <span className={`inline-block px-2 py-0.5 rounded-full text-xs font-medium ${st.cls}`}>
+                  <td className="py-2.5 px-3 text-cell font-semibold text-blue-700 whitespace-nowrap">{r.apartmentCode}</td>
+                  <td className="py-2.5 px-3 text-cell font-medium whitespace-nowrap">{r.fullName}</td>
+                  <td className="py-2.5 px-3 text-cell whitespace-nowrap">{formatDate(r.dob)}</td>
+                  <td className="py-2.5 px-3 text-cell whitespace-nowrap">{r.gender}</td>
+                  <td className="py-2.5 px-3 text-cell font-mono whitespace-nowrap">{r.cccdNumber || 'Chưa cấp'}</td>
+                  <td className="py-2.5 px-3 text-cell whitespace-nowrap">{r.relationshipWithOwner}</td>
+                  <td className="py-2.5 px-3 text-cell whitespace-nowrap">
+                    <span className={`inline-flex items-center px-2 py-0.5 rounded-full text-xs font-medium whitespace-nowrap ${st.cls}`}>
                       {st.text}
                     </span>
                   </td>
@@ -189,14 +198,14 @@ export default function ResidentsPage() {
                       <button
                         onClick={() => openEdit(r)}
                         className="p-1.5 border border-slate-300 rounded hover:bg-slate-100"
-                        title="Cập nhật nhân khẩu"
+                        title="Cập nhật"
                       >
                         <Pencil className="w-3.5 h-3.5" />
                       </button>
                       <button
                         onClick={() => handleDelete(r)}
                         className="p-1.5 border border-red-200 text-red-600 rounded hover:bg-red-50"
-                        title="Xóa mềm nhân khẩu"
+                        title="Xóa"
                       >
                         <Trash2 className="w-3.5 h-3.5" />
                       </button>
@@ -312,6 +321,7 @@ export default function ResidentsPage() {
                   >
                     <option value="THUONG_TRU">Thường trú</option>
                     <option value="TAM_TRU">Tạm trú</option>
+          <option value="TAM_VANG">Tạm vắng</option>
                   </select>
                 </div>
               </div>

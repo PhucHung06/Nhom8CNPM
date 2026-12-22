@@ -177,6 +177,28 @@ public class AuthService {
         return buildLoginResponse(user, null);
     }
 
+    @Transactional
+    @LogAudit(action = "UPDATE_PROFILE", targetTable = "users")
+    public LoginResponse updateCurrentUserProfile(UpdateProfileRequest request) {
+        User current = getCurrentAuthenticatedUser();
+        User user = userRepository.findByIdAndIsDeletedFalse(current.getId())
+                .orElseThrow(() -> BusinessException.notFound("Không tìm thấy tài khoản"));
+
+        String email = (request.getEmail() != null && !request.getEmail().isBlank())
+                ? request.getEmail().trim().toLowerCase()
+                : null;
+        if (email != null && !email.equalsIgnoreCase(user.getEmail())
+                && userRepository.existsByEmailAndIsDeletedFalse(email)) {
+            throw BusinessException.conflict("Email '" + email + "' đã được sử dụng bởi tài khoản khác");
+        }
+
+        user.setFullName(request.getFullName().trim());
+        user.setEmail(email);
+        user.setPhone(request.getPhone() != null && !request.getPhone().isBlank() ? request.getPhone().trim() : null);
+        userRepository.save(user);
+        return buildLoginResponse(user, null);
+    }
+
     public User getCurrentAuthenticatedUser() {
         Authentication auth = SecurityContextHolder.getContext().getAuthentication();
         if (auth == null || !(auth.getPrincipal() instanceof User currentUser)) {
@@ -212,21 +234,13 @@ public class AuthService {
     public List<MenuItemDto> buildMenusForRole(Role role) {
         if (role == Role.ADMIN) {
             return List.of(
-                    new MenuItemDto("dashboard", "Tổng quan & Báo cáo", "/dashboard"),
-                    new MenuItemDto("apartments", "Quản lý Căn hộ", "/apartments"),
-                    new MenuItemDto("households", "Quản lý Hộ gia đình", "/households"),
-                    new MenuItemDto("residents", "Quản lý Nhân khẩu", "/residents"),
-                    new MenuItemDto("fees", "Quản lý Khoản thu", "/fees"),
-                    new MenuItemDto("utilities", "Điện / Nước / Internet", "/utilities"),
-                    new MenuItemDto("billing_cycles", "Đợt thu & Hóa đơn", "/billing-cycles"),
-                    new MenuItemDto("invoices", "Thu tiền mặt", "/invoices"),
-                    new MenuItemDto("transactions", "Giao dịch VNPAY", "/transactions"),
-                    new MenuItemDto("parking", "Bãi đỗ xe & Phương tiện", "/parking"),
-                    new MenuItemDto("notifications", "Thông báo cư dân", "/notifications"),
-                    new MenuItemDto("complaints", "Quản lý Khiếu nại", "/complaints"),
-                    new MenuItemDto("admin_users", "Tài khoản & Duyệt cư dân", "/admin/users"),
-                    new MenuItemDto("audit_logs", "Nhật ký hệ thống", "/admin/audit-logs"),
-                    new MenuItemDto("settings", "Cấu hình hệ thống", "/admin/settings"));
+                    new MenuItemDto("dashboard", "Tổng quan", "/dashboard"),
+                    new MenuItemDto("apartments", "Cư dân & Căn hộ", "/apartments"),
+                    new MenuItemDto("invoices", "Thu phí", "/invoices"),
+                    new MenuItemDto("utilities", "Điện & Nước", "/utilities"),
+                    new MenuItemDto("parking", "Bãi đỗ xe", "/parking"),
+                    new MenuItemDto("notifications", "Thông báo & Khiếu nại", "/notifications"),
+                    new MenuItemDto("admin_users", "Hệ thống", "/admin/users"));
         }
         return List.of(
                 new MenuItemDto("resident_home", "Thông tin Căn hộ & Hộ", "/resident/home"),

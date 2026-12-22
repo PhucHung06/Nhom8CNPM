@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from 'react';
-import { Bell, Eye, Plus, Search, Send, Trash2 } from 'lucide-react';
+import { Eye, Plus, Search, Send, Trash2 } from 'lucide-react';
 import { notificationApi } from '../api/notificationApi';
 import { householdApi } from '../api/householdApi';
 import { getApiErrorMessage } from '../api/axiosClient';
@@ -10,6 +10,29 @@ const SCOPE_LABELS = {
   FLOOR: { text: 'Theo tầng', cls: 'bg-amber-100 text-amber-800' },
   HOUSEHOLD: { text: 'Hộ gia đình', cls: 'bg-emerald-100 text-emerald-800' },
 };
+
+const QUICK_TEMPLATES = [
+  {
+    label: 'Thu phí tháng',
+    title: 'Thông báo thu phí định kỳ tháng 12/2026',
+    content:
+      'Kính gửi Quý cư dân BlueMoon,\nBan Quản lý trân trọng thông báo các khoản phí dịch vụ, điện, nước, Internet và gửi xe tháng 12/2026 đã được phát hành.\nQuý cư dân vui lòng kiểm tra hóa đơn và thanh toán trước ngày 30/12/2026.',
+  },
+  {
+    label: 'Bảo trì điện/nước',
+    title: 'Thông báo lịch bảo trì hệ thống điện nước',
+    content:
+      'Kính gửi Quý cư dân BlueMoon,\nBan Quản lý sẽ tiến hành bảo trì hệ thống kỹ thuật vào sáng ngày .../.../2026 (từ 08:30 đến 11:30).\nMong Quý cư dân sắp xếp sinh hoạt và thông cảm vì sự bất tiện này.',
+  },
+  {
+    label: 'Vận động đóng góp',
+    title: 'Vận động đóng góp quỹ tự nguyện đợt cuối năm',
+    content:
+      'Kính gửi Quý cư dân BlueMoon,\nBan Quản trị phát động đợt đóng góp tự nguyện ủng hộ Quỹ vì người nghèo và Quỹ khuyến học.\nMọi đóng góp xin gửi về văn phòng Ban Quản lý hoặc chuyển khoản theo thông báo.',
+  },
+];
+
+const RESIDENTIAL_FLOORS = Array.from({ length: 24 }, (_, idx) => idx + 6);
 
 export default function NotificationsPage() {
   const [notifications, setNotifications] = useState([]);
@@ -92,99 +115,76 @@ export default function NotificationsPage() {
   };
 
   const handleDelete = async (item) => {
-    if (!window.confirm(`Xác nhận xóa mềm thông báo "${item.title}"?`)) return;
+    if (!window.confirm(`Xác nhận xóa thông báo "${item.title}"?`)) return;
     try {
       await notificationApi.remove(item.id);
-      setSuccessMsg(`Đã xóa mềm thông báo "${item.title}"`);
+      setSuccessMsg(`Đã xóa thông báo "${item.title}"`);
       await loadNotifications();
     } catch (err) {
       setErrorMsg(getApiErrorMessage(err, 'Không thể xóa thông báo'));
     }
   };
 
-  const totalSent = notifications.length;
-  const totalRecipientsSum = notifications.reduce((acc, n) => acc + (n.totalRecipients || 0), 0);
-  const totalReadSum = notifications.reduce((acc, n) => acc + (n.readCount || 0), 0);
-  const avgReadRate =
-    totalRecipientsSum > 0 ? ((totalReadSum * 100) / totalRecipientsSum).toFixed(1) : '0.0';
+  const countByFloor = (floor) =>
+    households.filter((h) => String(h.floor) === String(floor)).length;
+
+  const estimatedHouseholdCount =
+    form.scope === 'ALL'
+      ? households.length
+      : form.scope === 'FLOOR'
+      ? form.targetValue
+        ? countByFloor(form.targetValue)
+        : 0
+      : form.targetValue
+      ? 1
+      : 0;
 
   return (
-    <div className="space-y-5 bg-white text-black">
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <div>
-          <h1 className="text-lg font-bold text-black flex items-center gap-2">
-            <Bell className="w-5 h-5 text-blue-600" /> Quản lý Thông báo Cư dân
-          </h1>
-          <p className="text-slate-600">
-            Soạn &amp; phát thông báo theo phạm vi (Toàn tòa nhà / Tầng / Hộ gia đình) và theo dõi tỷ lệ đã đọc
-          </p>
-        </div>
-        <button
-          onClick={openCreateModal}
-          className="flex items-center gap-1.5 px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white rounded font-medium"
-        >
-          <Plus className="w-4 h-4" /> Soạn thông báo mới
-        </button>
-      </div>
+    <div className="space-y-4 bg-white text-black">
+      {errorMsg && <div className="p-3 bg-red-50 border border-red-300 text-red-800 rounded-md">{errorMsg}</div>}
+      {successMsg && <div className="p-3 bg-green-50 border border-green-300 text-green-800 rounded-md">{successMsg}</div>}
 
-      {/* Thống kê tổng quan */}
-      <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
-        <div className="p-4 border border-slate-200 rounded-lg bg-slate-50">
-          <div className="text-xs text-slate-600">Tổng số thông báo đã phát</div>
-          <div className="text-xl font-bold text-black mt-1 tabular-nums">{totalSent}</div>
-        </div>
-        <div className="p-4 border border-slate-200 rounded-lg bg-slate-50">
-          <div className="text-xs text-slate-600">Tổng lượt đã đọc / lượt nhận</div>
-          <div className="text-xl font-bold text-blue-700 mt-1 tabular-nums">
-            {totalReadSum} / {totalRecipientsSum}
-          </div>
-        </div>
-        <div className="p-4 border border-slate-200 rounded-lg bg-slate-50">
-          <div className="text-xs text-slate-600">Tỷ lệ đã đọc trung bình</div>
-          <div className="text-xl font-bold text-green-700 mt-1 tabular-nums">{avgReadRate}%</div>
-        </div>
-      </div>
-
-      {errorMsg && <div className="p-3 bg-red-50 border border-red-300 text-red-800 rounded">{errorMsg}</div>}
-      {successMsg && <div className="p-3 bg-green-50 border border-green-300 text-green-800 rounded">{successMsg}</div>}
-
-      {/* Bộ lọc */}
-      <div className="grid grid-cols-1 md:grid-cols-3 gap-3 bg-slate-50 p-3 border border-slate-200 rounded-lg">
-        <div className="relative md:col-span-2">
+      <div className="flex flex-wrap items-center gap-2.5">
+        <div className="relative flex-1 min-w-[200px]">
           <Search className="w-4 h-4 text-slate-400 absolute left-3 top-2.5" />
           <input
             type="text"
             value={filters.keyword}
             onChange={(e) => setFilters({ ...filters, keyword: e.target.value })}
-            placeholder="Tìm theo tiêu đề, nội dung hoặc đối tượng..."
-            className="w-full pl-9 pr-3 py-2 border border-slate-300 rounded bg-white"
+            placeholder="Tìm theo tiêu đề, nội dung..."
+            className="w-full pl-9 pr-3 py-1.5 border border-slate-300 rounded-md bg-white"
           />
         </div>
         <select
           value={filters.scope}
           onChange={(e) => setFilters({ ...filters, scope: e.target.value })}
-          className="px-3 py-2 border border-slate-300 rounded bg-white"
+          className="px-3 py-1.5 border border-slate-300 rounded-md bg-white"
         >
           <option value="ALL_FILTER">Tất cả phạm vi</option>
           <option value="ALL">Toàn tòa nhà</option>
           <option value="FLOOR">Theo tầng</option>
           <option value="HOUSEHOLD">Theo hộ gia đình</option>
         </select>
+        <button
+          onClick={openCreateModal}
+          className="inline-flex items-center gap-1.5 px-3.5 py-1.5 bg-blue-600 hover:bg-blue-700 text-white rounded-md font-medium whitespace-nowrap"
+        >
+          <Plus className="w-4 h-4" /> Soạn thông báo
+        </button>
       </div>
 
-      {/* Bảng thông báo */}
       <div className="border border-slate-200 rounded-lg overflow-x-auto bg-white">
         <table className="w-full border-collapse">
-          <thead className="bg-slate-100 border-b border-slate-200">
+          <thead className="bg-slate-50 border-b border-slate-200">
             <tr>
-              <th className="py-2.5 px-3 text-cell">Tiêu đề thông báo</th>
+              <th className="py-2.5 px-3 text-cell">Tiêu đề</th>
               <th className="py-2.5 px-3 text-cell">Phạm vi</th>
               <th className="py-2.5 px-3 text-cell">Đối tượng</th>
-              <th className="py-2.5 px-3 num-cell">Đã đọc / Tổng nhận</th>
-              <th className="py-2.5 px-3 num-cell">Tỷ lệ đã đọc</th>
+              <th className="py-2.5 px-3 num-cell">Đã đọc</th>
+              <th className="py-2.5 px-3 num-cell">Tỷ lệ</th>
               <th className="py-2.5 px-3 text-cell">Người gửi</th>
-              <th className="py-2.5 px-3 text-cell">Thời gian gửi</th>
-              <th className="py-2.5 px-3 text-center">Thao tác</th>
+              <th className="py-2.5 px-3 text-cell">Thời gian</th>
+              <th className="py-2.5 px-3 text-right">Thao tác</th>
             </tr>
           </thead>
           <tbody className="divide-y divide-slate-200">
@@ -193,37 +193,37 @@ export default function NotificationsPage() {
               const rate = Number(n.readRate ?? 0);
               return (
                 <tr key={n.id} className="hover:bg-slate-50">
-                  <td className="py-2.5 px-3 text-cell font-semibold max-w-xs truncate" title={n.title}>
+                  <td className="py-2.5 px-3 text-cell font-medium max-w-xs truncate" title={n.title}>
                     {n.title}
                   </td>
-                  <td className="py-2.5 px-3 text-cell">
-                    <span className={`px-2 py-0.5 rounded text-xs font-medium ${badge.cls}`}>{badge.text}</span>
+                  <td className="py-2.5 px-3 text-cell whitespace-nowrap">
+                    <span className={`inline-flex items-center px-2 py-0.5 rounded text-xs font-medium whitespace-nowrap ${badge.cls}`}>{badge.text}</span>
                   </td>
-                  <td className="py-2.5 px-3 text-cell text-slate-700">
+                  <td className="py-2.5 px-3 text-cell text-slate-700 whitespace-nowrap">
                     {n.scope === 'ALL'
-                      ? 'Toàn bộ cư dân'
+                      ? 'Toàn bộ'
                       : n.scope === 'FLOOR'
                       ? `Tầng ${n.targetValue}`
                       : n.targetValue || '—'}
                   </td>
-                  <td className="py-2.5 px-3 num-cell font-medium">
+                  <td className="py-2.5 px-3 num-cell whitespace-nowrap">
                     {n.readCount ?? 0} / {n.totalRecipients ?? 0}
                   </td>
-                  <td className="py-2.5 px-3 num-cell">
+                  <td className="py-2.5 px-3 num-cell whitespace-nowrap">
                     <div className="flex items-center justify-end gap-2">
-                      <div className="w-20 h-2 bg-slate-200 rounded overflow-hidden">
+                      <div className="w-16 h-1.5 bg-slate-200 rounded overflow-hidden">
                         <div
-                          className="h-full bg-green-600"
+                          className="h-full bg-emerald-600"
                           style={{ width: `${Math.min(100, Math.max(0, rate))}%` }}
                         />
                       </div>
-                      <span className="font-semibold text-green-700 w-12 text-right">{rate.toFixed(1)}%</span>
+                      <span className="font-medium text-emerald-700 w-12 text-right">{rate.toFixed(1)}%</span>
                     </div>
                   </td>
-                  <td className="py-2.5 px-3 text-cell">{n.createdByName || '—'}</td>
-                  <td className="py-2.5 px-3 text-cell">{formatDateTime(n.createdAt)}</td>
-                  <td className="py-2.5 px-3">
-                    <div className="flex items-center justify-center gap-2">
+                  <td className="py-2.5 px-3 text-cell whitespace-nowrap">{n.createdByName || '—'}</td>
+                  <td className="py-2.5 px-3 text-cell whitespace-nowrap">{formatDateTime(n.createdAt)}</td>
+                  <td className="py-2.5 px-3 text-right whitespace-nowrap">
+                    <div className="inline-flex items-center gap-1.5">
                       <button
                         onClick={() => setDetailModal({ open: true, item: n })}
                         className="p-1.5 border border-slate-300 rounded hover:bg-slate-100"
@@ -234,7 +234,7 @@ export default function NotificationsPage() {
                       <button
                         onClick={() => handleDelete(n)}
                         className="p-1.5 border border-red-200 text-red-600 rounded hover:bg-red-50"
-                        title="Xóa mềm"
+                        title="Xóa"
                       >
                         <Trash2 className="w-3.5 h-3.5" />
                       </button>
@@ -264,6 +264,22 @@ export default function NotificationsPage() {
             )}
             <form onSubmit={handleSendNotification} className="space-y-3">
               <div>
+                <span className="block text-xs text-slate-600 mb-1.5">Mẫu soạn nhanh:</span>
+                <div className="flex flex-wrap gap-1.5">
+                  {QUICK_TEMPLATES.map((tpl) => (
+                    <button
+                      key={tpl.label}
+                      type="button"
+                      onClick={() => setForm({ ...form, title: tpl.title, content: tpl.content })}
+                      className="px-2.5 py-1 text-xs border border-slate-300 rounded bg-slate-50 hover:bg-slate-100"
+                    >
+                      {tpl.label}
+                    </button>
+                  ))}
+                </div>
+              </div>
+
+              <div>
                 <label className="block font-medium mb-1">Tiêu đề thông báo</label>
                 <input
                   type="text"
@@ -271,12 +287,12 @@ export default function NotificationsPage() {
                   maxLength={200}
                   value={form.title}
                   onChange={(e) => setForm({ ...form, title: e.target.value })}
-                  placeholder="VD: Thông báo bảo trì thang máy tòa A1"
+                  placeholder="VD: Thông báo bảo trì thang máy tòa nhà BlueMoon"
                   className="w-full px-3 py-2 border border-slate-300 rounded"
                 />
               </div>
 
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+              <div className={form.scope === 'ALL' ? '' : 'grid grid-cols-1 md:grid-cols-2 gap-3'}>
                 <div>
                   <label className="block font-medium mb-1">Phạm vi gửi</label>
                   <select
@@ -285,23 +301,27 @@ export default function NotificationsPage() {
                     className="w-full px-3 py-2 border border-slate-300 rounded bg-white"
                   >
                     <option value="ALL">Toàn tòa nhà</option>
-                    <option value="FLOOR">Theo tầng</option>
+                    <option value="FLOOR">Theo tầng (6–29)</option>
                     <option value="HOUSEHOLD">Hộ gia đình cụ thể</option>
                   </select>
                 </div>
 
                 {form.scope === 'FLOOR' && (
                   <div>
-                    <label className="block font-medium mb-1">Số tầng</label>
-                    <input
-                      type="number"
-                      min={1}
+                    <label className="block font-medium mb-1">Chọn tầng</label>
+                    <select
                       required
                       value={form.targetValue}
                       onChange={(e) => setForm({ ...form, targetValue: e.target.value })}
-                      placeholder="VD: 1"
-                      className="w-full px-3 py-2 border border-slate-300 rounded text-right"
-                    />
+                      className="w-full px-3 py-2 border border-slate-300 rounded bg-white"
+                    >
+                      <option value="">-- Chọn tầng --</option>
+                      {RESIDENTIAL_FLOORS.map((f) => (
+                        <option key={f} value={String(f)}>
+                          Tầng {f} ({countByFloor(f)} hộ)
+                        </option>
+                      ))}
+                    </select>
                   </div>
                 )}
 
@@ -324,6 +344,10 @@ export default function NotificationsPage() {
                   </div>
                 )}
               </div>
+
+              <p className="text-xs text-slate-600">
+                Dự kiến gửi tới <strong>{estimatedHouseholdCount}</strong> hộ đang cư trú.
+              </p>
 
               <div>
                 <label className="block font-medium mb-1">Nội dung chi tiết</label>

@@ -46,6 +46,17 @@ public interface ParkingContractRepository extends JpaRepository<ParkingContract
             @Param("status") ParkingContractStatus status,
             @Param("keyword") String keyword);
 
+    @Query("SELECT pc FROM ParkingContract pc " +
+            "JOIN FETCH pc.vehicle v " +
+            "JOIN FETCH pc.parkingSlot ps " +
+            "WHERE pc.household.id = :householdId " +
+            "AND pc.status = :status " +
+            "AND pc.isDeleted = false " +
+            "ORDER BY pc.id ASC")
+    List<ParkingContract> findByHouseholdIdAndStatusWithDetails(
+            @Param("householdId") Integer householdId,
+            @Param("status") ParkingContractStatus status);
+
     boolean existsByVehicleIdAndStatusAndIsDeletedFalse(Integer vehicleId, ParkingContractStatus status);
 
     boolean existsByParkingSlotIdAndStatusAndIsDeletedFalse(Integer parkingSlotId, ParkingContractStatus status);

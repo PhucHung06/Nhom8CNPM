@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { History, Search } from 'lucide-react';
+import { Search } from 'lucide-react';
 import { adminSystemApi } from '../api/adminSystemApi';
 import { getApiErrorMessage } from '../api/axiosClient';
 import { formatDateTime } from '../utils/formatters';
@@ -49,18 +49,11 @@ export default function AuditLogsPage() {
   }, []);
 
   return (
-    <div className="space-y-5 bg-white text-black">
-      <div>
-        <h1 className="text-lg font-bold flex items-center gap-2">
-          <History className="w-5 h-5 text-blue-600" /> Nhật ký Hệ thống (Audit Logs)
-        </h1>
-        <p className="text-slate-600">Truy vết mọi thao tác tạo, sửa, xóa và thanh toán trong hệ thống</p>
-      </div>
+    <div className="space-y-4 bg-white text-black">
+      {errorMsg && <div className="p-3 bg-red-50 border border-red-300 text-red-800 rounded-md">{errorMsg}</div>}
 
-      {errorMsg && <div className="p-3 bg-red-50 border border-red-300 text-red-800 rounded">{errorMsg}</div>}
-
-      <div className="flex flex-wrap gap-3">
-        <div className="relative flex-1 min-w-[220px]">
+      <div className="flex flex-wrap gap-2.5 items-center">
+        <div className="relative flex-1 min-w-[200px]">
           <Search className="w-4 h-4 text-slate-400 absolute left-3 top-2.5" />
           <input
             type="text"
@@ -68,15 +61,15 @@ export default function AuditLogsPage() {
             onChange={(e) => setKeyword(e.target.value)}
             onKeyDown={(e) => e.key === 'Enter' && fetchLogs(0)}
             placeholder="Tìm theo tài khoản, họ tên hoặc chi tiết..."
-            className="w-full pl-9 pr-3 py-2 border border-slate-300 rounded"
+            className="w-full pl-9 pr-3 py-1.5 border border-slate-300 rounded-md bg-white"
           />
         </div>
         <select
           value={targetTable}
           onChange={(e) => setTargetTable(e.target.value)}
-          className="px-3 py-2 border border-slate-300 rounded bg-white"
+          className="px-3 py-1.5 border border-slate-300 rounded-md bg-white"
         >
-          <option value="">Tất cả bảng dữ liệu</option>
+          <option value="">Tất cả bảng</option>
           <option value="users">users</option>
           <option value="apartments">apartments</option>
           <option value="households">households</option>
@@ -86,19 +79,19 @@ export default function AuditLogsPage() {
           <option value="complaints">complaints</option>
           <option value="system_configs">system_configs</option>
         </select>
-        <button onClick={() => fetchLogs(0)} className="px-4 py-2 bg-blue-600 text-white rounded font-medium">
+        <button onClick={() => fetchLogs(0)} className="px-3.5 py-1.5 bg-blue-600 hover:bg-blue-700 text-white rounded-md font-medium whitespace-nowrap">
           Lọc
         </button>
       </div>
 
-      <div className="border border-slate-200 rounded-lg overflow-x-auto">
+      <div className="border border-slate-200 rounded-lg overflow-x-auto bg-white">
         <table className="w-full border-collapse">
-          <thead className="bg-slate-100 border-b border-slate-200">
+          <thead className="bg-slate-50 border-b border-slate-200">
             <tr>
               <th className="py-2.5 px-3 text-cell">Thời gian</th>
               <th className="py-2.5 px-3 text-cell">Người thực hiện</th>
               <th className="py-2.5 px-3 text-cell">Hành động</th>
-              <th className="py-2.5 px-3 text-cell">Bảng dữ liệu</th>
+              <th className="py-2.5 px-3 text-cell">Bảng</th>
               <th className="py-2.5 px-3 text-cell">Chi tiết</th>
             </tr>
           </thead>
@@ -106,13 +99,15 @@ export default function AuditLogsPage() {
             {logs.map((l) => (
               <tr key={l.id} className="hover:bg-slate-50">
                 <td className="py-2.5 px-3 text-cell whitespace-nowrap">{formatDateTime(l.createdAt)}</td>
-                <td className="py-2.5 px-3 text-cell">
+                <td className="py-2.5 px-3 text-cell whitespace-nowrap">
                   <div className="font-medium">{l.fullName}</div>
                   <div className="text-xs text-slate-500 font-mono">{l.username}</div>
                 </td>
-                <td className="py-2.5 px-3 text-cell font-mono text-xs font-bold text-blue-700">{l.actionName}</td>
-                <td className="py-2.5 px-3 text-cell font-mono text-xs">{l.targetTable}</td>
-                <td className="py-2.5 px-3 text-cell text-xs max-w-md break-words">{l.details}</td>
+                <td className="py-2.5 px-3 text-cell font-mono text-xs font-semibold text-blue-700 whitespace-nowrap">{l.actionName}</td>
+                <td className="py-2.5 px-3 text-cell font-mono text-xs whitespace-nowrap">{l.targetTable}</td>
+                <td className="py-2.5 px-3 text-cell text-xs max-w-xs truncate" title={l.details}>
+                  {l.details}
+                </td>
               </tr>
             ))}
             {logs.length === 0 && (

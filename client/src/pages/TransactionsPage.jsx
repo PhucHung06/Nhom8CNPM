@@ -1,5 +1,5 @@
-import { useCallback, useEffect, useRef, useState } from 'react';
-import { CreditCard, RefreshCw, Search } from 'lucide-react';
+import { useCallback, useEffect, useState } from 'react';
+import { Search } from 'lucide-react';
 import { paymentApi } from '../api/paymentApi';
 import { getApiErrorMessage } from '../api/axiosClient';
 import { formatDateTime, formatVnd } from '../utils/formatters';
@@ -14,91 +14,63 @@ export default function TransactionsPage() {
   const [transactions, setTransactions] = useState([]);
   const [statusFilter, setStatusFilter] = useState('ALL');
   const [keyword, setKeyword] = useState('');
-  const [loading, setLoading] = useState(false);
   const [errorMsg, setErrorMsg] = useState('');
-  const keywordRef = useRef('');
 
   const fetchTransactions = useCallback(async () => {
-    setLoading(true);
     setErrorMsg('');
     try {
       const res = await paymentApi.getAllTransactions({
         status: statusFilter,
-        keyword: keywordRef.current,
+        keyword,
       });
       setTransactions(res.data || []);
     } catch (err) {
       setErrorMsg(getApiErrorMessage(err, 'Không thể tải danh sách giao dịch VNPAY'));
-    } finally {
-      setLoading(false);
     }
-  }, [statusFilter]);
+  }, [statusFilter, keyword]);
 
   useEffect(() => {
     const timerId = setTimeout(() => {
       fetchTransactions();
-    }, 0);
-
+    }, 200);
     return () => clearTimeout(timerId);
   }, [fetchTransactions]);
 
   return (
-    <div className="space-y-5 bg-white text-black">
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <div>
-          <h1 className="text-lg font-bold flex items-center gap-2">
-            <CreditCard className="w-5 h-5 text-blue-600" /> Đối soát Giao dịch VNPAY
-          </h1>
-          <p className="text-slate-600">Theo dõi lịch sử thanh toán trực tuyến và kết quả IPN từ cổng VNPAY</p>
-        </div>
-        <button
-          onClick={fetchTransactions}
-          className="inline-flex items-center gap-1.5 px-3 py-2 border border-slate-300 rounded hover:bg-slate-100"
-        >
-          <RefreshCw className={`w-4 h-4 ${loading ? 'animate-spin' : ''}`} /> Làm mới
-        </button>
-      </div>
+    <div className="space-y-4 bg-white text-black">
+      {errorMsg && <div className="p-3 bg-red-50 border border-red-300 text-red-800 rounded-md">{errorMsg}</div>}
 
-      {errorMsg && <div className="p-3 bg-red-50 border border-red-300 text-red-800 rounded">{errorMsg}</div>}
-
-      <div className="flex flex-wrap gap-3 items-center">
-        <div className="relative flex-1 min-w-[220px]">
+      <div className="flex flex-wrap gap-2.5 items-center">
+        <div className="relative flex-1 min-w-[200px]">
           <Search className="w-4 h-4 text-slate-400 absolute left-3 top-2.5" />
           <input
             type="text"
             value={keyword}
-            onChange={(e) => {
-              keywordRef.current = e.target.value;
-              setKeyword(e.target.value);
-            }}
-            onKeyDown={(e) => e.key === 'Enter' && fetchTransactions()}
+            onChange={(e) => setKeyword(e.target.value)}
             placeholder="Tìm theo mã giao dịch, mã hóa đơn, căn hộ..."
-            className="w-full pl-9 pr-3 py-2 border border-slate-300 rounded"
+            className="w-full pl-9 pr-3 py-1.5 border border-slate-300 rounded-md bg-white"
           />
         </div>
         <select
           value={statusFilter}
           onChange={(e) => setStatusFilter(e.target.value)}
-          className="px-3 py-2 border border-slate-300 rounded bg-white"
+          className="px-3 py-1.5 border border-slate-300 rounded-md bg-white"
         >
           <option value="ALL">Tất cả trạng thái</option>
           <option value="SUCCESS">Thành công</option>
           <option value="PENDING">Đang chờ</option>
           <option value="FAILED">Thất bại</option>
         </select>
-        <button onClick={fetchTransactions} className="px-4 py-2 bg-blue-600 text-white rounded font-medium">
-          Tìm kiếm
-        </button>
       </div>
 
-      <div className="border border-slate-200 rounded-lg overflow-x-auto">
+      <div className="border border-slate-200 rounded-lg overflow-x-auto bg-white">
         <table className="w-full border-collapse">
-          <thead className="bg-slate-100 border-b border-slate-200">
+          <thead className="bg-slate-50 border-b border-slate-200">
             <tr>
               <th className="py-2.5 px-3 text-cell">Mã giao dịch</th>
               <th className="py-2.5 px-3 text-cell">Mã hóa đơn</th>
               <th className="py-2.5 px-3 text-cell">Căn hộ</th>
-              <th className="py-2.5 px-3 num-cell">Số tiền (VNĐ)</th>
+              <th className="py-2.5 px-3 num-cell">Số tiền</th>
               <th className="py-2.5 px-3 text-cell">Mã VNPAY</th>
               <th className="py-2.5 px-3 text-cell">Ngân hàng</th>
               <th className="py-2.5 px-3 text-cell">Trạng thái</th>
@@ -108,15 +80,15 @@ export default function TransactionsPage() {
           <tbody className="divide-y divide-slate-200">
             {transactions.map((t) => (
               <tr key={t.id} className="hover:bg-slate-50">
-                <td className="py-2.5 px-3 text-cell font-mono text-xs">{t.txnRef}</td>
-                <td className="py-2.5 px-3 text-cell font-mono">{t.invoiceCode}</td>
-                <td className="py-2.5 px-3 text-cell font-medium">{t.apartmentCode}</td>
-                <td className="py-2.5 px-3 num-cell font-bold">{formatVnd(t.amount)}</td>
-                <td className="py-2.5 px-3 text-cell font-mono">{t.vnpTransactionNo || '—'}</td>
-                <td className="py-2.5 px-3 text-cell">{t.bankCode || '—'}</td>
-                <td className="py-2.5 px-3 text-cell">
+                <td className="py-2.5 px-3 text-cell font-mono text-xs whitespace-nowrap">{t.txnRef}</td>
+                <td className="py-2.5 px-3 text-cell font-mono whitespace-nowrap">{t.invoiceCode}</td>
+                <td className="py-2.5 px-3 text-cell font-medium whitespace-nowrap">{t.apartmentCode}</td>
+                <td className="py-2.5 px-3 num-cell font-semibold whitespace-nowrap">{formatVnd(t.amount)}</td>
+                <td className="py-2.5 px-3 text-cell font-mono whitespace-nowrap">{t.vnpTransactionNo || '—'}</td>
+                <td className="py-2.5 px-3 text-cell whitespace-nowrap">{t.bankCode || '—'}</td>
+                <td className="py-2.5 px-3 text-cell whitespace-nowrap">
                   <span
-                    className={`px-2 py-0.5 rounded text-xs font-medium ${
+                    className={`inline-flex items-center px-2 py-0.5 rounded text-xs font-medium whitespace-nowrap ${
                       t.status === 'SUCCESS'
                         ? 'bg-green-100 text-green-800'
                         : t.status === 'FAILED'
@@ -127,7 +99,7 @@ export default function TransactionsPage() {
                     {TXN_STATUS_LABELS[t.status] || t.status}
                   </span>
                 </td>
-                <td className="py-2.5 px-3 text-cell">{formatDateTime(t.createdAt)}</td>
+                <td className="py-2.5 px-3 text-cell whitespace-nowrap">{formatDateTime(t.createdAt)}</td>
               </tr>
             ))}
             {transactions.length === 0 && (

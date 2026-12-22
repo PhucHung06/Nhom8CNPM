@@ -372,38 +372,40 @@ export default function ResidentHomePage() {
                 <table className="w-full border-collapse">
                   <thead className="bg-slate-100 border-b border-slate-200">
                     <tr>
-                      <th className="py-2.5 px-3 text-cell">Mã hóa đơn</th>
-                      <th className="py-2.5 px-3 text-cell">Kỳ thu</th>
-                      <th className="py-2.5 px-3 text-cell">Hạn đóng</th>
-                      <th className="py-2.5 px-3 num-cell">Phí dịch vụ</th>
-                      <th className="py-2.5 px-3 num-cell">Điện/Nước</th>
-                      <th className="py-2.5 px-3 num-cell">Tổng tiền (VNĐ)</th>
-                      <th className="py-2.5 px-3 text-cell">Trạng thái</th>
-                      <th className="py-2.5 px-3 text-center">Thao tác</th>
+                      <th className="py-2.5 px-2.5 text-cell">Mã hóa đơn</th>
+                      <th className="py-2.5 px-2.5 text-cell">Kỳ thu</th>
+                      <th className="py-2.5 px-2.5 text-cell">Hạn đóng</th>
+                      <th className="py-2.5 px-2.5 num-cell">Phí dịch vụ</th>
+                      <th className="py-2.5 px-2.5 num-cell">Điện/Nước</th>
+                      <th className="py-2.5 px-2.5 num-cell">Gửi xe</th>
+                      <th className="py-2.5 px-2.5 num-cell">Tổng tiền</th>
+                      <th className="py-2.5 px-2.5 text-cell">Trạng thái</th>
+                      <th className="py-2.5 px-2.5 text-center">Thao tác</th>
                     </tr>
                   </thead>
                   <tbody className="divide-y divide-slate-200">
                     {invoices.map((inv) => (
                       <tr key={inv.id}>
-                        <td className="py-2.5 px-3 text-cell font-mono">{inv.invoiceCode}</td>
-                        <td className="py-2.5 px-3 text-cell">{inv.billingPeriod}</td>
-                        <td className="py-2.5 px-3 text-cell">{inv.dueDate}</td>
-                        <td className="py-2.5 px-3 num-cell">{formatVnd(inv.serviceFeeTotal)}</td>
-                        <td className="py-2.5 px-3 num-cell">{formatVnd(inv.utilityFeeTotal)}</td>
-                        <td className="py-2.5 px-3 num-cell font-bold">{formatVnd(inv.totalAmount)}</td>
-                        <td className="py-2.5 px-3 text-cell">
+                        <td className="py-2.5 px-2.5 text-cell font-mono whitespace-nowrap">{inv.invoiceCode}</td>
+                        <td className="py-2.5 px-2.5 text-cell whitespace-nowrap">{inv.billingPeriod}</td>
+                        <td className="py-2.5 px-2.5 text-cell whitespace-nowrap">{inv.dueDate}</td>
+                        <td className="py-2.5 px-2.5 num-cell whitespace-nowrap">{formatVnd(inv.serviceFeeTotal)}</td>
+                        <td className="py-2.5 px-2.5 num-cell whitespace-nowrap">{formatVnd(inv.utilityFeeTotal)}</td>
+                        <td className="py-2.5 px-2.5 num-cell whitespace-nowrap">{formatVnd(inv.parkingFeeTotal || 0)}</td>
+                        <td className="py-2.5 px-2.5 num-cell font-bold whitespace-nowrap">{formatVnd(inv.totalAmount)}</td>
+                        <td className="py-2.5 px-2.5 text-cell whitespace-nowrap">
                           <span
-                            className={`px-2 py-0.5 rounded text-xs font-medium ${inv.status === 'PAID' ? 'bg-green-100 text-green-800' : 'bg-red-100 text-red-800'
+                            className={`inline-flex items-center px-2 py-0.5 rounded text-xs font-medium whitespace-nowrap ${inv.status === 'PAID' ? 'bg-green-100 text-green-800' : 'bg-red-100 text-red-800'
                               }`}
                           >
                             {inv.status === 'PAID' ? 'Đã thanh toán' : 'Chưa thanh toán'}
                           </span>
                         </td>
-                        <td className="py-2.5 px-3 text-center">
-                          <div className="flex items-center justify-center gap-2">
+                        <td className="py-2.5 px-2.5 text-center whitespace-nowrap">
+                          <div className="inline-flex items-center justify-center gap-2">
                             <button
                               onClick={() => handleViewInvoiceDetail(inv.id)}
-                              className="inline-flex items-center gap-1 px-2.5 py-1 border border-slate-300 rounded text-xs hover:bg-slate-100"
+                              className="inline-flex items-center gap-1 px-2.5 py-1 border border-slate-300 rounded text-xs hover:bg-slate-100 whitespace-nowrap"
                             >
                               <Eye className="w-3.5 h-3.5" /> Xem
                             </button>
@@ -411,7 +413,7 @@ export default function ResidentHomePage() {
                               <button
                                 disabled={payingInvoiceId === inv.id}
                                 onClick={() => handlePayVnPay(inv.id)}
-                                className="inline-flex items-center gap-1 px-2.5 py-1 bg-blue-600 hover:bg-blue-700 text-white rounded text-xs font-medium disabled:opacity-50"
+                                className="inline-flex items-center gap-1 px-2.5 py-1 bg-blue-600 hover:bg-blue-700 text-white rounded text-xs font-medium disabled:opacity-50 whitespace-nowrap"
                               >
                                 <CreditCard className="w-3.5 h-3.5" />
                                 {payingInvoiceId === inv.id ? 'Đang chuyển...' : 'Thanh toán VNPAY'}
@@ -423,7 +425,7 @@ export default function ResidentHomePage() {
                     ))}
                     {invoices.length === 0 && (
                       <tr>
-                        <td colSpan={8} className="py-8 text-center text-slate-500">
+                        <td colSpan={9} className="py-8 text-center text-slate-500">
                           Chưa có hóa đơn nào cho hộ của bạn
                         </td>
                       </tr>

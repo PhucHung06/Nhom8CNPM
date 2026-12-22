@@ -1,7 +1,9 @@
 import { useCallback, useEffect, useState } from 'react';
-import { LogIn, LogOut, Pencil, Search, Users } from 'lucide-react';
+import { useNavigate } from 'react-router-dom';
+import { KeyRound, LogIn, LogOut, Pencil, Search, Users } from 'lucide-react';
 import { householdApi } from '../api/householdApi';
 import { apartmentApi } from '../api/apartmentApi';
+import { residentApi } from '../api/residentApi';
 import { getApiErrorMessage } from '../api/axiosClient';
 import { formatDate } from '../utils/formatters';
 
@@ -10,10 +12,17 @@ const STATUS_BADGE = {
   MOVED_OUT: { text: 'Đã chuyển đi', cls: 'bg-slate-200 text-slate-800' },
 };
 
+const RESIDENCE_BADGE = {
+  THUONG_TRU: { text: 'Thường trú', cls: 'bg-green-100 text-green-800' },
+  TAM_TRU: { text: 'Tạm trú', cls: 'bg-amber-100 text-amber-800' },
+  TAM_VANG: { text: 'Tạm vắng', cls: 'bg-slate-200 text-slate-800' },
+};
+
 const RESIDENTIAL_MIN_FLOOR = 6;
 const RESIDENTIAL_MAX_FLOOR = 29;
 
 export default function HouseholdsPage() {
+  const navigate = useNavigate();
   const [households, setHouseholds] = useState([]);
   const [availableApts, setAvailableApts] = useState([]);
   const [filters, setFilters] = useState({ keyword: '', status: 'ALL' });
@@ -35,6 +44,23 @@ export default function HouseholdsPage() {
   const [editForm, setEditForm] = useState({ headName: '', headCccd: '', phone: '' });
 
   const [accountsModal, setAccountsModal] = useState({ open: false, household: null, accounts: [] });
+  const [residentsModal, setResidentsModal] = useState({
+    open: false,
+    household: null,
+    residents: [],
+    loading: false,
+  });
+
+  const openResidents = async (h) => {
+    setResidentsModal({ open: true, household: h, residents: [], loading: true });
+    try {
+      const res = await residentApi.getAll({ householdId: h.id });
+      setResidentsModal({ open: true, household: h, residents: res.data || [], loading: false });
+    } catch (err) {
+      setResidentsModal({ open: false, household: null, residents: [], loading: false });
+      setErrorMsg(getApiErrorMessage(err, 'Không thể tải danh sách nhân khẩu của hộ'));
+    }
+  };
 
   const loadHouseholds = useCallback(async () => {
     try {
@@ -145,57 +171,50 @@ export default function HouseholdsPage() {
   };
 
   return (
-    <div className="space-y-5 bg-white text-black">
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <div>
-          <h1 className="text-lg font-bold">Quản lý Hộ gia đình</h1>
-          <p className="text-slate-600">Chuyển hộ đến, Chuyển hộ đi &amp; Tài khoản liên kết</p>
-        </div>
-        <button
-          onClick={openMoveIn}
-          className="flex items-center gap-1.5 px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white rounded font-medium"
-        >
-          <LogIn className="w-4 h-4" /> Chuyển hộ đến
-        </button>
-      </div>
+    <div className="space-y-4 bg-white text-black">
+      {errorMsg && <div className="p-3 bg-red-50 border border-red-300 text-red-800 rounded-md">{errorMsg}</div>}
 
-      {errorMsg && <div className="p-3 bg-red-50 border border-red-300 text-red-800 rounded">{errorMsg}</div>}
-
-      <div className="grid grid-cols-1 md:grid-cols-3 gap-3 bg-slate-50 p-3 border border-slate-200 rounded-lg">
-        <div className="relative md:col-span-2">
+      <div className="flex flex-wrap items-center gap-2.5">
+        <div className="relative flex-1 min-w-[200px]">
           <Search className="w-4 h-4 text-slate-400 absolute left-3 top-2.5" />
           <input
             type="text"
             value={filters.keyword}
             onChange={(e) => setFilters({ ...filters, keyword: e.target.value })}
-            placeholder="Tìm theo mã căn hộ, tên chủ hộ, CCCD, SĐT..."
-            className="w-full pl-9 pr-3 py-2 border border-slate-300 rounded bg-white"
+            placeholder="Tìm căn hộ, chủ hộ, CCCD, SĐT..."
+            className="w-full pl-9 pr-3 py-1.5 border border-slate-300 rounded-md bg-white"
           />
         </div>
         <select
           value={filters.status}
           onChange={(e) => setFilters({ ...filters, status: e.target.value })}
-          className="px-3 py-2 border border-slate-300 rounded bg-white"
+          className="px-3 py-1.5 border border-slate-300 rounded-md bg-white"
         >
           <option value="ALL">Tất cả trạng thái</option>
           <option value="ACTIVE">Đang cư trú</option>
           <option value="MOVED_OUT">Đã chuyển đi</option>
         </select>
+        <button
+          onClick={openMoveIn}
+          className="inline-flex items-center gap-1.5 px-3.5 py-1.5 bg-blue-600 hover:bg-blue-700 text-white rounded-md font-medium whitespace-nowrap"
+        >
+          <LogIn className="w-4 h-4" /> Chuyển hộ đến
+        </button>
       </div>
 
       <div className="border border-slate-200 rounded-lg overflow-x-auto bg-white">
         <table className="w-full border-collapse">
-          <thead className="bg-slate-100 border-b border-slate-200">
+          <thead className="bg-slate-50 border-b border-slate-200">
             <tr>
-              <th className="py-2.5 px-3 text-left">Căn hộ</th>
-              <th className="py-2.5 px-3 text-left">Chủ hộ</th>
-              <th className="py-2.5 px-3 text-left">CCCD chủ hộ</th>
-              <th className="py-2.5 px-3 text-left">Số điện thoại</th>
-              <th className="py-2.5 px-3 text-left">Ngày đến / đi</th>
-              <th className="py-2.5 px-3 text-right">Nhân khẩu</th>
-              <th className="py-2.5 px-3 text-right">Tài khoản</th>
-              <th className="py-2.5 px-3 text-left">Trạng thái</th>
-              <th className="py-2.5 px-3 text-right">Thao tác</th>
+              <th className="py-2.5 px-2.5 text-cell">Căn hộ</th>
+              <th className="py-2.5 px-2.5 text-cell">Chủ hộ</th>
+              <th className="py-2.5 px-2.5 text-cell">CCCD</th>
+              <th className="py-2.5 px-2.5 text-cell">SĐT</th>
+              <th className="py-2.5 px-2.5 text-cell">Ngày vào</th>
+              <th className="py-2.5 px-2.5 num-cell">Nhân khẩu</th>
+              <th className="py-2.5 px-2.5 num-cell">Tài khoản</th>
+              <th className="py-2.5 px-2.5 text-cell">Trạng thái</th>
+              <th className="py-2.5 px-2.5 text-right">Thao tác</th>
             </tr>
           </thead>
           <tbody className="divide-y divide-slate-200">
@@ -203,44 +222,57 @@ export default function HouseholdsPage() {
               const badge = STATUS_BADGE[h.status] || STATUS_BADGE.ACTIVE;
               return (
                 <tr key={h.id} className="hover:bg-slate-50">
-                  <td className="py-2.5 px-3 text-left font-semibold text-blue-700">{h.apartmentCode}</td>
-                  <td className="py-2.5 px-3 text-left font-medium">{h.headName}</td>
-                  <td className="py-2.5 px-3 text-left font-mono">{h.headCccd}</td>
-                  <td className="py-2.5 px-3 text-left">{h.phone}</td>
-                  <td className="py-2.5 px-3 text-left">
+                  <td className="py-2.5 px-2.5 text-cell font-semibold text-blue-700 whitespace-nowrap">{h.apartmentCode}</td>
+                  <td className="py-2.5 px-2.5 text-cell font-medium whitespace-nowrap">{h.headName}</td>
+                  <td className="py-2.5 px-2.5 text-cell font-mono whitespace-nowrap">{h.headCccd}</td>
+                  <td className="py-2.5 px-2.5 text-cell whitespace-nowrap">{h.phone}</td>
+                  <td className="py-2.5 px-2.5 text-cell whitespace-nowrap">
                     {formatDate(h.moveInDate)}
                     {h.moveOutDate ? ` → ${formatDate(h.moveOutDate)}` : ''}
                   </td>
-                  <td className="py-2.5 px-3 num-cell">{h.residentCount}</td>
-                  <td className="py-2.5 px-3 num-cell">{h.linkedAccountCount}</td>
-                  <td className="py-2.5 px-3 text-left">
-                    <span className={`inline-block px-2 py-0.5 rounded-full text-xs font-medium ${badge.cls}`}>
+                  <td className="py-2.5 px-2.5 num-cell whitespace-nowrap">
+                    <button
+                      type="button"
+                      onClick={() => openResidents(h)}
+                      className="inline-flex items-center gap-1 px-2 py-0.5 rounded border border-blue-200 bg-blue-50 text-blue-700 hover:bg-blue-100 font-medium cursor-pointer"
+                      title="Xem danh sách nhân khẩu"
+                    >
+                      <Users className="w-3.5 h-3.5" />
+                      {h.residentCount}
+                    </button>
+                  </td>
+                  <td className="py-2.5 px-2.5 num-cell whitespace-nowrap">
+                    <button
+                      type="button"
+                      onClick={() => openAccounts(h)}
+                      className="inline-flex items-center gap-1 px-2 py-0.5 rounded border border-slate-200 bg-slate-50 text-slate-700 hover:bg-slate-100 font-medium cursor-pointer"
+                      title="Xem tài khoản liên kết"
+                    >
+                      <KeyRound className="w-3 h-3" />
+                      {h.linkedAccountCount}
+                    </button>
+                  </td>
+                  <td className="py-2.5 px-2.5 text-cell whitespace-nowrap">
+                    <span className={`inline-flex items-center px-2 py-0.5 rounded-full text-xs font-medium whitespace-nowrap ${badge.cls}`}>
                       {badge.text}
                     </span>
                   </td>
-                  <td className="py-2.5 px-3 text-right whitespace-nowrap">
+                  <td className="py-2.5 px-2.5 text-right whitespace-nowrap">
                     <div className="inline-flex items-center gap-1.5">
-                      <button
-                        onClick={() => openAccounts(h)}
-                        className="p-1.5 border border-slate-300 rounded hover:bg-slate-100"
-                        title="Xem tài khoản liên kết hộ"
-                      >
-                        <Users className="w-3.5 h-3.5" />
-                      </button>
                       <button
                         onClick={() => openEdit(h)}
                         className="p-1.5 border border-slate-300 rounded hover:bg-slate-100"
-                        title="Cập nhật thông tin chủ hộ"
+                        title="Cập nhật"
                       >
                         <Pencil className="w-3.5 h-3.5" />
                       </button>
                       {h.status === 'ACTIVE' && (
                         <button
                           onClick={() => handleMoveOut(h)}
-                          className="inline-flex items-center gap-1 px-2 py-1 text-xs border border-amber-300 text-amber-800 bg-amber-50 rounded hover:bg-amber-100"
+                          className="p-1.5 border border-amber-300 text-amber-800 bg-amber-50 rounded hover:bg-amber-100"
                           title="Chuyển hộ đi"
                         >
-                          <LogOut className="w-3.5 h-3.5" /> Move-out
+                          <LogOut className="w-3.5 h-3.5" />
                         </button>
                       )}
                     </div>
@@ -280,7 +312,7 @@ export default function HouseholdsPage() {
             ) : (
               <form onSubmit={handleMoveIn} className="space-y-3">
                 <div>
-                  <label className="block font-medium mb-1">Chọn căn hộ trống (tầng 6–29, AVAILABLE)</label>
+                  <label className="block font-medium mb-1">Chọn căn hộ trống (tầng 6–29)</label>
                   <select
                     required
                     value={moveInForm.apartmentId}
@@ -481,6 +513,84 @@ export default function HouseholdsPage() {
             <div className="flex justify-end">
               <button
                 onClick={() => setAccountsModal({ open: false, household: null, accounts: [] })}
+                className="px-4 py-2 border border-slate-300 rounded"
+              >
+                Đóng
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {residentsModal.open && (
+        <div className="fixed inset-0 bg-black/40 flex items-center justify-center p-4 z-50">
+          <div className="bg-white rounded-lg border border-slate-300 w-full max-w-3xl p-6">
+            <h2 className="text-base font-bold mb-3">
+              Nhân khẩu hộ {residentsModal.household?.apartmentCode} ({residentsModal.household?.headName})
+            </h2>
+            <div className="border border-slate-200 rounded overflow-x-auto mb-4">
+              <table className="w-full border-collapse">
+                <thead className="bg-slate-100 border-b border-slate-200">
+                  <tr>
+                    <th className="py-2 px-3 text-left">Họ và tên</th>
+                    <th className="py-2 px-3 text-left">Ngày sinh</th>
+                    <th className="py-2 px-3 text-left">Giới tính</th>
+                    <th className="py-2 px-3 text-left">CCCD</th>
+                    <th className="py-2 px-3 text-left">Quan hệ</th>
+                    <th className="py-2 px-3 text-left">Cư trú</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-slate-200">
+                  {residentsModal.loading && (
+                    <tr>
+                      <td colSpan={6} className="py-4 text-center text-slate-500">
+                        Đang tải...
+                      </td>
+                    </tr>
+                  )}
+                  {!residentsModal.loading &&
+                    residentsModal.residents.map((r) => {
+                      const rb = RESIDENCE_BADGE[r.residenceStatus] || RESIDENCE_BADGE.THUONG_TRU;
+                      return (
+                        <tr key={r.id}>
+                          <td className="py-2 px-3 text-left font-medium whitespace-nowrap">{r.fullName}</td>
+                          <td className="py-2 px-3 text-left whitespace-nowrap">{formatDate(r.dob)}</td>
+                          <td className="py-2 px-3 text-left whitespace-nowrap">{r.gender}</td>
+                          <td className="py-2 px-3 text-left font-mono whitespace-nowrap">{r.cccdNumber || '—'}</td>
+                          <td className="py-2 px-3 text-left whitespace-nowrap">{r.relationshipWithOwner}</td>
+                          <td className="py-2 px-3 text-left whitespace-nowrap">
+                            <span className={`inline-flex items-center px-2 py-0.5 rounded-full text-xs font-medium whitespace-nowrap ${rb.cls}`}>
+                              {rb.text}
+                            </span>
+                          </td>
+                        </tr>
+                      );
+                    })}
+                  {!residentsModal.loading && residentsModal.residents.length === 0 && (
+                    <tr>
+                      <td colSpan={6} className="py-4 text-center text-slate-500">
+                        Hộ này chưa có dữ liệu nhân khẩu
+                      </td>
+                    </tr>
+                  )}
+                </tbody>
+              </table>
+            </div>
+            <div className="flex justify-end gap-2">
+              <button
+                type="button"
+                onClick={() => {
+                  const id = residentsModal.household?.id;
+                  setResidentsModal({ open: false, household: null, residents: [], loading: false });
+                  if (id) navigate(`/residents?householdId=${id}`);
+                }}
+                className="px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white rounded font-medium"
+              >
+                Quản lý / Thêm nhân khẩu
+              </button>
+              <button
+                type="button"
+                onClick={() => setResidentsModal({ open: false, household: null, residents: [], loading: false })}
                 className="px-4 py-2 border border-slate-300 rounded"
               >
                 Đóng

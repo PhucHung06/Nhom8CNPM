@@ -16,7 +16,7 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 class Sprint2BillingFormulaUnitTest {
 
     private final BillingCycleService billingCycleService =
-            new BillingCycleService(null, null, null, null, null, null, null, null);
+            new BillingCycleService(null, null, null, null, null, null, null, null, null);
     private final UtilityService utilityService = Mockito.mock(
             UtilityService.class, Mockito.CALLS_REAL_METHODS);
 

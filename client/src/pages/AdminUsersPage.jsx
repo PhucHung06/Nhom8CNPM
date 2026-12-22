@@ -183,44 +183,28 @@ const selectableHouseholds = households.filter((h) => {
     const floor = Number(h.floor);
     return floor >= RESIDENTIAL_MIN_FLOOR && floor <= RESIDENTIAL_MAX_FLOOR;
   }
-  return /^P(0[6-9]|1\d|2\d)\d{2}$/.test(h.apartmentCode || '');
+  return /^P(0[6-9]|[12]\d)\d{2}$/.test(h.apartmentCode || '');
 });
 
   return (
-    <div className="space-y-5 bg-white text-black">
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <div>
-          <h1 className="text-lg font-bold">Quản trị Tài khoản & Duyệt cư dân</h1>
-          <p className="text-slate-600">Tạo tài khoản nội bộ, duyệt tài khoản cư dân & gán hộ gia đình</p>
-        </div>
-        <button
-          onClick={() => {
-            setModalError('');
-            setCreateOpen(true);
-          }}
-          className="flex items-center gap-1.5 px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white rounded font-medium"
-        >
-          <Plus className="w-4 h-4" /> Tạo tài khoản
-        </button>
-      </div>
+    <div className="space-y-4 bg-white text-black">
+      {errorMsg && <div className="p-3 bg-red-50 border border-red-300 text-red-800 rounded-md">{errorMsg}</div>}
 
-      {errorMsg && <div className="p-3 bg-red-50 border border-red-300 text-red-800 rounded">{errorMsg}</div>}
-
-      <div className="grid grid-cols-1 md:grid-cols-4 gap-3 bg-slate-50 p-3 border border-slate-200 rounded-lg">
-        <div className="relative md:col-span-2">
+      <div className="flex flex-wrap items-center gap-2.5">
+        <div className="relative flex-1 min-w-[200px]">
           <Search className="w-4 h-4 text-slate-400 absolute left-3 top-2.5" />
           <input
             type="text"
             value={filters.keyword}
             onChange={(e) => setFilters({ ...filters, keyword: e.target.value })}
             placeholder="Tìm username, họ tên, email..."
-            className="w-full pl-9 pr-3 py-2 border border-slate-300 rounded bg-white"
+            className="w-full pl-9 pr-3 py-1.5 border border-slate-300 rounded-md bg-white"
           />
         </div>
         <select
           value={filters.role}
           onChange={(e) => setFilters({ ...filters, role: e.target.value })}
-          className="px-3 py-2 border border-slate-300 rounded bg-white"
+          className="px-3 py-1.5 border border-slate-300 rounded-md bg-white"
         >
           <option value="ALL">Tất cả vai trò</option>
           <option value="ADMIN">Ban quản lý</option>
@@ -229,27 +213,36 @@ const selectableHouseholds = households.filter((h) => {
         <select
           value={filters.approvalStatus}
           onChange={(e) => setFilters({ ...filters, approvalStatus: e.target.value })}
-          className="px-3 py-2 border border-slate-300 rounded bg-white"
+          className="px-3 py-1.5 border border-slate-300 rounded-md bg-white"
         >
-          <option value="ALL">Tất cả trạng thái duyệt</option>
+          <option value="ALL">Tất cả trạng thái</option>
           <option value="PENDING">Chờ duyệt</option>
           <option value="APPROVED">Đã duyệt</option>
           <option value="REJECTED">Từ chối</option>
         </select>
+        <button
+          onClick={() => {
+            setModalError('');
+            setCreateOpen(true);
+          }}
+          className="inline-flex items-center gap-1.5 px-3.5 py-1.5 bg-blue-600 hover:bg-blue-700 text-white rounded-md font-medium whitespace-nowrap"
+        >
+          <Plus className="w-4 h-4" /> Tạo tài khoản
+        </button>
       </div>
 
       <div className="border border-slate-200 rounded-lg overflow-x-auto bg-white">
         <table className="w-full border-collapse">
-          <thead className="bg-slate-100 border-b border-slate-200">
+          <thead className="bg-slate-50 border-b border-slate-200">
             <tr>
-              <th className="py-2.5 px-3 text-left">Username</th>
-              <th className="py-2.5 px-3 text-left">Họ và tên</th>
-              <th className="py-2.5 px-3 text-left">Email</th>
-              <th className="py-2.5 px-3 text-left">Vai trò</th>
-              <th className="py-2.5 px-3 text-left">OTP Email</th>
-              <th className="py-2.5 px-3 text-left">Duyệt</th>
-              <th className="py-2.5 px-3 text-left">Hộ gắn kết</th>
-              <th className="py-2.5 px-3 text-right">Thao tác</th>
+              <th className="py-2.5 px-2.5 text-cell">Username</th>
+              <th className="py-2.5 px-2.5 text-cell">Họ và tên</th>
+              <th className="py-2.5 px-2.5 text-cell">Email</th>
+              <th className="py-2.5 px-2.5 text-cell">Vai trò</th>
+              <th className="py-2.5 px-2.5 text-center">OTP</th>
+              <th className="py-2.5 px-2.5 text-cell">Trạng thái</th>
+              <th className="py-2.5 px-2.5 text-cell">Căn hộ</th>
+              <th className="py-2.5 px-2.5 text-right">Thao tác</th>
             </tr>
           </thead>
           <tbody className="divide-y divide-slate-200">
@@ -259,38 +252,50 @@ const selectableHouseholds = households.filter((h) => {
               const isAdminRow = u.role === 'ADMIN';
               return (
                 <tr key={u.id} className="hover:bg-slate-50">
-                  <td className="py-2.5 px-3 text-left font-medium">{u.username}</td>
-                  <td className="py-2.5 px-3 text-left">{u.fullName}</td>
-                  <td className="py-2.5 px-3 text-left">{u.email || '-'}</td>
-                  <td className="py-2.5 px-3 text-left font-medium">
+                  <td className="py-2.5 px-2.5 text-cell font-medium whitespace-nowrap">{u.username}</td>
+                  <td className="py-2.5 px-2.5 text-cell whitespace-nowrap">{u.fullName}</td>
+                  <td
+                    className="py-2.5 px-2.5 text-cell max-w-[180px] truncate"
+                    title={u.email || ''}
+                  >
+                    {u.email || '—'}
+                  </td>
+                  <td className="py-2.5 px-2.5 text-cell whitespace-nowrap">
                     {isAdminRow ? 'Ban quản lý' : 'Cư dân'}
                   </td>
-                  <td className="py-2.5 px-3 text-left">
-                    <span className={u.emailVerified ? 'text-green-700 font-medium' : 'text-amber-700'}>
-                      {u.emailVerified ? 'Đã xác thực' : 'Chưa xác thực'}
+                  <td className="py-2.5 px-2.5 text-center whitespace-nowrap">
+                    <span
+                      className={u.emailVerified ? 'text-emerald-700 font-bold' : 'text-amber-700 text-xs'}
+                      title={u.emailVerified ? 'Đã xác thực email' : 'Chưa xác thực email'}
+                    >
+                      {u.emailVerified ? '✓' : 'Chưa'}
                     </span>
                   </td>
-                  <td className="py-2.5 px-3 text-left">
-                    <span className={`inline-block px-2 py-0.5 rounded-full text-xs font-medium ${badge.cls}`}>
+                  <td className="py-2.5 px-2.5 text-cell whitespace-nowrap">
+                    <span className={`inline-flex items-center px-2 py-0.5 rounded-full text-xs font-medium whitespace-nowrap ${badge.cls}`}>
                       {badge.text}
                     </span>
                   </td>
-                  <td className="py-2.5 px-3 text-left">
-                    {isAdminRow
-                      ? '—'
-                      : u.apartmentCode
-                        ? `${u.apartmentCode} (${u.householdHeadName})`
-                        : 'Chưa gán'}
-                  </td>
-                  <td className="py-2.5 px-3 text-right whitespace-nowrap">
+                  <td className="py-2.5 px-2.5 text-cell whitespace-nowrap">
                     {isAdminRow ? (
-                      <span className="text-xs text-slate-400 italic">Tài khoản quản trị</span>
+                      '—'
+                    ) : u.apartmentCode ? (
+                      <span className="font-semibold text-blue-700" title={u.householdHeadName || ''}>
+                        {u.apartmentCode}
+                      </span>
+                    ) : (
+                      <span className="text-slate-400">Chưa gán</span>
+                    )}
+                  </td>
+                  <td className="py-2.5 px-2.5 text-right whitespace-nowrap">
+                    {isAdminRow ? (
+                      <span className="text-xs text-slate-400">Quản trị</span>
                     ) : (
                       <div className="inline-flex items-center gap-1.5">
                         <button
                           onClick={() => openGrant(u)}
                           disabled={isUnverifiedResident}
-                          className="inline-flex items-center gap-1 px-2.5 py-1 text-xs border border-blue-300 text-blue-700 bg-blue-50 rounded hover:bg-blue-100 disabled:opacity-45 disabled:cursor-not-allowed"
+                          className="inline-flex items-center gap-1 px-2.5 py-1 text-xs border border-blue-300 text-blue-700 bg-blue-50 rounded hover:bg-blue-100 disabled:opacity-45 disabled:cursor-not-allowed whitespace-nowrap"
                           title={
                             isUnverifiedResident
                               ? 'Tài khoản chưa xác thực OTP email'
@@ -302,7 +307,7 @@ const selectableHouseholds = households.filter((h) => {
                         <button
                           onClick={() => handleDelete(u)}
                           className="p-1.5 border border-red-200 text-red-600 rounded hover:bg-red-50"
-                          title="Xóa mềm"
+                          title="Xóa"
                         >
                           <Trash2 className="w-3.5 h-3.5" />
                         </button>

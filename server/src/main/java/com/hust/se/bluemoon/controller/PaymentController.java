@@ -27,6 +27,14 @@ public class PaymentController {
         return ResponseEntity.ok(vnPayService.processReturn(allParams));
     }
 
+    @PostMapping("/vnpay/mock-confirm")
+    public ResponseEntity<?> confirmMockVnPay(@RequestBody Map<String, Object> body) {
+        String txnRef = body.get("txnRef") != null ? String.valueOf(body.get("txnRef")) : null;
+        boolean success = Boolean.TRUE.equals(body.get("success"));
+        String bankCode = body.get("bankCode") != null ? String.valueOf(body.get("bankCode")) : "NCB";
+        return ResponseEntity.ok(vnPayService.confirmMockPayment(txnRef, success, bankCode));
+    }
+
     @GetMapping("/transactions")
     public ResponseEntity<List<PaymentTransactionResponse>> getAllTransactions(
             @RequestParam(required = false) PaymentTransactionStatus status,

@@ -6,9 +6,9 @@ import { getApiErrorMessage } from '../api/axiosClient';
 import { formatNumber, formatVnd, getCurrentBillingPeriod } from '../utils/formatters';
 
 const SERVICE_LABELS = {
-  ELECTRICITY: { text: 'Điện (kWh)', cls: 'bg-amber-100 text-amber-800' },
-  WATER: { text: 'Nước (m³)', cls: 'bg-sky-100 text-sky-800' },
-  INTERNET: { text: 'Internet (tháng)', cls: 'bg-indigo-100 text-indigo-800' },
+  ELECTRICITY: { text: 'Điện', cls: 'bg-amber-100 text-amber-800' },
+  WATER: { text: 'Nước', cls: 'bg-sky-100 text-sky-800' },
+  INTERNET: { text: 'Internet', cls: 'bg-indigo-100 text-indigo-800' },
 };
 
 export default function UtilitiesPage() {
@@ -174,18 +174,15 @@ export default function UtilitiesPage() {
   const previewTotal = previewUsage * Number(form.unitPrice || 0);
 
   return (
-    <div className="space-y-5 bg-white text-black">
+    <div className="space-y-4 bg-white text-black">
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <div>
-          <h1 className="text-lg font-bold text-black">Quản lý Điện / Nước / Internet</h1>
-          <p className="text-slate-600">Ghi nhận chỉ số định kỳ, tải mẫu Excel và Import hàng loạt (all-or-nothing)</p>
-        </div>
+        <h1 className="text-lg font-semibold text-black">Điện & Nước</h1>
         <div className="flex flex-wrap gap-2">
           <button
             onClick={handleDownloadTemplate}
-            className="flex items-center gap-1.5 px-3 py-2 border border-slate-300 bg-white hover:bg-slate-50 rounded font-medium"
+            className="inline-flex items-center gap-1.5 px-3 py-1.5 border border-slate-300 bg-white text-slate-800 hover:bg-slate-50 rounded-md font-medium whitespace-nowrap"
           >
-            <Download className="w-4 h-4" /> Tải file mẫu (.xlsx)
+            <Download className="w-4 h-4 text-slate-600" /> File mẫu
           </button>
           <button
             onClick={() => {
@@ -194,65 +191,65 @@ export default function UtilitiesPage() {
               setRowErrors([]);
               setImportFile(null);
             }}
-            className="flex items-center gap-1.5 px-3 py-2 bg-emerald-600 hover:bg-emerald-700 text-white rounded font-medium"
+            className="inline-flex items-center gap-1.5 px-3 py-1.5 border border-slate-300 bg-white text-slate-800 hover:bg-slate-50 rounded-md font-medium whitespace-nowrap"
           >
-            <Upload className="w-4 h-4" /> Import Excel
+            <Upload className="w-4 h-4 text-slate-600" /> Import Excel
           </button>
           <button
             onClick={openCreate}
-            className="flex items-center gap-1.5 px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white rounded font-medium"
+            className="inline-flex items-center gap-1.5 px-3.5 py-1.5 bg-blue-600 hover:bg-blue-700 text-white rounded-md font-medium whitespace-nowrap"
           >
             <Plus className="w-4 h-4" /> Nhập chỉ số
           </button>
         </div>
       </div>
 
-      {errorMsg && <div className="p-3 bg-red-50 border border-red-300 text-red-800 rounded">{errorMsg}</div>}
-      {successMsg && <div className="p-3 bg-green-50 border border-green-300 text-green-800 rounded">{successMsg}</div>}
+      {errorMsg && <div className="p-3 bg-red-50 border border-red-300 text-red-800 rounded-md">{errorMsg}</div>}
+      {successMsg && <div className="p-3 bg-green-50 border border-green-300 text-green-800 rounded-md">{successMsg}</div>}
 
-      <div className="grid grid-cols-1 md:grid-cols-4 gap-3 bg-slate-50 p-3 border border-slate-200 rounded-lg">
-        <div className="relative md:col-span-2">
+      <div className="flex flex-wrap items-center gap-2.5">
+        <div className="relative flex-1 min-w-[200px]">
           <Search className="w-4 h-4 text-slate-400 absolute left-3 top-2.5" />
           <input
             type="text"
             value={filters.keyword}
             onChange={(e) => setFilters({ ...filters, keyword: e.target.value })}
-            placeholder="Tìm theo mã căn hộ hoặc tên chủ hộ..."
-            className="w-full pl-9 pr-3 py-2 border border-slate-300 rounded bg-white"
+            placeholder="Tìm theo mã căn hộ hoặc chủ hộ..."
+            className="w-full pl-9 pr-3 py-1.5 border border-slate-300 rounded-md bg-white"
           />
         </div>
         <input
           type="month"
           value={filters.billingPeriod}
           onChange={(e) => setFilters({ ...filters, billingPeriod: e.target.value })}
-          className="px-3 py-2 border border-slate-300 rounded bg-white"
+          className="px-3 py-1.5 border border-slate-300 rounded-md bg-white"
         />
         <select
           value={filters.serviceType}
           onChange={(e) => setFilters({ ...filters, serviceType: e.target.value })}
-          className="px-3 py-2 border border-slate-300 rounded bg-white"
+          className="px-3 py-1.5 border border-slate-300 rounded-md bg-white"
         >
           <option value="ALL">Tất cả dịch vụ</option>
           <option value="ELECTRICITY">Điện</option>
-          <option value="WATER">Nước (WATER)</option>
-          <option value="INTERNET">Internet (INTERNET)</option>
+          <option value="WATER">Nước</option>
+          <option value="INTERNET">Internet</option>
         </select>
       </div>
 
       <div className="border border-slate-200 rounded-lg overflow-x-auto bg-white">
         <table className="w-full border-collapse">
-          <thead className="bg-slate-100 border-b border-slate-200">
+          <thead className="bg-slate-50 border-b border-slate-200">
             <tr>
-              <th className="py-2.5 px-3 text-cell">Căn hộ</th>
-              <th className="py-2.5 px-3 text-cell">Chủ hộ</th>
-              <th className="py-2.5 px-3 text-cell">Kỳ thu</th>
-              <th className="py-2.5 px-3 text-cell">Dịch vụ</th>
-              <th className="py-2.5 px-3 num-cell">Chỉ số đầu</th>
-              <th className="py-2.5 px-3 num-cell">Chỉ số cuối</th>
-              <th className="py-2.5 px-3 num-cell">Tiêu thụ</th>
-              <th className="py-2.5 px-3 num-cell">Đơn giá</th>
-              <th className="py-2.5 px-3 num-cell">Thành tiền (VNĐ)</th>
-              <th className="py-2.5 px-3 text-center">Thao tác</th>
+              <th className="py-2.5 px-2.5 text-cell">Căn hộ</th>
+              <th className="py-2.5 px-2.5 text-cell">Chủ hộ</th>
+              <th className="py-2.5 px-2.5 text-cell">Kỳ thu</th>
+              <th className="py-2.5 px-2.5 text-cell">Dịch vụ</th>
+              <th className="py-2.5 px-2.5 num-cell">CS đầu</th>
+              <th className="py-2.5 px-2.5 num-cell">CS cuối</th>
+              <th className="py-2.5 px-2.5 num-cell">Tiêu thụ</th>
+              <th className="py-2.5 px-2.5 num-cell">Đơn giá</th>
+              <th className="py-2.5 px-2.5 num-cell">Thành tiền</th>
+              <th className="py-2.5 px-2.5 text-center">Thao tác</th>
             </tr>
           </thead>
           <tbody className="divide-y divide-slate-200">
@@ -263,18 +260,18 @@ export default function UtilitiesPage() {
               };
               return (
                 <tr key={r.id} className="hover:bg-slate-50">
-                  <td className="py-2.5 px-3 text-cell font-bold text-blue-700">{r.apartmentCode}</td>
-                  <td className="py-2.5 px-3 text-cell">{r.headName}</td>
-                  <td className="py-2.5 px-3 text-cell">{r.billingPeriod}</td>
-                  <td className="py-2.5 px-3 text-cell">
-                    <span className={`px-2 py-0.5 rounded text-xs font-medium ${badge.cls}`}>{badge.text}</span>
+                  <td className="py-2.5 px-2.5 text-cell font-bold text-blue-700 whitespace-nowrap">{r.apartmentCode}</td>
+                  <td className="py-2.5 px-2.5 text-cell whitespace-nowrap">{r.headName}</td>
+                  <td className="py-2.5 px-2.5 text-cell whitespace-nowrap">{r.billingPeriod}</td>
+                  <td className="py-2.5 px-2.5 text-cell whitespace-nowrap">
+                    <span className={`inline-flex items-center px-2 py-0.5 rounded text-xs font-medium whitespace-nowrap ${badge.cls}`}>{badge.text}</span>
                   </td>
-                  <td className="py-2.5 px-3 num-cell">{formatNumber(r.oldIndex)}</td>
-                  <td className="py-2.5 px-3 num-cell">{formatNumber(r.newIndex)}</td>
-                  <td className="py-2.5 px-3 num-cell font-medium">{formatNumber(r.usageAmount)}</td>
-                  <td className="py-2.5 px-3 num-cell">{formatVnd(r.unitPrice)}</td>
-                  <td className="py-2.5 px-3 num-cell font-bold">{formatVnd(r.totalAmount)}</td>
-                  <td className="py-2.5 px-3">
+                  <td className="py-2.5 px-2.5 num-cell whitespace-nowrap">{formatNumber(r.oldIndex)}</td>
+                  <td className="py-2.5 px-2.5 num-cell whitespace-nowrap">{formatNumber(r.newIndex)}</td>
+                  <td className="py-2.5 px-2.5 num-cell font-medium whitespace-nowrap">{formatNumber(r.usageAmount)}</td>
+                  <td className="py-2.5 px-2.5 num-cell whitespace-nowrap">{formatVnd(r.unitPrice)}</td>
+                  <td className="py-2.5 px-2.5 num-cell font-bold whitespace-nowrap">{formatVnd(r.totalAmount)}</td>
+                  <td className="py-2.5 px-2.5 whitespace-nowrap">
                     <div className="flex items-center justify-center gap-2">
                       <button
                         onClick={() => openEdit(r)}

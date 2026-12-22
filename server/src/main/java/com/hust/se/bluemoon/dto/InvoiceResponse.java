@@ -27,6 +27,7 @@ public class InvoiceResponse {
     private LocalDate dueDate;
     private BigDecimal serviceFeeTotal;
     private BigDecimal utilityFeeTotal;
+    private BigDecimal parkingFeeTotal;
     private BigDecimal totalAmount;
     private String status;
     private String paymentMethod;

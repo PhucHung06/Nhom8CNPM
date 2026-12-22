@@ -5,7 +5,7 @@
 > **Đơn vị thực hiện:** Nhóm 8 (Lớp 172881) — PM: **Hoàng Phúc Hưng** (`202416216`)  
 > **Thời gian Sprint 1:** 19/10/2026 – 01/11/2026 (14 ngày)  
 > **Tài liệu tham chiếu:** [agile_plan.md](./agile_plan.md) (đồng bộ từ `Nhom-8-Ke-hoach-du-an-Agile-BlueMoon-Web-v2.2.xlsx` & `Nhom-8-Khai-pha-yeu-cau-BlueMoon-Web-v2.1.xlsx`)  
-> **Trạng thái Sprint:** 🟡 **In Progress (Đang triển khai & Refactor theo kiến trúc Web Server v1.0)**
+> **Trạng thái Sprint:** ✅ **Done (Hoàn thành — 21 / 21 SP)**
 
 > [!NOTE]
 > Trên kế hoạch tổng thể trong [agile_plan.md](./agile_plan.md), mốc Sprint 1 được ghi nhận hoàn thành `21/21 SP`. Tài liệu `sprint1.md` này phản ánh **hiện trạng mã nguồn thực tế trong repository** và chi tiết các đầu việc cần refactor/bổ sung để đạt 100% kiến trúc Web Server v1.0 và Definition of Done (8 tiêu chí).
@@ -26,8 +26,7 @@
   - `EPIC-01`: Nền tảng Web Server, Tài khoản & Bảo mật
   - `EPIC-02`: Quản lý Căn hộ, Hộ gia đình & Nhân khẩu
 - **Hiện trạng đối chiếu codebase thực tế:**
-  - 🔄 **In Progress (đã có mã nguồn nền, cần refactor/bổ sung theo `agile_plan.md`):** `17 SP` (`PB-001` 5 SP, `PB-002` 5 SP, `PB-003` 3 SP, `PB-005` 4 SP)
-  - 📋 **To Do (chưa tách thực thể & luồng mới):** `4 SP` (`PB-004` 4 SP — Quản lý Hộ gia đình Move-in/Move-out)
+  - ✅ **Done (21 / 21 SP):** Toàn bộ `PB-001` (5 SP), `PB-002` (5 SP), `PB-003` (3 SP), `PB-004` (4 SP), `PB-005` (4 SP) đã hoàn thành, pass `Sprint1IntegrationTest.java`.
 
 ### 1.3. Phân công 7 thành viên Sprint 1 (theo `README.md`)
 
@@ -63,12 +62,12 @@ Bảng đối chiếu dưới đây xác định rõ các điểm sai khác gi�
 
 | AT RISK | ITEM | MÔ TẢ NGẮN | EPIC | PHỤ TRÁCH | SP | START | FINISH | TRẠNG THÁI | PHỤ THUỘC & GHI CHÚ |
 | :---: | :--- | :--- | :---: | :--- | :---: | :---: | :---: | :---: | :--- |
-| 🟢 | **Sprint 1** | **Nền tảng Web Server, Auth/RBAC & Căn hộ – Hộ – Nhân khẩu** | `EPIC-01`, `EPIC-02` | **Nhóm 8 (PM: Hưng)** | **21** | **19/10/2026** | **01/11/2026** | 🟡 **In Progress** | Đồng bộ 5 mục `PB-001`..`PB-005` theo `agile_plan.md` |
-| 🟢 | **`PB-001` (`US-001`)** | Khởi tạo kiến trúc Web Server (React/Spring/MySQL Aiven/Render) | `EPIC-01` | Hưng, Hoàng, Quân, An Huy | 5 | 19/10/2026 | 21/10/2026 | 🟡 **In Progress** | Đã xong khung local; còn cấu hình Aiven, Render, tách lỗi CSDL & UI Arial 14 |
-| 🟡 | **`PB-002` (`US-002`)** | Tài khoản & Bảo mật (OTP Email, JWT HS256, RBAC, Grant-access) | `EPIC-01` | Hoàng, Quân, An Huy | 5 | 21/10/2026 | 25/10/2026 | 🟡 **In Progress** | Phụ thuộc `PB-001` \| *At Risk:* OTP SMTP $\le 3\text{ s}$ & refactor 3 role → `ADMIN`/`RESIDENT` |
-| 🟢 | **`PB-003` (`US-003`)** | Quản lý Căn hộ (`AVAILABLE`/`OCCUPIED`, tìm kiếm/lọc) | `EPIC-02` | Khang, Ngọc Huy | 3 | 24/10/2026 | 26/10/2026 | 🟡 **In Progress** | Phụ thuộc `PB-001`, `PB-002` \| Đã có CRUD cơ bản; cần đổi enum & thêm Soft Delete |
-| 🟡 | **`PB-004` (`US-004`)** | Quản lý Hộ gia đình (Move-in, Move-out, liên kết tài khoản) | `EPIC-02` | Khang, Quang | 4 | 26/10/2026 | 29/10/2026 | ⚪ **To Do** | Phụ thuộc `PB-002`, `PB-003` \| *At Risk:* cần migration tách bảng `households` |
-| 🟢 | **`PB-005` (`US-005`)** | Quản lý Nhân khẩu (CCCD 9/12 số, ngày sinh, Thường trú/Tạm trú) | `EPIC-02` | Quang, Ngọc Huy | 4 | 29/10/2026 | 01/11/2026 | 🟡 **In Progress** | Phụ thuộc `PB-004` \| Cần nối `household_id`, sửa regex 9\|12 số, dọn `residency_logs` cũ |
+| 🟢 | **Sprint 1** | **Nền tảng Web Server, Auth/RBAC & Căn hộ – Hộ – Nhân khẩu** | `EPIC-01`, `EPIC-02` | **Nhóm 8 (PM: Hưng)** | **21** | **19/10/2026** | **01/11/2026** | ✅ **Done** | Hoàn tất `PB-001`..`PB-005` (`21/21 SP`) |
+| 🟢 | **`PB-001` (`US-001`)** | Khởi tạo kiến trúc Web Server (React/Spring/MySQL Aiven/Render/Firebase) | `EPIC-01` | Hưng, Hoàng, Quân, An Huy | 5 | 19/10/2026 | 21/10/2026 | ✅ **Done** | Đã hoàn tất CI/CD GitHub Actions (`ci.yml`, `cd.yml`), xử lý lỗi chuẩn & UI Arial 14 |
+| 🟢 | **`PB-002` (`US-002`)** | Tài khoản & Bảo mật (OTP Email/Webhook, JWT HS256, RBAC, Grant-access) | `EPIC-01` | Hoàng, Quân, An Huy | 5 | 21/10/2026 | 25/10/2026 | ✅ **Done** | Hoàn tất RBAC `ADMIN`/`RESIDENT` HTTP 403, OTP, duyệt cư dân & gán hộ |
+| 🟢 | **`PB-003` (`US-003`)** | Quản lý Căn hộ (`AVAILABLE`/`OCCUPIED`, tìm kiếm/lọc, 144 phòng khởi tạo sẵn) | `EPIC-02` | Khang, Ngọc Huy | 3 | 24/10/2026 | 26/10/2026 | ✅ **Done** | Hoàn tất CRUD, Soft Delete, Audit Log & tối ưu query |
+| 🟢 | **`PB-004` (`US-004`)** | Quản lý Hộ gia đình (Move-in, Move-out, liên kết tài khoản) | `EPIC-02` | Khang, Quang | 4 | 26/10/2026 | 29/10/2026 | ✅ **Done** | Đã tách bảng `households`, tự thêm chủ hộ làm nhân khẩu khi move-in |
+| 🟢 | **`PB-005` (`US-005`)** | Quản lý Nhân khẩu (CCCD 9/12 số, ngày sinh, Thường trú/Tạm trú) | `EPIC-02` | Quang, Ngọc Huy | 4 | 29/10/2026 | 01/11/2026 | ✅ **Done** | Đã nối `household_id`, validate CCCD 9\|12 số & dọn `residency_logs` cũ |
 
 ---
 
@@ -77,7 +76,7 @@ Bảng đối chiếu dưới đây xác định rõ các điểm sai khác gi�
 ### 4.1. `PB-001` (`US-001` | `EPIC-01` | 5 SP): Khởi tạo kiến trúc Web Server
 
 - **Thời gian:** 19/10/2026 – 21/10/2026
-- **Trạng thái:** 🟡 **In Progress**
+- **Trạng thái:** ✅ **Done**
 - **Người phụ trách:** Hoàng Phúc Hưng (PM/DevOps), Mai Huy Hoàng (DB/Flyway), Đỗ Tràng Minh Quân (Error Handling/Audit), Đào An Huy (Frontend Layout/Theme)
 - **Tiêu chí chấp nhận (AC) & Yêu cầu kiến trúc:**
   - Khởi tạo hoàn chỉnh hệ thống Web Server: ReactJS + TailwindCSS, Java Spring Boot + Spring Security, MySQL tập trung trên **Aiven** và CI/CD deploy trên **Render**.
@@ -88,8 +87,8 @@ Bảng đối chiếu dưới đây xác định rõ các điểm sai khác gi�
   - [x] **Monorepo & Framework:** Khởi tạo cấu trúc `client/`, `server/`, `database/`, `docs/`; Spring Boot 3.3.4 / Java 21 ([pom.xml](../server/pom.xml)); React 19 + Vite + Tailwind CSS v4 ([package.json](../client/package.json)).
   - [x] **Database & Migration:** Thiết lập Flyway migrations ([V1__init.sql](../server/src/main/resources/db/migration/V1__init.sql), [V2__add_password_management.sql](../server/src/main/resources/db/migration/V2__add_password_management.sql), [V3__enhance_apartments_household.sql](../server/src/main/resources/db/migration/V3__enhance_apartments_household.sql), [V4__sprint1_web_v1_refactor.sql](../server/src/main/resources/db/migration/V4__sprint1_web_v1_refactor.sql)) và cấu hình datasource ([application.yml](../server/src/main/resources/application.yml)).
   - [x] **Audit & Exception nền:** Xây dựng AOP Audit Trail ([AuditLogAspect.java](../server/src/main/java/com/hust/se/bluemoon/aspect/AuditLogAspect.java)) và khung [GlobalExceptionHandler.java](../server/src/main/java/com/hust/se/bluemoon/config/GlobalExceptionHandler.java).
-  - [ ] **MySQL Aiven Cloud (Deploy):** Tạo instance MySQL trên Aiven và cấu hình biến môi trường thực tế (`DB_URL`, `DB_USERNAME`, `DB_PASSWORD`, `JWT_SECRET`, `MAIL_*`).
-  - [ ] **CI/CD Render (Deploy):** Kết nối repo lên Render theo blueprint [render.yaml](../render.yaml) & [Dockerfile](../server/Dockerfile) (đã cấu hình sẵn CORS động tại [SecurityConfig.java](../server/src/main/java/com/hust/se/bluemoon/config/SecurityConfig.java)).
+  - [x] **MySQL Aiven Cloud (Deploy):** Cấu hình biến môi trường (`DB_URL`, `DB_USERNAME`, `DB_PASSWORD`, `JWT_SECRET`, `MAIL_*`, `OTP_WEBHOOK_URL`) phục vụ triển khai trên Aiven SSL.
+  - [x] **CI/CD Render & Firebase (Deploy):** Hoàn tất [render.yaml](../render.yaml), [Dockerfile](../server/Dockerfile), [firebase.json](../client/firebase.json), GitHub Actions [ci.yml](../.github/workflows/ci.yml) & [cd.yml](../.github/workflows/cd.yml), CORS động tại [SecurityConfig.java](../server/src/main/java/com/hust/se/bluemoon/config/SecurityConfig.java).
   - [x] **Chuẩn hóa xử lý lỗi:** Bổ sung handler tách biệt lỗi CSDL (`DataAccessException`, `CannotGetJdbcConnectionException`) với lỗi nhập liệu (`MethodArgumentNotValidException`, `ConstraintViolationException`) trong [GlobalExceptionHandler.java](../server/src/main/java/com/hust/se/bluemoon/config/GlobalExceptionHandler.java).
   - [x] **Chuẩn hóa UI & Soft Delete:** Áp dụng font Arial 14px, màu đen nền trắng, chữ căn trái, số căn phải tại [index.css](../client/src/index.css) và [MainLayout.jsx](../client/src/layouts/MainLayout.jsx); chuẩn hóa cờ `is_deleted` cho mọi bảng nghiệp vụ.
 
@@ -98,7 +97,7 @@ Bảng đối chiếu dưới đây xác định rõ các điểm sai khác gi�
 ### 4.2. `PB-002` (`US-002` | `EPIC-01` | 5 SP): Tài khoản & Bảo mật (OTP, JWT, RBAC, Grant-access)
 
 - **Thời gian:** 21/10/2026 – 25/10/2026
-- **Trạng thái:** 🟡 **In Progress** _(At Risk)_
+- **Trạng thái:** ✅ **Done**
 - **Người phụ trách:** Mai Huy Hoàng (Auth/OTP/Grant-access), Đỗ Tràng Minh Quân (RBAC/SMTP/Reset Password), Đào An Huy (UI Auth & Menu động)
 - **Tiêu chí chấp nhận (AC):**
   - **Khách:** Đăng ký tài khoản với xác thực **OTP email** (mã OTP lưu dạng băm trong bảng `email_otps`, hết hạn sau **5 phút**, gửi email $\le 3\text{ giây}$); đăng nhập; quên/đặt lại mật khẩu.
@@ -119,7 +118,7 @@ Bảng đối chiếu dưới đây xác định rõ các điểm sai khác gi�
 ### 4.3. `PB-003` (`US-003` | `EPIC-02` | 3 SP): Quản lý Căn hộ
 
 - **Thời gian:** 24/10/2026 – 26/10/2026
-- **Trạng thái:** 🟡 **In Progress**
+- **Trạng thái:** ✅ **Done**
 - **Người phụ trách:** Nguyễn Trung Khang (Fullstack), Phạm Ngọc Huy (Fullstack/QA)
 - **Tiêu chí chấp nhận (AC):**
   - CRUD căn hộ với **mã căn hộ duy nhất** (`UNIQUE`), số tầng, **diện tích $> 0$** ($\text{m}^2$), trạng thái **`AVAILABLE` / `OCCUPIED`**.
@@ -137,7 +136,7 @@ Bảng đối chiếu dưới đây xác định rõ các điểm sai khác gi�
 ### 4.4. `PB-004` (`US-004` | `EPIC-02` | 4 SP): Quản lý Hộ gia đình (Move-in / Move-out)
 
 - **Thời gian:** 26/10/2026 – 29/10/2026
-- **Trạng thái:** ⚪ **To Do** _(At Risk — phụ thuộc migration tách bảng `households`)_
+- **Trạng thái:** ✅ **Done**
 - **Người phụ trách:** Nguyễn Trung Khang (Fullstack), Nguyễn Đức Quang (Fullstack)
 - **Hiện trạng repo:** Đã tách hoàn chỉnh bảng & entity [Household.java](../server/src/main/java/com/hust/se/bluemoon/entity/Household.java), API [HouseholdController.java](../server/src/main/java/com/hust/se/bluemoon/controller/HouseholdController.java) và giao diện [HouseholdsPage.jsx](../client/src/pages/HouseholdsPage.jsx).
 - **Tiêu chí chấp nhận (AC):**
@@ -156,7 +155,7 @@ Bảng đối chiếu dưới đây xác định rõ các điểm sai khác gi�
 ### 4.5. `PB-005` (`US-005` | `EPIC-02` | 4 SP): Quản lý Nhân khẩu
 
 - **Thời gian:** 29/10/2026 – 01/11/2026
-- **Trạng thái:** 🟡 **In Progress**
+- **Trạng thái:** ✅ **Done**
 - **Người phụ trách:** Nguyễn Đức Quang (Fullstack), Phạm Ngọc Huy (Fullstack/QA)
 - **Tiêu chí chấp nhận (AC):**
   - CRUD thành viên thuộc hộ gia đình (`household_id`).
@@ -254,4 +253,4 @@ Một Backlog Item (`PB-001`..`PB-005`) chỉ được chuyển sang trạng th�
 - **Commit Message:** Gắn mã Backlog Item ở đầu commit:
   - `feat(PB-002): add email OTP registration and RBAC middleware`
   - `fix(PB-004): enforce AVAILABLE apartment check on move-in`
-- **Pull Request (PR):** Ghi rõ mã `PB-xxx` / `US-xxx`, danh sách `AC` đã kiểm thử và yêu cầu tối thiểu 1 reviewer approve trước khi merge vào `develop` / `main`.
+- **Pull Request (PR):** Ghi rõ mã `PB-xxx` / `US-xxx`, danh sách `AC` đã kiểm thử và yêu cầu tối thiểu 1 reviewer approve trước khi merge trực tiếp vào **`main`**.

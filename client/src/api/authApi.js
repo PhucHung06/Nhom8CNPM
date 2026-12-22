@@ -8,5 +8,6 @@ export const authApi = {
   forgotPassword: (payload) => axiosClient.post('/auth/forgot-password', payload),
   resetPassword: (payload) => axiosClient.post('/auth/reset-password', payload),
   changePassword: (payload) => axiosClient.put('/auth/change-password', payload),
+  updateProfile: (payload) => axiosClient.put('/auth/profile', payload),
   me: () => axiosClient.get('/auth/me'),
 };

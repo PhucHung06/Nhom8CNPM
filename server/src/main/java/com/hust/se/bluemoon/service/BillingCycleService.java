@@ -26,6 +26,7 @@ public class BillingCycleService {
     private final ResidentRepository residentRepository;
     private final FeeItemRepository feeItemRepository;
     private final UtilityReadingRepository utilityReadingRepository;
+    private final ParkingContractRepository parkingContractRepository;
     private final InvoiceRepository invoiceRepository;
     private final UserRepository userRepository;
     private final AuthService authService;
@@ -155,9 +156,36 @@ public class BillingCycleService {
                 utilityFeeTotal = utilityFeeTotal.add(r.getTotalAmount());
             }
 
-            BigDecimal totalAmount = serviceFeeTotal.add(utilityFeeTotal).setScale(2, RoundingMode.HALF_UP);
+            BigDecimal parkingFeeTotal = BigDecimal.ZERO;
+            List<ParkingContract> activeContracts = parkingContractRepository
+                    .findByHouseholdIdAndStatusWithDetails(household.getId(), ParkingContractStatus.ACTIVE);
+            for (ParkingContract pc : activeContracts) {
+                BigDecimal fee = pc.getMonthlyFee();
+                if (fee == null || fee.compareTo(BigDecimal.ZERO) <= 0) {
+                    fee = getDefaultParkingFee(pc.getVehicle().getVehicleType());
+                }
+                fee = fee.setScale(2, RoundingMode.HALF_UP);
+                InvoiceItem item = InvoiceItem.builder()
+                        .invoice(invoice)
+                        .itemName("Phí gửi " + getVehicleTypeLabel(pc.getVehicle().getVehicleType())
+                                + " (" + pc.getVehicle().getLicensePlate() + ")")
+                        .itemType(InvoiceItemType.PARKING)
+                        .quantity(BigDecimal.ONE.setScale(2, RoundingMode.HALF_UP))
+                        .unit("MONTH")
+                        .unitPrice(fee)
+                        .amount(fee)
+                        .build();
+                invoice.getItems().add(item);
+                parkingFeeTotal = parkingFeeTotal.add(fee);
+            }
+
+            BigDecimal totalAmount = serviceFeeTotal
+                    .add(utilityFeeTotal)
+                    .add(parkingFeeTotal)
+                    .setScale(2, RoundingMode.HALF_UP);
             invoice.setServiceFeeTotal(serviceFeeTotal.setScale(2, RoundingMode.HALF_UP));
             invoice.setUtilityFeeTotal(utilityFeeTotal.setScale(2, RoundingMode.HALF_UP));
+            invoice.setParkingFeeTotal(parkingFeeTotal.setScale(2, RoundingMode.HALF_UP));
             invoice.setTotalAmount(totalAmount);
 
             invoiceRepository.save(invoice);
@@ -207,6 +235,22 @@ public class BillingCycleService {
             case ELECTRICITY -> "KWH";
             case WATER -> "M3";
             case INTERNET -> "MONTH";
+        };
+    }
+
+    private BigDecimal getDefaultParkingFee(VehicleType type) {
+        return switch (type) {
+            case MOTORBIKE -> new BigDecimal("70000.00");
+            case CAR -> new BigDecimal("1200000.00");
+            case BICYCLE -> BigDecimal.ZERO;
+        };
+    }
+
+    private String getVehicleTypeLabel(VehicleType type) {
+        return switch (type) {
+            case MOTORBIKE -> "xe máy";
+            case CAR -> "ô tô";
+            case BICYCLE -> "xe đạp";
         };
     }
 
