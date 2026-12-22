@@ -21,3 +21,6 @@ client/.env.local
 *.log
 .DS_Store
 Thumbs.db
+
+# Local-only study guide (do not push)
+docs/on_van_dap.md

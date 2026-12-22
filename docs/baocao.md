@@ -42,8 +42,7 @@
 | 3 | Bản demo (Frontend) | https://nhom8-it3180-20261.web.app | Đang hoạt động (Firebase Hosting) |
 | 4 | Backend API | Render Docker (`server/Dockerfile`, `render.yaml`) | Gói Free có thể cold-start 30–60s |
 | 5 | Tài khoản cư dân dùng thử | `resident_01` (căn `P0602`) / `BlueMoon@2026` | Dữ liệu giả lập (gửi riêng mật khẩu `ADMIN` nếu công khai báo cáo) |
-| 6 | Cẩm nang ôn vấn đáp | [docs/on_van_dap.md](./on_van_dap.md) | Phân công đọc hiểu code theo từng thành viên |
-| 7 | Slide trình bày & Video demo | *(Điền link Drive/YouTube trước khi nộp)* | — |
+| 6 | Slide trình bày & Video demo | *(Điền link Drive/YouTube trước khi nộp)* | — |
 
 ---
 
@@ -376,7 +375,7 @@ flowchart LR
 Nhom8CNPM/
 ├── .github/workflows/   # ci.yml (Maven + ESLint + Build), cd.yml (Render + Firebase)
 ├── database/            # schema.sql, rooms.sql
-├── docs/                # agile_plan.md, sprint1..4.md, baocao.md, on_van_dap.md, testing/load-test-k6.js
+├── docs/                # agile_plan.md, sprint1..4.md, baocao.md, testing/load-test-k6.js
 ├── render.yaml          # Blueprint triển khai Render
 ├── server/              # Spring Boot 3.3.4 / Java 21 (Dockerfile, pom.xml, Flyway V1→V12)
 └── client/              # React 19 / Vite 8 / Tailwind CSS v4 (firebase.json)
@@ -1065,7 +1064,7 @@ flowchart LR
 | 2 | Mã nguồn Frontend & cấu hình Firebase | `client/` (`client/firebase.json`) |
 | 3 | Flyway Migrations & SQL tham khảo | `server/src/main/resources/db/migration/` (`V1`–`V12`), `database/` |
 | 4 | CI/CD Workflows & Render Blueprint | `.github/workflows/{ci,cd}.yml`, `render.yaml` |
-| 5 | Tài liệu dự án, kiểm thử & ôn vấn đáp | `docs/{agile_plan,sprint1..4,baocao,on_van_dap}.md`, `docs/testing/load-test-k6.js` |
+| 5 | Tài liệu dự án & kiểm thử | `docs/{agile_plan,sprint1..4,baocao}.md`, `docs/testing/load-test-k6.js` |
 
 ## 9.2. Yêu cầu môi trường
 
@@ -1169,7 +1168,7 @@ flowchart LR
 
 ## 10.5. Đánh giá và bài học
 
-Sử dụng AI giúp Nhóm 8 tăng tốc đáng kể việc tạo khung CRUD, giao diện bảng biểu và kiểm thử. Tuy nhiên, nếu phụ thuộc mù quáng ("vibe coding") sẽ dễ gặp các lỗi chỉ lộ ra khi chạy production (N+1 query, stateless container mất file, `UNIQUE` đụng soft-delete, sai enum). Việc duy trì **kiểm thử tự động**, **ôn tập code theo từng thành viên (`docs/on_van_dap.md`)** và **khai báo trung thực mức AI** là yếu tố then chốt để làm chủ sản phẩm.
+Sử dụng AI giúp Nhóm 8 tăng tốc đáng kể việc tạo khung CRUD, giao diện bảng biểu và kiểm thử. Tuy nhiên, nếu phụ thuộc mù quáng ("vibe coding") sẽ dễ gặp các lỗi chỉ lộ ra khi chạy production (N+1 query, stateless container mất file, `UNIQUE` đụng soft-delete, sai enum). Việc duy trì **kiểm thử tự động**, **rà soát code theo từng thành viên** và **khai báo trung thực mức AI** là yếu tố then chốt để làm chủ sản phẩm.
 
 ---
 
@@ -1247,7 +1246,7 @@ Nhóm 8 đã xây dựng và triển khai trực tuyến **Hệ thống Quản l
 | `AI007` | Sprint 1–4 | Hoàng, Quân, Hưng | AI Assistant | Sinh khung Backend CRUD/Service/Mock VNPAY | 3 | `.\mvnw.cmd test` 21/21 PASS |
 | `AI008` | Sprint 1–4 | An Huy, Khang, Quang | AI Assistant | Sinh & tinh chỉnh UI React/Tailwind | 3 | `npm run lint` & `build` pass |
 | `AI009` | Sprint 4 | Ngọc Huy, Quang | AI Assistant | Hỗ trợ viết test JUnit/MockMvc & script k6 | 2 | Pass 21/21 Maven tests |
-| `AI010` | Sprint 4 | Hoàng Phúc Hưng | AI Assistant | Biên tập `baocao.md` & `on_van_dap.md` theo template mới | 2 | Kiểm chứng chéo `git log` & mã nguồn |
+| `AI010` | Sprint 4 | Hoàng Phúc Hưng | AI Assistant | Biên tập `baocao.md` theo template mới | 2 | Kiểm chứng chéo `git log` & mã nguồn |
 
 ## Phụ lục B. Đặc tả bổ sung
 
@@ -1255,7 +1254,6 @@ Nhóm 8 đã xây dựng và triển khai trực tuyến **Hệ thống Quản l
 | :--- | :--- |
 | Kế hoạch Agile & User Stories đầy đủ | [docs/agile_plan.md](./agile_plan.md) |
 | Chi tiết từng Sprint 1–4 | [sprint1.md](./sprint1.md), [sprint2.md](./sprint2.md), [sprint3.md](./sprint3.md), [sprint4.md](./sprint4.md) |
-| Cẩm nang ôn vấn đáp 7 thành viên | [docs/on_van_dap.md](./on_van_dap.md) |
 
 ## Phụ lục C. Bộ test case đầy đủ
 
