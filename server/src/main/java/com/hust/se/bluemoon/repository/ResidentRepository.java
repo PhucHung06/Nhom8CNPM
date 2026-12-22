@@ -19,6 +19,11 @@ public interface ResidentRepository extends JpaRepository<Resident, Integer> {
 
         long countByHouseholdIdAndIsDeletedFalseAndIsActiveTrue(Integer householdId);
 
+        @Query("SELECT r.household.id, COUNT(r) FROM Resident r " +
+                        "WHERE r.isDeleted = false AND r.isActive = true " +
+                        "GROUP BY r.household.id")
+        List<Object[]> countActiveGroupByHousehold();
+
         long countByIsDeletedFalseAndIsActiveTrue();
 
         boolean existsByCccdNumberAndIsDeletedFalseAndIsActiveTrue(String cccdNumber);

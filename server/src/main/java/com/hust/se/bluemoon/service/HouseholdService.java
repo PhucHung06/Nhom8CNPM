@@ -13,7 +13,9 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.time.LocalDate;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 
 @Service
 @RequiredArgsConstructor
@@ -29,9 +31,23 @@ public class HouseholdService {
 
     @Transactional(readOnly = true)
     public List<HouseholdResponse> searchHouseholds(String keyword, HouseholdStatus status) {
-        return householdRepository.searchHouseholds(keyword, status)
-                .stream()
-                .map(this::toResponse)
+        List<Household> list = householdRepository.searchHouseholds(keyword, status);
+        if (list.isEmpty()) {
+            return List.of();
+        }
+        Map<Integer, Long> residentCounts = new HashMap<>();
+        for (Object[] row : residentRepository.countActiveGroupByHousehold()) {
+            residentCounts.put((Integer) row[0], (Long) row[1]);
+        }
+        Map<Integer, Long> accountCounts = new HashMap<>();
+        for (Object[] row : userRepository.countActiveUsersGroupByHousehold()) {
+            accountCounts.put((Integer) row[0], (Long) row[1]);
+        }
+        return list.stream()
+                .map(h -> toResponse(
+                        h,
+                        residentCounts.getOrDefault(h.getId(), 0L),
+                        accountCounts.getOrDefault(h.getId(), 0L)))
                 .toList();
     }
 
@@ -184,6 +200,10 @@ public class HouseholdService {
     private HouseholdResponse toResponse(Household h) {
         long residentCount = residentRepository.countByHouseholdIdAndIsDeletedFalseAndIsActiveTrue(h.getId());
         long accountCount = userRepository.findByHouseholdIdAndIsDeletedFalse(h.getId()).size();
+        return toResponse(h, residentCount, accountCount);
+    }
+
+    private HouseholdResponse toResponse(Household h, long residentCount, long accountCount) {
 
         return HouseholdResponse.builder()
                 .id(h.getId())

@@ -38,6 +38,11 @@ public interface UserRepository extends JpaRepository<User, Integer> {
 
     List<User> findByHouseholdIdAndIsDeletedFalse(Integer householdId);
 
+    @Query("SELECT u.household.id, COUNT(u) FROM User u " +
+            "WHERE u.isDeleted = false AND u.household IS NOT NULL " +
+            "GROUP BY u.household.id")
+    List<Object[]> countActiveUsersGroupByHousehold();
+
     @Query("SELECT u FROM User u " +
             "WHERE u.isDeleted = false AND u.isActive = true " +
             "AND u.role = com.hust.se.bluemoon.entity.Role.RESIDENT " +

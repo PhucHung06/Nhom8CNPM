@@ -44,8 +44,15 @@ public class ApartmentService {
                 activeHouseholdByAptId.put(h.getApartment().getId(), h);
             }
         }
+        Map<Integer, Long> residentCountByHouseholdId = new HashMap<>();
+        for (Object[] row : residentRepository.countActiveGroupByHousehold()) {
+            residentCountByHouseholdId.put((Integer) row[0], (Long) row[1]);
+        }
         return apartments.stream()
-                .map(apt -> toResponse(apt, Optional.ofNullable(activeHouseholdByAptId.get(apt.getId()))))
+                .map(apt -> toResponse(
+                        apt,
+                        Optional.ofNullable(activeHouseholdByAptId.get(apt.getId())),
+                        residentCountByHouseholdId))
                 .toList();
     }
 
@@ -276,10 +283,13 @@ public class ApartmentService {
     private ApartmentResponse toResponse(Apartment apartment) {
         Optional<Household> activeHousehold = householdRepository
                 .findByApartmentIdAndStatusAndIsDeletedFalse(apartment.getId(), HouseholdStatus.ACTIVE);
-        return toResponse(apartment, activeHousehold);
+        return toResponse(apartment, activeHousehold, null);
     }
 
-    private ApartmentResponse toResponse(Apartment apartment, Optional<Household> activeHousehold) {
+    private ApartmentResponse toResponse(
+            Apartment apartment,
+            Optional<Household> activeHousehold,
+            Map<Integer, Long> residentCountByHouseholdId) {
         Integer householdId = null;
         String headName = null;
         String headPhone = null;
@@ -290,7 +300,9 @@ public class ApartmentService {
             householdId = h.getId();
             headName = h.getHeadName();
             headPhone = h.getPhone();
-            residentCount = residentRepository.countByHouseholdIdAndIsDeletedFalseAndIsActiveTrue(h.getId());
+            residentCount = residentCountByHouseholdId != null
+                    ? residentCountByHouseholdId.getOrDefault(h.getId(), 0L)
+                    : residentRepository.countByHouseholdIdAndIsDeletedFalseAndIsActiveTrue(h.getId());
         }
 
         return ApartmentResponse.builder()

@@ -184,16 +184,17 @@ export default function InvoicesPage() {
                   <div className="inline-flex items-center gap-1.5">
                     <button
                       onClick={() => openDetail(inv.id)}
-                      className="inline-flex items-center gap-1 px-2.5 py-1 border border-slate-300 rounded text-xs hover:bg-slate-100 whitespace-nowrap"
+                      className="p-1.5 border border-slate-300 rounded hover:bg-slate-100"
+                      title="Xem chi tiết"
                     >
-                      <Eye className="w-3.5 h-3.5" /> Chi tiết
+                      <Eye className="w-3.5 h-3.5" />
                     </button>
                     {inv.status === 'UNPAID' && (
                       <button
                         onClick={() => openPayModal(inv)}
                         className="inline-flex items-center gap-1 px-2.5 py-1 bg-blue-600 hover:bg-blue-700 text-white rounded text-xs font-medium whitespace-nowrap"
                       >
-                        <Banknote className="w-3.5 h-3.5" /> Thu tiền mặt
+                        <Banknote className="w-3.5 h-3.5" /> Thu tiền
                       </button>
                     )}
                   </div>

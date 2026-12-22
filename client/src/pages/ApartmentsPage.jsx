@@ -207,13 +207,13 @@ export default function ApartmentsPage() {
         <input
           type="number"
           min={1}
-          max={7}
+          max={30}
           value={filters.floor}
           onChange={(e) => {
             setFilters({ ...filters, floor: e.target.value });
             setPage(1);
           }}
-          placeholder="Tầng (1–7)"
+          placeholder="Tầng 1–30"
           className="w-28 px-3 py-1.5 border border-slate-300 rounded-md bg-white"
         />
       </div>
