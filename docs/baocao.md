@@ -23,13 +23,13 @@
 
 | STT | Họ và tên | MSSV | Email | Vai trò |
 | :---: | :--- | :---: | :--- | :--- |
-| 1 | **Hoàng Phúc Hưng** *(Trưởng nhóm)* | `202416216` | *(Điền email HUST)* | PM / Quỹ tự nguyện (`V12`) / Mock VNPAY |
-| 2 | **Mai Huy Hoàng** | `202400046` | *(Điền email HUST)* | Backend Core / DevOps |
-| 3 | **Đỗ Tràng Minh Quân** | `202416320` | *(Điền email HUST)* | Backend (AOP `@LogAudit`, Upload ảnh, Fix UI/Repo) |
-| 4 | **Đào An Huy** | `202416223` | *(Điền email HUST)* | Frontend Developer |
-| 5 | **Nguyễn Trung Khang** | `202416237` | *(Điền email HUST)* | Fullstack Developer |
-| 6 | **Nguyễn Đức Quang** | `202416327` | *(Điền email HUST)* | Fullstack Developer |
-| 7 | **Phạm Ngọc Huy** | `202416230` | *(Điền email HUST)* | Fullstack / QA |
+| 1 | **Hoàng Phúc Hưng** *(Trưởng nhóm)* | `202416216` | `Hung.HP2416216@sis.hust.edu.vn` | PM / Fullstack (`PB-006`, `PB-010` Mock VNPAY — 11 SP) |
+| 2 | **Mai Huy Hoàng** | `202400046` | `hoang.mh2400046@sis.hust.edu.vn` | Backend Core / DevOps (`PB-001`, `PB-002` — 10 SP) |
+| 3 | **Đào An Huy** | `202416223` | `huy.da2416223@sis.hust.edu.vn` | Fullstack Cư trú (`PB-003`, `PB-004`, `PB-005` — 11 SP) |
+| 4 | **Phạm Ngọc Huy** | `202416230` | `Huy.PN2416230@sis.hust.edu.vn` | Fullstack Tài chính (`PB-007`, `PB-008` — 10 SP) |
+| 5 | **Nguyễn Trung Khang** | `202416237` | `Khang.NT2416237@sis.hust.edu.vn` | Fullstack Bãi xe & Thông báo (`PB-011`, `PB-012` — 8 SP) |
+| 6 | **Đỗ Tràng Minh Quân** | `202416320` | `quan.dtm2416320@sis.hust.edu.vn` | Fullstack Thu phí, Khiếu nại & Audit (`PB-009`, `PB-013`, `PB-015` — 9 SP) |
+| 7 | **Nguyễn Đức Quang** | `202416327` | `quang.nd2416327@sis.hust.edu.vn` | Fullstack Báo cáo & QA (`PB-014`, `PB-016` — 10 SP) |
 
 ---
 
@@ -42,7 +42,12 @@
 | 3 | Bản demo (Frontend) | https://nhom8-it3180-20261.web.app | Đang hoạt động (Firebase Hosting) |
 | 4 | Backend API | Render Docker (`server/Dockerfile`, `render.yaml`) | Gói Free có thể cold-start 30–60s |
 | 5 | Tài khoản cư dân dùng thử | `resident_01` (căn `P0602`) / `BlueMoon@2026` | Dữ liệu giả lập (gửi riêng mật khẩu `ADMIN` nếu công khai báo cáo) |
-| 6 | Slide trình bày & Video demo | *(Điền link Drive/YouTube trước khi nộp)* | — |
+| 6 | Hồ sơ Khai phá yêu cầu (Excel) | `docs/Nhom-8-Khai-pha-yeu-cau-BlueMoon-Web-final (1).xlsx` | 34 RAW, 7 Epic, 22 Feature, 16 US, 45 AC, 8 DoD, 34/34 Traceability Matrix |
+| 7 | Kế hoạch dự án Agile (Excel) | `docs/Nhom-8-Ke-hoach-du-an-Agile-BlueMoon-Web-final (1).xlsx` | 4 Sprints (`19/10–13/12/2026`), `69/69 SP` (`100% Done`) |
+| 8 | Checklist giao nộp (Excel) | `docs/20261_IT3180_Nhom_08_Checklist.xlsx` | Tổng hợp đóng góp 7 thành viên, Commits/PRs & 15 đầu mục |
+| 9 | Video demo sản phẩm | https://drive.google.com/drive/folders/1UP_1Trq5CcJuXWQQYIlYW8hLS_LldwN_ | Thư mục Google Drive — Demo BlueMoon nhóm 8 |
+| 10 | Hướng dẫn triển khai & Tài khoản chạy thử | `docs/Nhom8_IT3180_HuongDanTrienKhai_Va_TaiKhoanDemo.docx` | Hướng dẫn cài đặt từ mã nguồn, Docker & tài khoản demo |
+| 11 | Slide trình bày | `docs/Nhom8_IT3180_Slide_BlueMoon.pptx` | 19 slide trình bày bảo vệ BTL (15 slide chính + 4 phụ lục) |
 
 ---
 
@@ -58,13 +63,13 @@
 
 | STT | Họ và tên | MSSV | Phần phụ trách chính | Ký xác nhận | Ngày ký |
 | :---: | :--- | :---: | :--- | :---: | :---: |
-| 1 | Hoàng Phúc Hưng | `202416216` | PM, Quỹ tự nguyện (`V12`), Mock VNPAY, N+1, Báo cáo | *(Ký)* | 22/12/2026 |
-| 2 | Mai Huy Hoàng | `202400046` | Backend Core, DevOps (Docker/CI-CD/Render/Firebase), Auth/OTP, Flyway | *(Ký)* | 22/12/2026 |
-| 3 | Đỗ Tràng Minh Quân | `202416320` | AOP `@LogAudit`, fix upload ảnh 415/domain, fix UI/Repo | *(Ký)* | 22/12/2026 |
-| 4 | Đào An Huy | `202416223` | React SPA, Layout RBAC, Dashboard, VNPAY UI | *(Ký)* | 22/12/2026 |
-| 5 | Nguyễn Trung Khang | `202416237` | Căn hộ, Hộ gia đình, Thông báo, Audit/Complaint UI | *(Ký)* | 22/12/2026 |
-| 6 | Nguyễn Đức Quang | `202416327` | Nhân khẩu, Thu tiền mặt, Khiếu nại DB, PR #8/#9 | *(Ký)* | 22/12/2026 |
-| 7 | Phạm Ngọc Huy | `202416230` | Cổng cư dân, Integration Tests, Load test k6 | *(Ký)* | 22/12/2026 |
+| 1 | Hoàng Phúc Hưng | `202416216` | PM, Khoản thu & Quỹ tự nguyện V12 (`PB-006`), Mock VNPAY (`PB-010`), Báo cáo | *(Ký)* | 23/12/2026 |
+| 2 | Mai Huy Hoàng | `202400046` | Kiến trúc Web Server, DevOps CI/CD Render/Firebase/Aiven (`PB-001`), Auth JWT/OTP/RBAC (`PB-002`) | *(Ký)* | 23/12/2026 |
+| 3 | Đào An Huy | `202416223` | Căn hộ 144 phòng (`PB-003`), Hộ gia đình Move-in/out & Duyệt TK (`PB-004`), Nhân khẩu (`PB-005`) | *(Ký)* | 23/12/2026 |
+| 4 | Phạm Ngọc Huy | `202416230` | Điện/Nước Import Excel Apache POI (`PB-007`), Đợt thu & Sinh hóa đơn cộng phí xe (`PB-008`) | *(Ký)* | 23/12/2026 |
+| 5 | Nguyễn Trung Khang | `202416237` | Phương tiện & Hợp đồng lốt đỗ xe (`PB-011`), Thông báo theo phạm vi & tỷ lệ đọc (`PB-012`) | *(Ký)* | 23/12/2026 |
+| 6 | Đỗ Tràng Minh Quân | `202416320` | Thu tiền mặt (`PB-009`), Khiếu nại ảnh DB V11 & Anti-IDOR (`PB-013`), AOP `@LogAudit` & Cấu hình (`PB-015`) | *(Ký)* | 23/12/2026 |
+| 7 | Nguyễn Đức Quang | `202416327` | Dashboard & Xuất báo cáo Excel/PDF (`PB-014`), Kiểm thử tự động 21/21 PASS & UAT (`PB-016`) | *(Ký)* | 23/12/2026 |
 
 ---
 
@@ -141,7 +146,7 @@ Mô hình quản lý cũ dựa trên sổ sách và bảng tính rời rạc d�
 | **Dành cho** | Ban quản lý (`ADMIN`) và cư dân (`RESIDENT`) chung cư BlueMoon (30 tầng, 144 phòng). |
 | **Người gặp vấn đề** | Quản lý cư trú, điện/nước, gửi xe, thu phí và phản ánh rời rạc, dễ nhầm lẫn, thiếu minh bạch. |
 | **Sản phẩm** | **BlueMoon Web Server v1.0** — ứng dụng web quản lý tập trung trên nền tảng đám mây. |
-| **Khác biệt chính** | Tự động hóa sinh hóa đơn (tích hợp cả phí gửi xe & điện/nước), thanh toán VNPAY / Mock VNPAY Idempotent, quỹ đóng góp tự nguyện, lưu ảnh khiếu nại trực tiếp DB và Audit Log toàn diện. |
+| **Khác biệt chính** | Tự động hóa sinh hóa đơn (tích hợp cả phí gửi xe & điện/nước), thanh toán trực tuyến giả lập (Mock VNPAY) Idempotent, quỹ đóng góp tự nguyện, lưu ảnh khiếu nại trực tiếp DB và Audit Log toàn diện. |
 
 ### Bảng 1.2. Mục tiêu sản phẩm
 
@@ -150,7 +155,7 @@ Mô hình quản lý cũ dựa trên sổ sách và bảng tính rời rạc d�
 | `MT01` | Số hóa hồ sơ căn hộ, hộ gia đình, nhân khẩu | Quản lý đủ 144 phòng (30 tầng), kiểm soát trùng CCCD và 3 trạng thái cư trú (`THUONG_TRU`, `TAM_TRU`, `TAM_VANG`). |
 | `MT02` | Tự động hóa tính phí & thu phí hàng tháng | Sinh hóa đơn Idempotent gồm phí bắt buộc + điện/nước (import Excel) + **phí gửi xe tháng** (`parking_fee_total`). |
 | `MT03` | Minh bạch đóng góp tự nguyện | Quản lý & thống kê tách biệt các quỹ (*Quỹ biển đảo, Quỹ từ thiện, Quỹ khuyến học*) trong bảng `voluntary_contributions`. |
-| `MT04` | Thanh toán & giao tiếp hai chiều trực tuyến | Thanh toán VNPAY (HMAC-SHA512 / Mock checkout), thông báo theo phạm vi kèm tỷ lệ đọc, khiếu nại kèm ảnh minh chứng. |
+| `MT04` | Thanh toán & giao tiếp hai chiều trực tuyến | Thanh toán trực tuyến giả lập (Mock VNPAY) gạch nợ Idempotent, thông báo theo phạm vi kèm tỷ lệ đọc, khiếu nại kèm ảnh minh chứng. |
 | `MT05` | An toàn, dễ kiểm toán & mở rộng | BCrypt + JWT HS256 (24h), RBAC 403, chống IDOR, Soft Delete, AOP `@LogAudit`, CI/CD Firebase + Render + Aiven. |
 
 ## 1.3. Phạm vi và phiên bản
@@ -179,8 +184,8 @@ Mô hình quản lý cũ dựa trên sổ sách và bảng tính rời rạc d�
 
 | STT | Nội dung | Thành viên phụ trách | Mức độ AI (0–3) | Mã nhật ký AI | Cách kiểm chứng |
 | :---: | :--- | :--- | :---: | :---: | :--- |
-| 1 | Khảo sát bài toán, tầm nhìn & mục tiêu | Hoàng Phúc Hưng | 1 | `AI001` | Đối chiếu trực tiếp file đề bài `20261 - Chu de BTL (1).pdf` |
-| 2 | Phân định phạm vi v1.0 / v2.0 | Hoàng Phúc Hưng, Mai Huy Hoàng | 1 | `AI001` | Rà soát đối chiếu `docs/agile_plan.md` |
+| 1 | Khảo sát bài toán, tầm nhìn & mục tiêu | Hoàng Phúc Hưng | 2 | `AI001` | Đối chiếu trực tiếp file đề bài `20261 - Chu de BTL (1).pdf` |
+| 2 | Phân định phạm vi v1.0 / v2.0 | Hoàng Phúc Hưng, Mai Huy Hoàng | 2 | `AI001` | Rà soát đối chiếu `docs/agile_plan.md` |
 
 ---
 
@@ -224,7 +229,7 @@ Mô hình quản lý cũ dựa trên sổ sách và bảng tính rời rạc d�
 | Quản lý cư dân | File Excel rời rạc, khó tìm nhân khẩu theo hộ | Quản lý tập trung, nút **`Nhân khẩu`** xem nhanh ngay trên bảng hộ |
 | Lập hóa đơn | Cộng tay từng khoản, dễ sót phí gửi xe | Tự động tổng hợp dịch vụ + điện/nước + **phí gửi xe** (`Idempotent`) |
 | Quỹ tự nguyện | Ghi sổ giấy, khó thống kê theo đợt | Theo dõi riêng trong `voluntary_contributions` & biểu đồ Dashboard |
-| Thanh toán | Chỉ nộp tiền mặt trực tiếp | Hỗ trợ cả tiền mặt và **VNPAY / Mock VNPAY** trực tuyến |
+| Thanh toán | Chỉ nộp tiền mặt trực tiếp | Hỗ trợ cả tiền mặt và **Mock VNPAY** (thanh toán trực tuyến giả lập) |
 | Khiếu nại & Thông báo | Nhắn tin rời rạc, trôi thông tin | Ticket có mã duy nhất + ảnh lưu DB (`V11`); thông báo đo tỷ lệ đã đọc |
 
 ## 2.3. Quy trình nghiệp vụ
@@ -273,7 +278,7 @@ flowchart LR
 | `US007` | `ADMIN` | Ghi chỉ số điện/nước/internet và import hàng loạt bằng Excel | 5 |
 | `US008` | `ADMIN` | Lập đợt thu & sinh hóa đơn định kỳ tự động (cộng phí dịch vụ + điện/nước + gửi xe) | 5 |
 | `US009` | `ADMIN` | Lọc hóa đơn và xác nhận thu tiền mặt (`PAID`) | 3 |
-| `US010` | `RESIDENT` | Thanh toán hóa đơn trực tuyến qua VNPAY (HMAC-SHA512 / Mock VNPAY) | 8 |
+| `US010` | `RESIDENT` | Thanh toán hóa đơn trực tuyến qua cổng giả lập Mock VNPAY | 8 |
 | `US011` | `ADMIN` / `RESIDENT` | Quản lý phương tiện và hợp đồng thuê lốt đỗ xe | 5 |
 | `US012` | `ADMIN` / `RESIDENT` | Gửi thông báo theo phạm vi (`ALL`/`FLOOR`/`HOUSEHOLD`) & đánh dấu đã đọc | 3 |
 | `US013` | `RESIDENT` / `ADMIN` | Gửi khiếu nại kèm ảnh minh chứng (lưu DB) và phản hồi đóng ticket | 3 |
@@ -289,7 +294,7 @@ flowchart LR
 | :---: | :---: | :--- | :---: | :---: | :---: |
 | `PBI001`–`PBI005` | `US001`–`US005` | Nền tảng Web Server, Auth/OTP/RBAC, Căn hộ, Hộ gia đình, Nhân khẩu | 21 | Sprint 1 | **Done** |
 | `PBI006`–`PBI009` | `US006`–`US009` | Khoản thu, Điện/Nước Excel, Sinh hóa đơn, Thu tiền mặt | 16 | Sprint 2 | **Done** |
-| `PBI010`–`PBI013` | `US010`–`US013` | VNPAY/IPN, Bãi đỗ xe, Thông báo, Khiếu nại | 19 | Sprint 3 | **Done** |
+| `PBI010`–`PBI013` | `US010`–`US013` | Mock VNPAY, Bãi đỗ xe, Thông báo, Khiếu nại | 19 | Sprint 3 | **Done** |
 | `PBI014` | `US014` | Dashboard thống kê & Xuất Excel/PDF | 5 | Sprint 4 | **Done** |
 | `PBI015` | `US015` | Audit Log, Soft Delete & Cấu hình đơn giá (`V8`) | 3 | Sprint 4 | **Done** |
 | `PBI016` | `US016` | Kiểm thử NFR 100 CCU, RBAC 403, UAT & Deploy | 5 | Sprint 4 | **Done** |
@@ -314,8 +319,8 @@ flowchart LR
 
 | STT | Nội dung | Thành viên phụ trách | Mức độ AI (0–3) | Mã nhật ký AI | Cách kiểm chứng |
 | :---: | :--- | :--- | :---: | :---: | :--- |
-| 1 | Khai phá `RAW`, `EP`, `US`, `PBI` | Hoàng Phúc Hưng, Mai Huy Hoàng | 2 | `AI002` | Đồng bộ với `docs/agile_plan.md` và đề bài 20261 |
-| 2 | Xây dựng bảng IPO & truy vết | Nguyễn Trung Khang, Đào An Huy | 2 | `AI002` | Rà soát chéo đủ 16 US & các bảng CSDL thực tế |
+| 1 | Khai phá `RAW`, `EP`, `US`, `PBI` | Hoàng Phúc Hưng, Mai Huy Hoàng | 3 | `AI002` | Đồng bộ với `docs/agile_plan.md` và đề bài 20261 |
+| 2 | Xây dựng bảng IPO & truy vết | Nguyễn Trung Khang, Đào An Huy | 3 | `AI002` | Rà soát chéo đủ 16 US & các bảng CSDL thực tế |
 
 ---
 
@@ -325,15 +330,17 @@ flowchart LR
 
 ### Bảng 3.1. Vai trò và trách nhiệm Nhóm 8
 
-| STT | Họ và tên | MSSV | Vai trò | Trách nhiệm chính |
-| :---: | :--- | :---: | :--- | :--- |
-| 1 | **Hoàng Phúc Hưng** | `202416216` | PM / Quỹ tự nguyện (`V12`) | Quản lý Agile, tổng quan kiến trúc, Quỹ đóng góp tự nguyện, Mock VNPAY, N+1 |
-| 2 | **Mai Huy Hoàng** | `202400046` | Backend Core / DevOps | Auth/JWT/OTP webhook, Flyway `V1`–`V12`, Docker, Render, Firebase, CI/CD, N+1 căn hộ |
-| 3 | **Đỗ Tràng Minh Quân** | `202416320` | Backend Developer | AOP `@LogAudit`, fix HTTP 415 upload ảnh & domain production, fix ESLint/VNĐ/Repo |
-| 4 | **Đào An Huy** | `202416223` | Frontend Developer | React SPA, Sidebar RBAC, Dashboard, VNPAY UI |
-| 5 | **Nguyễn Trung Khang** | `202416237` | Fullstack Developer | Căn hộ, Hộ gia đình, Thông báo, Audit/Complaint UI |
-| 6 | **Nguyễn Đức Quang** | `202416327` | Fullstack Developer | Nhân khẩu, Thu tiền mặt, Khiếu nại DB, PR #8/#9 |
-| 7 | **Phạm Ngọc Huy** | `202416230` | Fullstack / QA | Cổng cư dân, 8 lớp test tự động, k6 100 CCU |
+| STT | Họ và tên | MSSV | Vai trò | Mã PB & SP | Trách nhiệm chính (DB → BE → FE) |
+| :---: | :--- | :---: | :--- | :---: | :--- |
+| 1 | **Hoàng Phúc Hưng** | `202416216` | PM / Fullstack | `PB-006`, `PB-010` (**11 SP**) | Điều phối Agile & báo cáo; Khoản thu & Quỹ tự nguyện `V12` (`FeeController`, `VoluntaryContributionController`, `FeesPage`, `ContributionsPage`); Thanh toán giả lập Mock VNPAY & lịch sử giao dịch (`PaymentController`, `PaymentReturnPage`, `TransactionsPage`). |
+| 2 | **Mai Huy Hoàng** | `202400046` | Backend Core / DevOps | `PB-001`, `PB-002` (**10 SP**) | Kiến trúc Web Server, Dockerfile, CI/CD Render/Firebase/Aiven, Flyway, `GlobalExceptionHandler`; Đăng nhập BCrypt + JWT HS256 (24h), RBAC 403 (`SecurityConfig`), OTP Email/Webhook (`AuthController`, `OtpService`, `Login`, `Register`, `ForgotPassword`). |
+| 3 | **Đào An Huy** | `202416223` | Fullstack Cư trú | `PB-003`, `PB-004`, `PB-005` (**11 SP**) | Căn hộ 144 phòng / 30 tầng (`ApartmentController`, `ApartmentsPage`); Hộ gia đình Move-in/Move-out & duyệt tài khoản cư dân (`HouseholdService`, `AdminUserController`, `HouseholdsPage`, `AdminUsersPage`); Nhân khẩu CCCD 9/12 số, `THUONG_TRU`/`TAM_TRU`/`TAM_VANG` (`ResidentService`, `ResidentsPage`). |
+| 4 | **Phạm Ngọc Huy** | `202416230` | Fullstack Tài chính | `PB-007`, `PB-008` (**10 SP**) | Điện/Nước/Internet & Import Excel Apache POI transactional (`UtilityController`, `UtilityService`, `UtilitiesPage`); Lập đợt thu & Sinh hóa đơn định kỳ tự cộng phí gửi xe `70.000đ`/`1.200.000đ` (`BillingCycleService`, `BillingCyclesPage`). |
+| 5 | **Nguyễn Trung Khang** | `202416237` | Fullstack Bãi xe & Thông báo | `PB-011`, `PB-012` (**8 SP**) | Phương tiện & Hợp đồng thuê lốt đỗ xe `EMPTY`/`OCCUPIED` (`ParkingController`, `ParkingPage`, `V6`); Thông báo theo phạm vi `ALL`/`FLOOR`/`HOUSEHOLD` & thống kê tỷ lệ đã đọc (`NotificationController`, `NotificationsPage`). |
+| 6 | **Đỗ Tràng Minh Quân** | `202416320` | Fullstack Thu phí, Khiếu nại & Audit | `PB-009`, `PB-013`, `PB-015` (**9 SP**) | Lọc phiếu thu & Xác nhận thu tiền mặt `PAID` (`InvoiceService.payCash`, `InvoicesPage`); Khiếu nại ảnh 5MB lưu DB `V11` + Cổng Cư dân chống IDOR (`ComplaintController`, `ResidentPortalController`, `ComplaintsPage`, `ResidentHomePage`); AOP `@LogAudit`, Soft Delete & Cấu hình giá (`AuditLogAspect`, `AuditLogController`, `SystemConfigController`). |
+| 7 | **Nguyễn Đức Quang** | `202416327` | Fullstack Báo cáo & QA | `PB-014`, `PB-016` (**10 SP**) | Dashboard thống kê & Xuất báo cáo Excel/PDF Apache POI & OpenPDF (`DashboardController`, `ReportController`, `DashboardPage`); Kiểm thử tự động JUnit/H2 (`21/21 PASS`, `server/src/test/`), kiểm chứng RBAC 403 & UAT. |
+
+> **Tổng:** `16/16 PB` — `69/69 SP`, phân bổ đều **`8–11 SP`/thành viên** (trung bình `9,86 SP`) theo mô hình chia dọc theo phân hệ nghiệp vụ.
 
 ## 3.2. Quy trình làm việc
 
@@ -358,7 +365,7 @@ flowchart LR
 | :--- | :---: | :--- | :---: | :---: | :---: |
 | **Sprint 1** | 19/10 – 01/11 | Nền tảng Web Server, Auth/RBAC, Căn hộ – Hộ – Nhân khẩu | 21 | 21 (100%) | **Done** |
 | **Sprint 2** | 02/11 – 15/11 | Khoản thu, Điện/Nước (Excel), Sinh hóa đơn & Thu tiền mặt | 16 | 16 (100%) | **Done** |
-| **Sprint 3** | 16/11 – 29/11 | VNPAY/IPN, Bãi đỗ xe, Thông báo & Khiếu nại | 19 | 19 (100%) | **Done** |
+| **Sprint 3** | 16/11 – 29/11 | Mock VNPAY, Bãi đỗ xe, Thông báo & Khiếu nại | 19 | 19 (100%) | **Done** |
 | **Sprint 4** | 30/11 – 13/12 | Dashboard Excel/PDF, Audit Log/Soft Delete, NFR & UAT | 13 | 13 (100%) | **Done** |
 
 ### Bảng 3.4. Sprint Backlog của Sprint 4 (`13 SP` — `Done`)
@@ -398,7 +405,7 @@ Nhom8CNPM/
 | `RR01` | Render Free cold-start gây timeout hoặc mất file ảnh cục bộ | Cao | Tăng Axios timeout lên `60s` (`1cb8f1d`); lưu ảnh khiếu nại trực tiếp DB (`V11`). |
 | `RR02` | Độ trễ cao do N+1 query trên Aiven MySQL | Cao | Chuyển sang `GROUP BY` tại `ApartmentService` và `HouseholdService` (`738d64d`). |
 | `RR03` | Lỗi `UNIQUE` MySQL khi xóa mềm (`email`, `cccd_number`) | Trung bình | Xóa giá trị định danh (`NULL`) & `flush()` khi dọn dữ liệu mẫu trong seeder. |
-| `RR04` | Chưa có khóa VNPAY Sandbox thật khi demo | Trung bình | Bổ sung chế độ **Mock VNPAY** tự bật khi bỏ trống biến môi trường. |
+| `RR04` | Cần minh họa trọn vẹn luồng thanh toán trực tuyến khi demo offline/cloud | Trung bình | Xây dựng cổng thanh toán giả lập **Mock VNPAY** nội bộ (chọn ngân hàng, xác nhận/hủy, gạch nợ Idempotent). |
 | `RR05` | Mất dấu tiếng Việt khi xuất PDF trên container Alpine | Trung bình | Cần nhúng font TrueType Unicode (`DejaVuSans.ttf`) vào `resources/fonts/`. |
 
 ## 3.6. Quy ước sử dụng AI của nhóm
@@ -407,9 +414,9 @@ Nhom8CNPM/
 
 | Loại công việc | Mức tối đa cho phép | Biện pháp kiểm soát |
 | :--- | :---: | :--- |
-| Tra cứu tài liệu, giải thích lỗi, soát chính tả | Mức 1 | Tự đọc hiểu và áp dụng |
-| Thiết kế báo cáo, sinh dữ liệu mẫu, khung CRUD/UI | Mức 2–3 | Rà soát lại tên bảng/API thật, chạy test & lint bắt buộc |
-| Bảo mật (JWT/RBAC/IDOR), thanh toán VNPAY | Mức 2 | Viết unit/integration test kiểm chứng (`Sprint3VnPayUnitTest`) |
+| Tra cứu tài liệu, giải thích lỗi, soát chính tả | Mức 3 | Tự đọc hiểu và áp dụng |
+| Thiết kế báo cáo, sinh dữ liệu mẫu, khung CRUD/UI | Mức 3 | Rà soát lại tên bảng/API thật, chạy test & lint bắt buộc |
+| Bảo mật (JWT/RBAC/IDOR), thanh toán Mock VNPAY | Mức 3 | Viết unit/integration test kiểm chứng (`Sprint3VnPayUnitTest`) |
 
 ## 3.7. Đóng góp và sử dụng AI trong Chương 3
 
@@ -417,8 +424,8 @@ Nhom8CNPM/
 
 | STT | Nội dung | Thành viên phụ trách | Mức độ AI (0–3) | Mã nhật ký AI | Cách kiểm chứng |
 | :---: | :--- | :--- | :---: | :---: | :--- |
-| 1 | Lập kế hoạch 4 Sprint & quản lý rủi ro | Hoàng Phúc Hưng | 1 | `AI003` | Đối chiếu `docs/sprint1.md` → `sprint4.md` |
-| 2 | Chuẩn hóa CI/CD & quy ước repo | Hoàng Phúc Hưng, Mai Huy Hoàng | 2 | `AI003` | Kiểm tra GitHub Actions xanh trên `main` |
+| 1 | Lập kế hoạch 4 Sprint & quản lý rủi ro | Hoàng Phúc Hưng | 2 | `AI003` | Đối chiếu `docs/sprint1.md` → `sprint4.md` |
+| 2 | Chuẩn hóa CI/CD & quy ước repo | Mai Huy Hoàng | 2 | `AI003` | Kiểm tra GitHub Actions xanh trên `main` |
 
 ---
 
@@ -434,7 +441,7 @@ Nhom8CNPM/
 | 2 | **Cư dân** | `RESIDENT` | Thành viên hộ đã được BQL duyệt và gán hộ; chỉ truy cập dữ liệu hộ mình (chống IDOR). |
 | 3 | **Ban quản lý** | `ADMIN` *(kiêm Kế toán)* | Toàn quyền quản trị tài khoản, cư trú, tài chính, quỹ tự nguyện, điện/nước, gửi xe, thông báo, khiếu nại, báo cáo, Audit Log & cấu hình. |
 | 4 | **Dịch vụ Email OTP** | *External* | Gửi mã xác thực OTP 6 số qua SMTP hoặc Google Apps Script Webhook (`OTP_WEBHOOK_URL`). |
-| 5 | **Cổng thanh toán VNPAY** | *External* | Xử lý thanh toán trực tuyến Sandbox (HMAC-SHA512, IPN) hoặc luồng giả lập **Mock VNPAY**. |
+| 5 | **Cổng thanh toán giả lập (Mock VNPAY)** | *Simulated Module* | Giả lập luồng thanh toán trực tuyến nội bộ (chọn ngân hàng, xác nhận/hủy giao dịch, gạch nợ hóa đơn Idempotent). |
 
 ### Bảng 4.2. Danh sách Use Case chính
 
@@ -448,7 +455,7 @@ Nhom8CNPM/
 | `UC006` | Ghi chỉ số Điện/Nước & Import Excel hàng loạt | `ADMIN` | `PBI007` |
 | `UC007` | Lập đợt thu & Sinh hóa đơn định kỳ (+ phí gửi xe) | `ADMIN` | `PBI008` |
 | `UC008` | Xác nhận thu tiền mặt (`PAID`) | `ADMIN` | `PBI009` |
-| `UC009` | Thanh toán trực tuyến (VNPAY Sandbox / Mock VNPAY) | `RESIDENT`, VNPAY | `PBI010` |
+| `UC009` | Thanh toán trực tuyến giả lập (Mock VNPAY) | `RESIDENT`, Mock VNPAY | `PBI010` |
 | `UC010` | Quản lý Phương tiện & Hợp đồng thuê lốt đỗ xe | `ADMIN`, `RESIDENT` | `PBI011` |
 | `UC011` | Thông báo theo phạm vi & Khiếu nại kèm ảnh DB | `ADMIN`, `RESIDENT` | `PBI012`, `PBI013` |
 | `UC012` | Dashboard, Xuất báo cáo Excel/PDF, Audit Log & Settings | `ADMIN` | `PBI014`–`PBI016` |
@@ -461,7 +468,7 @@ flowchart LR
     Res["Cư dân (RESIDENT)"]
     Admin["Ban quản lý (ADMIN)"]
     Mail["Dịch vụ Email OTP"]
-    VNP["VNPAY / Mock"]
+    VNP["Mock VNPAY"]
 
     subgraph Sys["Hệ thống Quản lý Chung cư BlueMoon v1.0"]
         UC1["UC001-UC003: Auth, OTP & RBAC"]
@@ -538,13 +545,13 @@ flowchart LR
 | **Luồng chính** | 1. Tạo đợt thu `OPEN` (`POST /api/billing-cycles`).<br>2. Bấm **Sinh hóa đơn** (`POST /api/billing-cycles/{id}/generate-invoices`).<br>3. Với mỗi hộ `ACTIVE`: cộng phí bắt buộc + tiền điện/nước + **hợp đồng gửi xe `ACTIVE` (`parking_fee_total`)** → tạo `invoices` (`UNPAID`) và `invoice_items` (`FEE`/`UTILITY`/`PARKING`). |
 | **Ngoại lệ** | Trùng `billing_period` hoặc đợt đã `CLOSED` → từ chối; gọi lặp → Idempotent (không tạo trùng). |
 
-### Bảng 4.3g. Đặc tả `UC009` — Thanh toán VNPAY / Mock VNPAY
+### Bảng 4.3g. Đặc tả `UC009` — Thanh toán giả lập (Mock VNPAY)
 
 | Mục | Nội dung |
 | :--- | :--- |
-| **Tác nhân** | `RESIDENT`, VNPAY |
-| **Luồng chính** | 1. Cư dân gọi `POST /api/resident/invoices/{id}/vnpay-url`.<br>2. Có khóa Sandbox → ký HMAC-SHA512 chuyển hướng VNPAY, nhận `GET /api/payments/vnpay/ipn` gạch nợ **Idempotent**.<br>3. Thiếu khóa Sandbox → trả `returnUrl?mock=true&vnp_TxnRef=...` để chọn ngân hàng giả lập (`POST /api/payments/vnpay/mock-confirm`). |
-| **Ngoại lệ** | Sai checksum IPN → từ chối; cư dân truyền `invoiceId` hộ khác → chặn chống IDOR. |
+| **Tác nhân** | `RESIDENT`, Mock VNPAY |
+| **Luồng chính** | 1. Cư dân gọi `POST /api/resident/invoices/{id}/vnpay-url` (chống IDOR bằng `householdId` từ JWT).<br>2. Hệ thống tạo giao dịch `PENDING` và trả `returnUrl?mock=true&vnp_TxnRef=...` để chọn ngân hàng giả lập (`NCB`, `Vietcombank`, `BIDV`, `Techcombank`, `MBBank`).<br>3. Cư dân xác nhận/hủy qua `POST /api/payments/vnpay/mock-confirm` — gạch nợ hóa đơn `PAID` theo cơ chế **Idempotent**. |
+| **Ngoại lệ** | Gọi lặp xác nhận → chỉ gạch nợ đúng 1 lần; cư dân truyền `invoiceId` hộ khác → chặn `403 Forbidden` (chống IDOR). |
 
 ### Bảng 4.3h. Đặc tả `UC011` — Thông báo & Khiếu nại kèm ảnh DB (`V11`)
 
@@ -578,7 +585,7 @@ flowchart LR
 | :---: | :--- | :--- | :--- |
 | `NFR01` | Bảo mật | BCrypt, JWT HS256 (24h), OTP băm (TTL 5p) | Đạt |
 | `NFR02` | Phân quyền | RBAC trả HTTP 403 khi sai vai trò; chống IDOR `/api/resident/**` | Đạt |
-| `NFR03` | Thanh toán | VNPAY HMAC-SHA512 & IPN Idempotent | Đạt |
+| `NFR03` | Thanh toán | Mock VNPAY Idempotent & chống IDOR | Đạt |
 | `NFR04` | Hiệu năng | API `≤ 200 ms`, tải trang `≤ 2s`, 100 CCU, xuất file `≤ 5s` | Đã tối ưu N+1; tiếp tục đo tải ở `v1.1` |
 | `NFR05` | Toàn vẹn | Flyway `V1`–`V12`, Soft Delete, AOP Audit Log | Đạt |
 | `NFR06` | UI/UX | Responsive, Arial 14px nền trắng chữ đen, `tabular-nums`, không tràn chữ | Đạt |
@@ -589,8 +596,8 @@ flowchart LR
 
 | STT | Nội dung | Thành viên phụ trách | Mức độ AI (0–3) | Mã nhật ký AI | Cách kiểm chứng |
 | :---: | :--- | :--- | :---: | :---: | :--- |
-| 1 | Đặc tả Use Case, quy tắc `QT01`–`QT10` | Hoàng Phúc Hưng, Đỗ Tràng Minh Quân | 2 | `AI004` | Đối chiếu từng rule với logic thực tế trong `Service` |
-| 2 | Vẽ sơ đồ Use Case Mermaid | Đào An Huy | 2 | `AI004` | Kiểm tra khớp 16 User Stories & 20 Controllers |
+| 1 | Đặc tả Use Case, quy tắc `QT01`–`QT10` | Hoàng Phúc Hưng, Đỗ Tràng Minh Quân | 3 | `AI004` | Đối chiếu từng rule với logic thực tế trong `Service` |
+| 2 | Vẽ sơ đồ Use Case Mermaid | Đào An Huy | 3 | `AI004` | Kiểm tra khớp 16 User Stories & 20 Controllers |
 
 ---
 
@@ -671,7 +678,7 @@ sequenceDiagram
     C-->>A: HTTP 200 OK
 ```
 
-### Hình 5.1d. Biểu đồ trình tự `UC009` — Thanh toán VNPAY / Mock VNPAY
+### Hình 5.1d. Biểu đồ trình tự `UC009` — Thanh toán giả lập (Mock VNPAY)
 
 ```mermaid
 sequenceDiagram
@@ -681,16 +688,15 @@ sequenceDiagram
     participant P as "PaymentController"
     participant DB as "PaymentTxn / Invoice Repos"
     R->>RP: POST /api/resident/invoices/{id}/vnpay-url
-    RP->>V: createPaymentUrlForResident()
+    RP->>V: createPaymentUrlForResident() (Anti-IDOR)
     V->>DB: Lưu PaymentTransaction (PENDING)
-    alt Có khóa VNPAY Sandbox
-        V-->>R: URL HMAC-SHA512
-        R->>P: GET /api/payments/vnpay/ipn (Idempotent)
-    else Thiếu khóa Sandbox (Mock Mode)
-        V-->>R: returnUrl?mock=true&vnp_TxnRef=...
-        R->>P: POST /api/payments/vnpay/mock-confirm
+    V-->>R: returnUrl?mock=true&vnp_TxnRef=...
+    R->>P: POST /api/payments/vnpay/mock-confirm
+    alt success = true
+        P->>DB: txn = SUCCESS (00), invoice = PAID (1 lần)
+    else Hủy giao dịch
+        P->>DB: txn = FAILED (24), giữ UNPAID
     end
-    P->>DB: txn=SUCCESS, invoice=PAID (1 lần)
 ```
 
 ## 5.3. Biểu đồ lớp phân tích
@@ -752,8 +758,8 @@ erDiagram
 
 | STT | Nội dung | Thành viên phụ trách | Mức độ AI (0–3) | Mã nhật ký AI | Cách kiểm chứng |
 | :---: | :--- | :--- | :---: | :---: | :--- |
-| 1 | Phân loại lớp Boundary–Control–Entity | Mai Huy Hoàng, Đỗ Tràng Minh Quân | 2 | `AI005` | Đối chiếu đúng tên file trong `client/src/pages/` và `server/` |
-| 2 | Vẽ Sequence, Class & ERD Mermaid | Hoàng Phúc Hưng, Nguyễn Đức Quang | 2 | `AI005` | Kiểm tra khớp 21 `@Table` JPA Entity đang hoạt động |
+| 1 | Phân loại lớp Boundary–Control–Entity | Mai Huy Hoàng, Đỗ Tràng Minh Quân | 3 | `AI005` | Đối chiếu đúng tên file trong `client/src/pages/` và `server/` |
+| 2 | Vẽ Sequence, Class & ERD Mermaid | Hoàng Phúc Hưng, Nguyễn Đức Quang | 3 | `AI005` | Kiểm tra khớp 21 `@Table` JPA Entity đang hoạt động |
 
 ---
 
@@ -791,7 +797,7 @@ flowchart LR
 | **Repository Pattern** | `com.hust.se.bluemoon.repository` | Đóng gói truy vấn JPA & query `GROUP BY` tối ưu N+1 |
 | **DTO Pattern** | `com.hust.se.bluemoon.dto` | Che giấu cấu trúc Entity, tránh lộ mật khẩu/trường nội bộ |
 | **AOP Proxy (Cross-cutting)** | `AuditLogAspect` (`@LogAudit`) | Tự động ghi nhật ký quản trị không lặp code |
-| **Fallback / Strategy** | `VnPayService` | Tự chọn VNPAY Sandbox thật hoặc Mock VNPAY theo biến môi trường |
+| **Mock / Adapter** | `VnPayService` | Giả lập luồng cổng thanh toán trực tuyến nội bộ (Mock VNPAY, Idempotent) |
 
 ## 6.3. Thiết kế cơ sở dữ liệu (Flyway `V1`–`V12` — 21 bảng đang hoạt động)
 
@@ -864,8 +870,8 @@ flowchart LR
 
 | STT | Nội dung | Thành viên phụ trách | Mức độ AI (0–3) | Mã nhật ký AI | Cách kiểm chứng |
 | :---: | :--- | :--- | :---: | :---: | :--- |
-| 1 | Flyway `V1`–`V12` & thiết kế bảng | Mai Huy Hoàng, Hoàng Phúc Hưng | 2 | `AI006` | `ddl-auto: validate` pass trên cả Docker MySQL & Aiven |
-| 2 | API design & tài liệu hóa 20 Controllers | Đỗ Tràng Minh Quân | 2 | `AI006` | Quét annotation `@RequestMapping` trực tiếp từ code |
+| 1 | Flyway `V1`–`V12` & thiết kế bảng | Mai Huy Hoàng, Hoàng Phúc Hưng | 3 | `AI006` | `ddl-auto: validate` pass trên cả Docker MySQL & Aiven |
+| 2 | API design & tài liệu hóa 20 Controllers | Đỗ Tràng Minh Quân | 3 | `AI006` | Quét annotation `@RequestMapping` trực tiếp từ code |
 
 ---
 
@@ -914,7 +920,7 @@ flowchart LR
 9. **Hình 7.9 (`ParkingPage.jsx`):** Phương tiện, lốt đỗ xe & hợp đồng thuê lốt. `[CHÈN ẢNH]`
 10. **Hình 7.10 (`NotificationsPage.jsx` & `ComplaintsPage.jsx`):** Soạn thông báo nhanh (chọn tầng `6–29`), khiếu nại kèm ảnh lưu DB (`V11`). `[CHÈN ẢNH]`
 11. **Hình 7.11 (`AuditLogsPage.jsx` & `SystemSettingsPage.jsx`):** Nhật ký quản trị & cấu hình đơn giá. `[CHÈN ẢNH]`
-12. **Hình 7.12 (`ResidentHomePage.jsx` & `PaymentReturnPage.jsx`):** Cổng cư dân & thanh toán **VNPAY / Mock VNPAY**. `[CHÈN ẢNH]`
+12. **Hình 7.12 (`ResidentHomePage.jsx` & `PaymentReturnPage.jsx`):** Cổng cư dân & thanh toán giả lập **Mock VNPAY**. `[CHÈN ẢNH]`
 
 ## 7.4. Tổng hợp khối lượng kỹ thuật
 
@@ -996,7 +1002,7 @@ flowchart LR
 | 26 | `TC00701` | `generate-invoices` hộ có hợp đồng xe | Cộng đúng `parkingFeeTotal` | PASS |
 | 27 | `TC00702` | `generate-invoices` gọi lặp lần 2 | Idempotent, không sinh trùng | PASS |
 | 28 | `TC00801` | `PUT /api/invoices/{id}/pay-cash` | Chuyển `PAID`, lưu người thu | PASS |
-| 29 | `TC00901` | VNPAY IPN đúng HMAC-SHA512 gửi lặp | Gạch nợ `PAID` đúng 1 lần | PASS |
+| 29 | `TC00901` | Gọi lặp `POST /api/payments/vnpay/mock-confirm` | Gạch nợ `PAID` đúng 1 lần (Idempotent) | PASS |
 | 30 | `TC00902` | `POST /api/payments/vnpay/mock-confirm` | Giao dịch `SUCCESS`, hóa đơn `PAID` | PASS |
 | 31 | `TC00903` | Cư dân A tạo URL hóa đơn hộ B | Chặn chống IDOR | PASS |
 | 32 | `TC01001` | `POST /api/parking/contracts` | Hợp đồng `ACTIVE`, lốt `OCCUPIED` | PASS |
@@ -1047,8 +1053,8 @@ flowchart LR
 
 | STT | Nội dung | Thành viên phụ trách | Mức độ AI (0–3) | Mã nhật ký AI | Cách kiểm chứng |
 | :---: | :--- | :--- | :---: | :---: | :--- |
-| 1 | Viết 8 lớp test JUnit/MockMvc & sửa lỗi | Phạm Ngọc Huy, Nguyễn Đức Quang | 2 | `AI009` | Chạy `.\mvnw.cmd test` thực tế xanh 21/21 |
-| 2 | Script load test k6 & tổng hợp BUG log | Phạm Ngọc Huy, Hoàng Phúc Hưng | 2 | `AI009` | Đối chiếu trực tiếp `git log` |
+| 1 | Viết 8 lớp test JUnit/MockMvc & sửa lỗi | Phạm Ngọc Huy, Nguyễn Đức Quang | 3 | `AI009` | Chạy `.\mvnw.cmd test` thực tế xanh 21/21 |
+| 2 | Script load test k6 & tổng hợp BUG log | Phạm Ngọc Huy, Hoàng Phúc Hưng | 3 | `AI009` | Đối chiếu trực tiếp `git log` |
 
 ---
 
@@ -1086,7 +1092,7 @@ flowchart LR
 | 1 | CSDL MySQL | Khởi động MySQL 8.0 (`localhost:3306`, database `bluemoon_db`) |
 | 2 | Backend (`server/`) | `cd d:\it3180\server; .\mvnw.cmd spring-boot:run` → **`http://localhost:8080`** *(cấu hình trong `application.yml`, Flyway tự chạy `V1`–`V12`)* |
 | 3 | Frontend (`client/`) | `cd d:\it3180\client; npm install; npm run dev` → **`http://localhost:5173`** |
-| 4 | Biến môi trường | `DB_URL`, `DB_USERNAME`, `DB_PASSWORD`, `JWT_SECRET`, `CORS_ALLOWED_ORIGINS`, `VNPAY_TMN_CODE`, `VNPAY_HASH_SECRET`, `OTP_WEBHOOK_URL` *(bỏ trống `VNPAY_*` để bật Mock VNPAY)* |
+| 4 | Biến môi trường | `DB_URL`, `DB_USERNAME`, `DB_PASSWORD`, `JWT_SECRET`, `CORS_ALLOWED_ORIGINS`, `VNPAY_RETURN_URL`, `OTP_WEBHOOK_URL` *(hệ thống chạy chế độ giả lập **Mock VNPAY** nội bộ)* |
 
 ## 9.4. Hướng dẫn sử dụng & Bản demo
 
@@ -1109,7 +1115,7 @@ flowchart LR
 
 | STT | Nội dung | Thành viên phụ trách | Mức độ AI (0–3) | Mã nhật ký AI | Cách kiểm chứng |
 | :---: | :--- | :--- | :---: | :---: | :--- |
-| 1 | Hướng dẫn cài đặt, Docker & CI/CD | Hoàng Phúc Hưng, Mai Huy Hoàng | 2 | `AI010` | Chạy thực tế local & deploy thành công Firebase/Render |
+| 1 | Hướng dẫn cài đặt, Docker & CI/CD | Mai Huy Hoàng, Hoàng Phúc Hưng | 3 | `AI010` | Chạy thực tế local & deploy thành công Firebase/Render |
 
 ---
 
@@ -1129,11 +1135,11 @@ flowchart LR
 
 | Công đoạn | Thành viên thực hiện | AI thực hiện | Mức AI |
 | :--- | :--- | :--- | :---: |
-| Khảo sát & Lập kế hoạch Agile | Đọc đề bài BTL, chốt 4 Sprint, chọn phạm vi v1.0/v2.0 | Gợi ý cấu trúc bảng IPO, `RAW`/`US`/`PBI` | **1–2** |
-| Thiết kế CSDL & API | Quyết định 21 bảng, ràng buộc `UNIQUE`, luồng VNPAY/Mock | Hỗ trợ sinh SQL Flyway & tài liệu API | **2** |
+| Khảo sát & Lập kế hoạch Agile | Đọc đề bài BTL, chốt 4 Sprint, chọn phạm vi v1.0/v2.0 | Gợi ý cấu trúc bảng IPO, `RAW`/`US`/`PBI` | **2** |
+| Thiết kế CSDL & API | Quyết định 21 bảng, ràng buộc `UNIQUE`, luồng VNPAY/Mock | Hỗ trợ sinh SQL Flyway & tài liệu API | **3** |
 | Lập trình Backend / Frontend | Đặt yêu cầu nghiệp vụ, review code, chạy thử trên Docker/Render | Sinh phần lớn boilerplate CRUD, UI React/Tailwind | **3** |
-| Kiểm thử & Sửa lỗi | Chạy test, phát hiện bug thực tế trên Render/Aiven, verify UI | Gợi ý test case, phân tích stack trace & tối ưu query | **2** |
-| Tài liệu & Báo cáo | Kiểm tra thông tin thật từ repo & `git log`, chèn ảnh thực tế | Biên tập nội dung Markdown theo template IT3180 | **2** |
+| Kiểm thử & Sửa lỗi | Chạy test, phát hiện bug thực tế trên Render/Aiven, verify UI | Gợi ý test case, phân tích stack trace & tối ưu query | **3** |
+| Tài liệu & Báo cáo | Kiểm tra thông tin thật từ repo & `git log`, chèn ảnh thực tế | Biên tập nội dung Markdown theo template IT3180 | **3** |
 
 ## 10.3. Tình huống điển hình AI làm sai và nhóm đã phát hiện, sửa
 
@@ -1190,15 +1196,15 @@ Sử dụng AI giúp Nhóm 8 tăng tốc đáng kể việc tạo khung CRUD, gi
 
 ### Bảng 11.4 & 11.5. Tổng hợp đóng góp của 7 thành viên Nhóm 8
 
-| STT | Họ và tên | MSSV | Vai trò | Phần đóng góp chính | Mức AI TB | Tự đánh giá |
-| :---: | :--- | :---: | :--- | :--- | :---: | :---: |
-| 1 | **Hoàng Phúc Hưng** | `202416216` | PM / Quỹ tự nguyện (`V12`) | Quản lý Agile, kế hoạch 4 Sprint, Quỹ đóng góp tự nguyện, Mock VNPAY, tối ưu N+1, báo cáo | 2–3 | *(Cả nhóm chốt %)* |
-| 2 | **Mai Huy Hoàng** | `202400046` | Backend Core / DevOps | Auth/JWT/OTP webhook, Flyway `V1`–`V12` (bỏ `USE` cứng), Dockerfile, Render, Firebase, CI/CD, N+1 căn hộ | 2–3 | *(Cả nhóm chốt %)* |
-| 3 | **Đỗ Tràng Minh Quân** | `202416320` | Backend Developer | AOP `@LogAudit` (`735298c`), fix upload ảnh 415 & ghép domain production (`cc2d83b`, `396cffe`), fix ESLint/VNĐ/Repo | 2–3 | *(Cả nhóm chốt %)* |
-| 4 | **Đào An Huy** | `202416223` | Frontend Developer | React SPA, Sidebar RBAC, Dashboard, PaymentReturnPage, duyệt cư dân, 144 phòng demo | 2–3 | *(Cả nhóm chốt %)* |
-| 5 | **Nguyễn Trung Khang** | `202416237` | Fullstack Developer | Căn hộ, Hộ gia đình, Thông báo, che mật khẩu Audit Log, lưu ảnh khiếu nại DB + CORP header | 2–3 | *(Cả nhóm chốt %)* |
-| 6 | **Nguyễn Đức Quang** | `202416327` | Fullstack Developer | Nhân khẩu (`TAM_VANG`), Thu tiền mặt, PR #8/#9 (bảo mật, axios timeout 60s, Docker Maven) | 2–3 | *(Cả nhóm chốt %)* |
-| 7 | **Phạm Ngọc Huy** | `202416230` | Fullstack / QA | Cổng cư dân (anti-IDOR), 8 lớp test JUnit/MockMvc (`21/21 PASS`), script k6 100 CCU | 2–3 | *(Cả nhóm chốt %)* |
+| STT | Họ và tên | MSSV | Vai trò | Mã PB / SP | Phần đóng góp chính | Mức AI TB | Tự đánh giá |
+| :---: | :--- | :---: | :--- | :---: | :--- | :---: | :---: |
+| 1 | **Hoàng Phúc Hưng** | `202416216` | PM / Fullstack | `PB-006`, `PB-010` (**11 SP**) | Điều phối Agile & báo cáo; Khoản thu & Quỹ tự nguyện `V12`; Thanh toán giả lập Mock VNPAY & lịch sử giao dịch | 3 | *(Cả nhóm chốt %)* |
+| 2 | **Mai Huy Hoàng** | `202400046` | Backend Core / DevOps | `PB-001`, `PB-002` (**10 SP**) | Kiến trúc Web Server, Dockerfile, CI/CD Render/Firebase/Aiven, Flyway; Auth BCrypt/JWT/OTP Webhook & RBAC 403 | 3 | *(Cả nhóm chốt %)* |
+| 3 | **Đào An Huy** | `202416223` | Fullstack Cư trú | `PB-003`, `PB-004`, `PB-005` (**11 SP**) | Căn hộ 144 phòng / 30 tầng; Hộ gia đình Move-in/Move-out & duyệt tài khoản cư dân; Nhân khẩu (`TAM_VANG`, CCCD 9/12 số) | 3 | *(Cả nhóm chốt %)* |
+| 4 | **Phạm Ngọc Huy** | `202416230` | Fullstack Tài chính | `PB-007`, `PB-008` (**10 SP**) | Điện/Nước/Internet & Import Excel Apache POI transactional; Đợt thu & Sinh hóa đơn định kỳ tự cộng phí gửi xe | 3 | *(Cả nhóm chốt %)* |
+| 5 | **Nguyễn Trung Khang** | `202416237` | Fullstack Bãi xe & Thông báo | `PB-011`, `PB-012` (**8 SP**) | Phương tiện & Hợp đồng lốt đỗ xe `EMPTY`/`OCCUPIED` (`V6`); Thông báo phạm vi `ALL`/`FLOOR`/`HOUSEHOLD` & tỷ lệ đã đọc | 3 | *(Cả nhóm chốt %)* |
+| 6 | **Đỗ Tràng Minh Quân** | `202416320` | Fullstack Thu phí, Khiếu nại & Audit | `PB-009`, `PB-013`, `PB-015` (**9 SP**) | Thu tiền mặt `PAID`; Khiếu nại ảnh 5MB lưu DB `V11` & Cổng Cư dân chống IDOR; AOP `@LogAudit`, Soft Delete & Cấu hình giá | 3 | *(Cả nhóm chốt %)* |
+| 7 | **Nguyễn Đức Quang** | `202416327` | Fullstack Báo cáo & QA | `PB-014`, `PB-016` (**10 SP**) | Dashboard thống kê & Xuất báo cáo Excel/PDF (Apache POI / OpenPDF); Kiểm thử tự động JUnit/H2 (`21/21 PASS`), RBAC 403 & UAT | 3 | *(Cả nhóm chốt %)* |
 
 ### Bảng 11.6. Đánh giá chéo trong nhóm
 *(Cả nhóm điền điểm/nhận xét đánh giá chéo sau khi họp tổng kết Sprint 4.)*
@@ -1225,7 +1231,7 @@ Nhóm 8 đã xây dựng và triển khai trực tuyến **Hệ thống Quản l
 3. Tài liệu mẫu báo cáo `IT3180_Template_bao_cao.docx`.
 4. Tài liệu Spring Boot 3.3.x & Spring Security: https://docs.spring.io/spring-boot/
 5. Tài liệu React 19, Vite 8 & Tailwind CSS v4: https://react.dev/
-6. Tài liệu Flyway & VNPAY Sandbox: https://documentation.red-gate.com/fd/ · https://sandbox.vnpayment.vn/apis/
+6. Tài liệu Flyway: https://documentation.red-gate.com/fd/
 
 ---
 
@@ -1237,16 +1243,16 @@ Nhóm 8 đã xây dựng và triển khai trực tuyến **Hệ thống Quản l
 
 | Mã | Ngày / Sprint | Thành viên | Công cụ | Mục đích / Yêu cầu | Mức | Cách kiểm chứng |
 | :---: | :---: | :--- | :--- | :--- | :---: | :--- |
-| `AI001` | Sprint 1 | Hoàng Phúc Hưng | AI Assistant | Tổng hợp bối cảnh, mục tiêu & phạm vi v1.0/v2.0 | 1 | Đối chiếu đề bài BTL 20261 |
-| `AI002` | Sprint 1 | Nhóm 8 | AI Assistant | Gợi ý `RAW`, `US`, `PBI`, bảng IPO | 2 | Rà soát `docs/agile_plan.md` |
-| `AI003` | Sprint 1–4 | Hoàng Phúc Hưng | AI Assistant | Cấu hình CI/CD, Dockerfile, quản lý rủi ro | 2 | Chạy xanh GitHub Actions |
-| `AI004` | Sprint 2 | Hưng, Quân | AI Assistant | Soạn đặc tả Use Case & quy tắc `QT01`–`QT10` | 2 | Đối chiếu code Service |
-| `AI005` | Sprint 2 | Hoàng, Quân, Quang | AI Assistant | Vẽ Sequence, Class & ERD Mermaid | 2 | Khớp 21 `@Table` JPA Entity |
-| `AI006` | Sprint 1–4 | Hoàng, Hưng | AI Assistant | Viết Flyway `V1`–`V12` & bảng REST API | 2 | `ddl-auto: validate` pass |
+| `AI001` | Sprint 1 | Hoàng Phúc Hưng | AI Assistant | Tổng hợp bối cảnh, mục tiêu & phạm vi v1.0/v2.0 | 2 | Đối chiếu đề bài BTL 20261 |
+| `AI002` | Sprint 1 | Nhóm 8 | AI Assistant | Gợi ý `RAW`, `US`, `PBI`, bảng IPO | 3 | Rà soát `docs/agile_plan.md` |
+| `AI003` | Sprint 1–4 | Mai Huy Hoàng, Hoàng Phúc Hưng | AI Assistant | Cấu hình CI/CD, Dockerfile, quản lý rủi ro | 2 | Chạy xanh GitHub Actions |
+| `AI004` | Sprint 2 | Hưng, Quân | AI Assistant | Soạn đặc tả Use Case & quy tắc `QT01`–`QT10` | 3 | Đối chiếu code Service |
+| `AI005` | Sprint 2 | Hoàng, Quân, Quang | AI Assistant | Vẽ Sequence, Class & ERD Mermaid | 3 | Khớp 21 `@Table` JPA Entity |
+| `AI006` | Sprint 1–4 | Hoàng, Hưng | AI Assistant | Viết Flyway `V1`–`V12` & bảng REST API | 3 | `ddl-auto: validate` pass |
 | `AI007` | Sprint 1–4 | Hoàng, Quân, Hưng | AI Assistant | Sinh khung Backend CRUD/Service/Mock VNPAY | 3 | `.\mvnw.cmd test` 21/21 PASS |
 | `AI008` | Sprint 1–4 | An Huy, Khang, Quang | AI Assistant | Sinh & tinh chỉnh UI React/Tailwind | 3 | `npm run lint` & `build` pass |
-| `AI009` | Sprint 4 | Ngọc Huy, Quang | AI Assistant | Hỗ trợ viết test JUnit/MockMvc & script k6 | 2 | Pass 21/21 Maven tests |
-| `AI010` | Sprint 4 | Hoàng Phúc Hưng | AI Assistant | Biên tập `baocao.md` theo template mới | 2 | Kiểm chứng chéo `git log` & mã nguồn |
+| `AI009` | Sprint 4 | Ngọc Huy, Quang | AI Assistant | Hỗ trợ viết test JUnit/MockMvc & script k6 | 3 | Pass 21/21 Maven tests |
+| `AI010` | Sprint 4 | Hoàng Phúc Hưng | AI Assistant | Biên tập `baocao.md` theo template mới | 3 | Kiểm chứng chéo `git log` & mã nguồn |
 
 ## Phụ lục B. Đặc tả bổ sung
 
@@ -1264,7 +1270,7 @@ Nhóm 8 đã xây dựng và triển khai trực tuyến **Hệ thống Quản l
 | `UC001`–`UC003` (Auth, OTP, RBAC) | 10 | 10 PASS | `Sprint1IntegrationTest`, `BugFixesVerificationTest` |
 | `UC004` (Căn hộ, Hộ, Nhân khẩu) | 9 | 9 PASS | `Sprint1IntegrationTest` |
 | `UC005`–`UC008` (Tài chính, Quỹ, Điện/Nước, Hóa đơn) | 9 | 9 PASS | `Sprint2BillingFormulaUnitTest`, `Sprint2IntegrationTest` |
-| `UC009` (VNPAY / Mock VNPAY) | 3 | 3 PASS | `Sprint3VnPayUnitTest`, `Sprint3FullIntegrationTest` |
+| `UC009` (Mock VNPAY) | 3 | 3 PASS | `Sprint3VnPayUnitTest`, `Sprint3FullIntegrationTest` |
 | `UC010`–`UC011` (Xe, Thông báo, Khiếu nại) | 3 | 3 PASS | `Sprint3KhangIntegrationTest`, `Sprint3FullIntegrationTest` |
 | `UC012` (Báo cáo, Audit Log) | 2 | 2 PASS | `Sprint4IntegrationTest` |
 | **Tổng** | **36** | **36/36 PASS** | **21/21 Maven JUnit tests PASS** |
@@ -1328,7 +1334,7 @@ Nhóm 8 đã xây dựng và triển khai trực tuyến **Hệ thống Quản l
 | 11 | Increment cuối (cài đặt, mã nguồn, demo) | Chương 7, Chương 9 | Đã có (`738d64d`) |
 | 12 | Mức độ hoàn thành theo US / PBI | 11.1 | Đã có (69/69 SP — 100% Done) |
 | 13 | Tổng hợp nhiệm vụ kỹ thuật | 7.4 | Đã có |
-| 14 | Slide trình bày | Thông tin sản phẩm nộp | *(Tự bổ sung link)* |
-| 15 | Video demo | 9.4 | *(Tự bổ sung link)* |
+| 14 | Slide trình bày | Thông tin sản phẩm nộp | Đã có (`docs/Nhom8_IT3180_Slide_BlueMoon.pptx`) |
+| 15 | Video demo | Thông tin sản phẩm nộp, 9.4 | Đã có (https://drive.google.com/drive/folders/1UP_1Trq5CcJuXWQQYIlYW8hLS_LldwN_) |
 | 16 | Nhật ký sử dụng AI | Chương 10, Phụ lục A | Đã có (`AI001`–`AI010`) |
 | 17 | Phiếu đóng góp cá nhân | 11.2 | Đã có (chờ điền % thống nhất) |
